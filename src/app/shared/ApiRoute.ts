@@ -267,6 +267,29 @@
     /** Every process user group, to give a task or a notification to. */
     static readonly bpmModelAllGroups='/api/bpm-model/all-groups';
 
+    /** Starts a process on one record of its table. */
+    static bpmProcessExecute(processModelId: string, dataId: string): string {
+        return `/api/bpm-process-execute/${processModelId}/${dataId}`;
+    }
+
+    /** Every active task of the current user, and of the user's groups while nobody has taken it; no paging. */
+    static readonly bpmProcessListTask='/api/bpm-process-execute/list-task';
+
+    /** The task with the form of its record; only the change columns of the step can be edited. */
+    static bpmProcessShowTask(taskId: string): string {
+        return `/api/bpm-process-execute/show-task/${taskId}`;
+    }
+
+    /** Takes a task of a group: from then on it belongs to the current user alone. */
+    static bpmProcessTakeTask(taskId: string): string {
+        return `/api/bpm-process-execute/take-task/${taskId}`;
+    }
+
+    /** Gives a taken task back to its group. */
+    static bpmProcessReturnTask(taskId: string): string {
+        return `/api/bpm-process-execute/return-task/${taskId}`;
+    }
+
     /** One process with all its steps; DELETE removes it with them. */
     static bpmModelId(id: string): string {
         return `/api/bpm-model/${id}`;

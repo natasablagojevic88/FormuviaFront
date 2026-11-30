@@ -249,6 +249,14 @@
             }
             <span class="fd-help">{{ 'ui.bpm.changeColumnsHint' | t }}</span>
           </div>
+
+          <div class="fd-field">
+            <span class="fd-label">{{ 'ui.bpm.afterDecisionProcedure' | t }}</span>
+            <app-search-select [options]="procedures()" [ngModel]="step.procedure ?? ''"
+              (ngModelChange)="setField(step, 'procedure', $event || null)" icon="fa-solid fa-code"
+              [placeholder]="'ui.bpm.chooseProcedure' | t" [ariaLabel]="'ui.bpm.afterDecisionProcedure' | t" />
+            <span class="fd-help">{{ 'ui.bpm.afterDecisionProcedureHint' | t }}</span>
+          </div>
         }
 
         @if (step.type === 'EXECUTE_PROCEDURE') {

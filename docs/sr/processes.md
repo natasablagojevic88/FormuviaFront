@@ -5,7 +5,7 @@
 Tabela može imati više procesa. Do njih se stiže iz [Modela](/sr/model): ⋯ → **Procesi** na tabeli.
 
 ::: info Šta danas ima dejstvo
-Procesi mogu da se nacrtaju, provere i sačuvaju, i ostaju uz tabelu. Zapisi još ne prolaze kroz njih: unos zapisa ne pokreće proces i niko ne dobija zadatak da prihvati ili odbije. Ova strana opisuje dizajner; praćenje pokrenutog procesa biće dodato kad zapisi počnu da prolaze kroz procese.
+Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze pod [Moji zadaci](#zadaci), gde se zadatak grupe preuzima i vraća; odlučivanje o zadatku još nije u aplikaciji, pa proces ostaje na prvom zadatku. Praćenje pokrenutog procesa biće dodato zajedno sa odlučivanjem o zadacima.
 :::
 
 ## Spisak procesa
@@ -31,7 +31,7 @@ Obe se biraju iz procedura koje postoje u bazi. U istom panelu *Dodajte prvi kor
 
 Svaka kutija ispod početka je korak, i to jedne od tri vrste, svaka svoje boje:
 
-- **Zadatak** (plavo) — prihvata se ili odbija. Pod **ko odlučuje** izaberite *Jedan korisnik* i korisnika, ili *Grupa* i jednu od [grupa korisnika za procese](/sr/administration#grupe-korisnika-za-procese), kad sme da odluči bilo ko iz te grupe — nikad oboje. Izaberite i **polja koja korisnik sme da menja** dok odlučuje; ostala polja zapisa ostaju kakva jesu. Nude se samo uključeni korisnici, ovde i među primaocima obaveštenja; korak čiji je korisnik kasnije isključen zadržava ga, sa oznakom *isključen*, dok ne izaberete nekog drugog.
+- **Zadatak** (plavo) — prihvata se ili odbija. Pod **ko odlučuje** izaberite *Jedan korisnik* i korisnika, ili *Grupa* i jednu od [grupa korisnika za procese](/sr/administration#grupe-korisnika-za-procese), kad sme da odluči bilo ko iz te grupe — nikad oboje. Izaberite i **polja koja korisnik sme da menja** dok odlučuje; ostala polja zapisa ostaju kakva jesu. Može da se izabere i **procedura posle odluke**: izvršava se kad je zadatak prihvaćen ili odbijen, pre nego što proces nastavi, i dobija identifikator koraka, pa može da pročita koja je odluka doneta. Nude se samo uključeni korisnici, ovde i među primaocima obaveštenja; korak čiji je korisnik kasnije isključen zadržava ga, sa oznakom *isključen*, dok ne izaberete nekog drugog.
 - **Procedura** (ljubičasto) — izvršava se procedura baze i proces ide dalje.
 - **Obaveštenje** (narandžasto) — ili izabrani **primaoci** ili svi iz izabrane grupe — jedno ili drugo, ne oboje — dobijaju obaveštenje sa **naslovom** i **tekstom** koje napišete, i proces ide dalje.
 
@@ -69,3 +69,20 @@ Ispod table dizajner odjednom nabraja sve što bi server odbio: proces bez serve
 ### Brisanje koraka
 
 *Obriši korak* na dnu panela briše korak. Koraci posle njega do kojih ništa drugo ne vodi brišu se zajedno sa njim, a dizajner pre toga kaže koliko ih je; korak do kog vodi još neki korak ostaje i gubi samo strelicu od obrisanog. Kao i svaka druga izmena u dizajneru, konačno je tek posle *Sačuvaj*.
+
+## Pokretanje procesa
+
+Proces se pokreće nad jednim zapisom, iz ⋯ menija njegovog reda u tabeli: tu stoji svaki proces tabele pod svojim nazivom. Pre pokretanja Formuvia pita, a pokretanje se nudi samo onome ko sme da menja zapis. Izvrši se početna procedura, pa prvi koraci; kad završe, red se ponovo iscrta sa onim što su ostavili.
+
+Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i njegove procedure ne mogu da se pokrenu — menja ga samo proces, kroz polja koja njegovi zadaci smeju da menjaju. Isti proces ne može dvaput da se pokrene nad istim zapisom dok se prvo pokretanje ne završi; drugi proces tabele, ili isti nad drugim zapisom, može. Proces koji traje ne može da se menja ni briše u dizajneru.
+
+## Zadaci
+
+**Moji zadaci** u meniju prikazuju svaki zadatak koji čeka na vas, najnoviji prvi: zadatke dodeljene vama po imenu, zadatke koje ste preuzeli i zadatke vaših [grupa](/sr/administration#grupe-korisnika-za-procese) koje još niko nije preuzeo. Uz svaki stoji naziv koraka, na kome je — **Na vama** kad je samo vaš, **Na grupi** dok čeka da ga neko iz grupe preuzme — grupa i kad je stigao. Pretraga iznad liste traži po nazivima i grupama; **Osveži** ponovo učitava listu.
+
+Klik na zadatak ga otvara. Strana prikazuje zapis na koji se zadatak odnosi, raspoređen kao u njegovoj formi, i čiji je zadatak:
+
+- Zadatak koji je na grupi čeka da ga neko **Preuzme**. Kad ga preuzmete, na vama je, i ostali iz grupe ga više ne vide.
+- Na zadatku koji je na vama olovkom i plavim okvirom su označena polja koja zadatak sme da menja. Zadatak koji ste preuzeli od grupe možete da **vratite grupi**, posle čega bilo ko iz grupe može ponovo da ga preuzme; zadatak dodeljen vama po imenu ne može da se vrati.
+
+Zadatak koji je završen, ili koji je u međuvremenu preuzeo neko drugi, više ne može da se otvori.

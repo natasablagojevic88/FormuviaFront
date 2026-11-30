@@ -500,7 +500,8 @@ export function toDto(process: BpmProcess): BpmProcessDto {
       type: step.type,
       appUserId: task && step.givenTo === "user" ? orNull(step.appUserId) : null,
       bpmGroupId: (task || notification) && step.givenTo === "group" ? orNull(step.bpmGroupId) : null,
-      procedure: step.type === "EXECUTE_PROCEDURE" ? orNull(step.procedure) : null,
+      // a task may run a procedure once it is decided; a notification never runs one
+      procedure: step.type === "EXECUTE_PROCEDURE" || task ? orNull(step.procedure) : null,
       mailSubject: notification ? orNull(step.mailSubject) : null,
       mailBody: notification ? orNull(step.mailBody) : null,
       isAcceptEnd: step.isAcceptEnd,

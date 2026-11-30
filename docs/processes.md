@@ -5,7 +5,7 @@ A **process** is the way a record of a table goes after it is entered: who has t
 A table can have several processes. You reach them from [Model](/model): ⋯ → **Processes** on a table.
 
 ::: info What is in effect today
-Processes can be drawn, checked and saved, and they stay with the table. Records do not go through them yet: entering a record does not start a process, and nobody gets a task to accept or reject. This page describes the designer; how a running process is followed will be added when records start going through.
+Processes can be drawn, checked and saved, and a process can be [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found under [My tasks](#tasks), where a task of a group is taken and given back; deciding a task is not in the application yet, so a process stays at its first task. How a running process is followed will be added together with deciding tasks.
 :::
 
 ## The list of processes
@@ -31,7 +31,7 @@ Both are chosen from the procedures that exist in the database. In the same pane
 
 Every box under the start is a step, and it is one of three kinds, each with its own color:
 
-- **Task** (blue) — it is accepted or rejected. Under **who decides** choose *One user* and the user, or *A group* and one of the [process user groups](/administration#process-user-groups), when anyone in that group may decide — never both. Choose also the **fields the user may change** while deciding; the other fields of the record stay as they are. Only users who are switched on are offered, here and among the recipients of a notification; a step whose user was switched off later keeps them, marked *switched off*, until you choose someone else.
+- **Task** (blue) — it is accepted or rejected. Under **who decides** choose *One user* and the user, or *A group* and one of the [process user groups](/administration#process-user-groups), when anyone in that group may decide — never both. Choose also the **fields the user may change** while deciding; the other fields of the record stay as they are. A **procedure after the decision** may be chosen as well: it runs once the task is accepted or rejected, before the process goes on, and it gets the identifier of the step, so it can read which decision was made. Only users who are switched on are offered, here and among the recipients of a notification; a step whose user was switched off later keeps them, marked *switched off*, until you choose someone else.
 - **Procedure** (violet) — a procedure of the database runs, and the process goes on.
 - **Notification** (orange) — either the chosen **recipients** or everyone in a chosen group — one or the other, not both — get a notification with the **subject** and **text** you write, and the process goes on.
 
@@ -69,3 +69,20 @@ Under the board the designer lists what the server would refuse, all at once: a 
 ### Deleting a step
 
 *Delete step* at the bottom of the panel deletes the step. The steps after it that nothing else leads to are deleted with it, and the designer says how many before doing so; a step that another step still leads to stays, and only loses the arrow from the deleted one. Like every other change in the designer, it is final only after *Save*.
+
+## Starting a process
+
+A process is started on one record, from the ⋯ menu of its row in the table: every process of the table stands there under its name. Starting one asks first, and is offered only to someone who may change the record. The start procedure runs, then the first steps; when they are done, the row is drawn again with what they left behind.
+
+While a process runs on a record, that record cannot be changed or deleted by hand, and its procedures cannot be run — the process alone changes it, through the fields its tasks may change. The same process cannot be started twice on the same record before the first run ends; another process of the table, or the same one on another record, can. A process that is running cannot be changed or deleted in the designer.
+
+## Tasks
+
+**My tasks** in the menu lists every task waiting for you, the newest first: the tasks given to you by name, the tasks you have taken, and the tasks of your [groups](/administration#process-user-groups) that nobody has taken yet. Each shows the name of the step, whom it is with — **You** when it is yours alone, **Your group** while it waits for someone of the group to take it — the group, and when it arrived. The search above the list looks through the names and the groups; **Refresh** reads the list again.
+
+A click on a task opens it. The page shows the record the task is about, laid out as in its form, and whose the task is:
+
+- A task that is with your group waits for someone to **Take** it. Once you take it, it is with you alone, and the others of the group no longer see it.
+- A task that is with you shows, marked with a pen and a blue frame, the fields the task may change. A task you took from a group can be **given back** to it, after which anyone in the group can take it again; a task given to you by name cannot.
+
+A task that has ended, or that someone else has taken meanwhile, can no longer be opened.

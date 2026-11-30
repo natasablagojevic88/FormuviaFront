@@ -96,6 +96,8 @@ The ⋯ button next to *Edit* holds everything else:
 
 **Procedures** — if the model put procedures on this table, each one stands here under the name and the icon it was given: *Recalculate*, *Close*. Choosing one asks first, because a procedure changes the record in the database. While it runs, the ⋯ button of that row spins; when it is done, the row is drawn again with what the procedure left behind, and the rest of the list stays as it was. A procedure is offered only to someone who may change the record, since that is what it does. The same procedures stand in the tab next to *Save* in the entry dialog, as *Save and run: …*, for a record you have open anyway. Which procedures a table has is set in [Model](/model#procedures).
 
+**Processes** — if processes are drawn for this table, each one stands here under its name. Choosing one starts it on this record, after asking first; while it runs, the record cannot be changed or deleted by hand. See [Starting a process](/processes#starting-a-process).
+
 **Reports** — if the model put reports on this table, each one stands here under the name it was given, beside the icon of a PDF. Choosing one makes that report over this record, straight away and without asking, because nothing is changed: the database works out the figures itself and the finished PDF opens in the reader inside the application, from where it can be printed or saved. While it is being made, the ⋯ button of that row spins. The same reports stand in the tab next to *Save* in the entry dialog, as *Save and print: …*, for a record you have open anyway. Which reports a table has is set in [Model](/model#reports).
 
 **Delete** — asks for confirmation first, because it cannot be undone.

@@ -214,13 +214,21 @@ describe("a step after more steps", () => {
 describe("the process sent to the server", () => {
   it("keeps only the fields of each type and says which decision each step follows", () => {
     const process = purchase();
-    step(process, "Manager").procedure = "left over";
+    step(process, "Tell the buyer").procedure = "left over";
     const dto = toDto(process);
     const [manager] = dto.items;
-    expect(manager.procedure).toBeNull();
+    expect(manager.children[1].children[0].procedure).toBeNull();
     expect(manager.previousAccept).toBe(false);
     expect(manager.children.map((c) => c.previousAccept)).toEqual([true, true]);
     expect(manager.children[1].children[0].previousAccept).toBe(true);
+  });
+
+  it("a task keeps the procedure that runs after its decision", () => {
+    const process = purchase();
+    step(process, "Manager").procedure = "after_approval";
+    expect(toDto(process).items[0].procedure).toBe("after_approval");
+    step(process, "Manager").procedure = "";
+    expect(toDto(process).items[0].procedure).toBeNull();
   });
 
   it("empty text goes as null", () => {

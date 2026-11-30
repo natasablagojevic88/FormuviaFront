@@ -123,6 +123,8 @@ export interface DatabaseTable<T> {
   procedures?: TableProcedure[];
   /** Reports the model put on this table; the row menu makes one over a row. */
   jaspers?: TableJasper[];
+  /** Processes drawn for this table (value = process id, option = its name); the row menu starts one on a row. */
+  processes?: ComboOption[];
 }
 
 /** A procedure of a model table, as the row menu offers it; the name is already translated. */

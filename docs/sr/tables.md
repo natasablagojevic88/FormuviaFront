@@ -96,6 +96,8 @@ Dugme ⋯ pored *Izmeni* nosi sve ostalo:
 
 **Procedure** — ako je model postavio procedure na ovu tabelu, svaka stoji ovde pod nazivom i ikonom koje je dobila: *Preračunaj*, *Zatvori*. Kad izaberete jednu, Formuvia prvo pita, jer procedura menja zapis u bazi. Dok radi, ⋯ dugme tog reda se vrti; kad završi, red se ponovo iscrta sa onim što je procedura ostavila, a ostatak liste ostaje kakav je bio. Procedura se nudi samo onome ko sme da menja zapis, jer to i radi. Iste procedure stoje i u ježičku pored dugmeta *Sačuvaj* u dijalogu za unos, kao *Sačuvaj i pokreni: …*, za zapis koji ste ionako otvorili. Koje procedure tabela ima podešava se u [Modelu](/sr/model#procedure).
 
+**Procesi** — ako su za ovu tabelu nacrtani procesi, svaki stoji ovde pod svojim nazivom. Kad izaberete jedan, posle pitanja se pokreće nad ovim zapisom; dok traje, zapis ne može ručno da se menja ni briše. Vidi [Pokretanje procesa](/sr/processes#pokretanje-procesa).
+
 **Izveštaji** — ako je model postavio izveštaje na ovu tabelu, svaki stoji ovde pod nazivom koji je dobio, uz ikonu PDF-a. Kad izaberete jedan, izveštaj se pravi nad tim zapisom odmah i bez pitanja, jer se ništa ne menja: baza sama izračuna šta treba, a gotov PDF se otvori u čitaču unutar aplikacije, odakle može da se odštampa ili sačuva. Dok se pravi, ⋯ dugme tog reda se vrti. Isti izveštaji stoje i u ježičku pored dugmeta *Sačuvaj* u dijalogu za unos, kao *Sačuvaj i štampaj: …*, za zapis koji ste ionako otvorili. Koje izveštaje tabela ima podešava se u [Modelu](/sr/model#izvestaji).
 
 **Obriši** — prvo traži potvrdu, jer se ne može poništiti.

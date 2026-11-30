@@ -196,6 +196,8 @@ export class DataTable implements AfterViewInit, OnDestroy {
   readonly fileVersionUrl = input<((id: string, fieldName: string, versionId: string) => string) | null>(null);
   /** Path to the history of a row for tables without a className (tables from the model). */
   readonly historyUrl = input<((id: string) => string) | null>(null);
+  /** Path that starts a process on one row; without it the row menu does not offer any. */
+  readonly processUrl = input<((processModelId: string, id: string) => string) | null>(null);
   /** Path that runs a procedure of the table over one row; without it the row menu does not offer any. */
   readonly procedureUrl = input<((procedureId: string, id: string) => string) | null>(null);
   /** Path to the report of the table made over one row; without it the row menu offers no report. */
@@ -266,6 +268,8 @@ export class DataTable implements AfterViewInit, OnDestroy {
   readonly subTables = signal<SubTable[]>([]);
   /** Procedures of the database the model put on this table, as the row menu offers them. */
   readonly procedures = signal<TableProcedure[]>([]);
+  /** Processes drawn for this table, as the row menu offers them. */
+  readonly processes = signal<ComboOption[]>([]);
   /** The row a procedure is running over; until it answers the menu offers nothing more. */
   readonly runningProcedure = signal<string | null>(null);
   /** Reports the model put on this table, as the row menu offers them. */
@@ -642,6 +646,7 @@ export class DataTable implements AfterViewInit, OnDestroy {
     this.subTables.set([]);
     this.procedures.set([]);
     this.jaspers.set([]);
+    this.processes.set([]);
     this.parentCodebook.set({});
     this.hasAdd.set(true);
     this.hasUpdate.set(true);
@@ -661,6 +666,7 @@ export class DataTable implements AfterViewInit, OnDestroy {
     this.subTables.set(table.subTables ?? []);
     this.procedures.set(table.procedures ?? []);
     this.jaspers.set(table.jaspers ?? []);
+    this.processes.set(table.processes ?? []);
     this.parentCodebook.set(table.parentCodebook ?? {});
     this.hasAdd.set(table.hasAdd !== false);
     this.hasUpdate.set(table.hasUpdate !== false);
@@ -811,6 +817,10 @@ export class DataTable implements AfterViewInit, OnDestroy {
   readonly rowProcedures = computed<TableProcedure[]>(() =>
     this.procedureUrl() && this.hasUpdate() ? this.procedures() : []);
 
+  /** Processes offered on a row. Starting one asks for the right to change the record, as a procedure does. */
+  readonly rowProcesses = computed<ComboOption[]>(() =>
+    this.processUrl() && this.hasUpdate() ? this.processes() : []);
+
   /** Reports offered on a row. Making one only reads the record, so the right to look is enough. */
   readonly rowJaspers = computed<TableJasper[]>(() => (this.jasperUrl() ? this.jaspers() : []));
 
@@ -821,6 +831,7 @@ export class DataTable implements AfterViewInit, OnDestroy {
       this.children().length > 0 ||
       this.subTables().length > 0 ||
       this.rowProcedures().length > 0 ||
+      this.rowProcesses().length > 0 ||
       this.rowJaspers().length > 0 ||
       this.rowActions().length > 0 ||
       this.showDelete()
@@ -852,6 +863,38 @@ export class DataTable implements AfterViewInit, OnDestroy {
           .then((saved: any) => {
             this.showChanged(saved);
             this.notify.success(this.translate.get("ui.procedureDone").replace("{0}", procedure.name));
+          })
+          .finally(() => this.runningProcedure.set(null));
+      });
+  }
+
+  /**
+   * Starts a process on one row. Its first steps may change the record and, while it runs, the record
+   * can no longer be changed by hand, so it is asked for first. The server answers with nothing, so the
+   * row is read again to show what the steps left behind.
+   */
+  startProcess(process: ComboOption, row: any): void {
+    const id = row?.[ID_FIELD];
+    const url = this.processUrl();
+    if (!id || !url || this.runningProcedure()) {
+      return;
+    }
+    const data: ConfirmDialogData = {
+      title: process.option,
+      message: this.translate.get("ui.processConfirm").replace("{0}", process.option),
+      confirmText: this.translate.get("ui.processStart"),
+    };
+    this.dialog.open(ConfirmDialog, { width: "520px", data })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.runningProcedure.set(id);
+        this.sendRequest.post(url(String(process.value), id), null)
+          .then(() => {
+            this.refreshRow(id);
+            this.notify.success(this.translate.get("ui.processStarted").replace("{0}", process.option));
           })
           .finally(() => this.runningProcedure.set(null));
       });

@@ -302,13 +302,15 @@ export class BpmDesignPage {
     return node.kind === "step" && this.problemKeys().has(node.step!.key);
   }
 
-  /** The second line of a box: who decides, which procedure runs, who is told. */
+  /** The second line of a box: who decides (and the procedure after the decision), which procedure runs, who is told. */
   subText(step: BpmStep): string {
     switch (step.type) {
-      case "TASK":
-        return step.givenTo === "group"
+      case "TASK": {
+        const decides = step.givenTo === "group"
           ? this.groupName(step.bpmGroupId) || this.translate.get("ui.bpm.noGroup")
           : this.userName(step.appUserId) || this.translate.get("ui.bpm.noUser");
+        return step.procedure ? `${decides} · ${step.procedure}` : decides;
+      }
       case "EXECUTE_PROCEDURE":
         return step.procedure || this.translate.get("ui.bpm.noProcedure");
       default: {

@@ -126,6 +126,13 @@
                     <span>{{ procedure.name }}</span>
                   </button>
                 }
+                <!-- processes of this table; starting one is asked for first, the record is then locked while it runs -->
+                @for (process of rowProcesses(); track process.value) {
+                  <button type="button" mat-menu-item (click)="startProcess(process, row)">
+                    <i class="fa-solid fa-route menu-icon"></i>
+                    <span>{{ process.option }}</span>
+                  </button>
+                }
                 <!-- reports of the table over this record; they only read it, so they are made straight away -->
                 @for (jasper of rowJaspers(); track jasper.id) {
                   <button type="button" mat-menu-item (click)="printJasper(jasper, row)">

@@ -98,6 +98,9 @@ export class ModelPreviewPage {
   readonly procedureUrl = (procedureId: string, id: string) =>
     ApiRoute.modelPreviewExecuteProcedure(procedureId, id);
 
+  /** Starts one of the processes of this table on a row; the row menu offers them by name. */
+  readonly processUrl = (processModelId: string, id: string) => ApiRoute.bpmProcessExecute(processModelId, id);
+
   /** Report of this table made over one row; the answer is the PDF, shown in the viewer. */
   readonly jasperUrl = (modelJasperId: string, id: string) => ApiRoute.modelJasperPrint(modelJasperId, id);
 
