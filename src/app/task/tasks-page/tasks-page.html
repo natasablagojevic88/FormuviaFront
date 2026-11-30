@@ -1,0 +1,74 @@
+<app-page-header
+  [title]="'ui.tasks.title' | t"
+  [subtitle]="'ui.tasks.subtitle' | t"
+  [breadcrumb]="'ui.tasks.breadcrumb' | t"
+  guide="tasks">
+  <button type="button" class="reload-button" (click)="refresh()" [disabled]="loading()">
+    <i class="fa-solid fa-rotate"></i>
+    <span class="reload-label">{{ 'ui.tasks.reload' | t }}</span>
+  </button>
+</app-page-header>
+
+<div class="tasks-card">
+  <div class="toolbar">
+    <div class="search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
+        [placeholder]="'ui.tasks.searchPlaceholder' | t" [attr.aria-label]="'ui.tasks.searchPlaceholder' | t" />
+      @if (search()) {
+        <button type="button" class="search-clear" (click)="search.set('')" [attr.aria-label]="'ui.clear' | t">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      }
+    </div>
+    <span class="count">{{ 'ui.tasks.count' | t }}: {{ shown().length }}</span>
+  </div>
+
+  @if (shown().length === 0) {
+    <p class="empty">
+      {{ (loading() ? 'ui.tasks.loading' : (rows().length ? 'ui.noResults' : 'ui.tasks.none')) | t }}
+    </p>
+  } @else {
+    <div class="table-scroll">
+      <table class="tasks-table">
+        <thead>
+          <tr>
+            <th class="actions-head">{{ 'ui.actions' | t }}</th>
+            <th>{{ 'ui.tasks.name' | t }}</th>
+            <th>{{ 'ui.tasks.holder' | t }}</th>
+            <th>{{ 'ui.tasks.group' | t }}</th>
+            <th>{{ 'ui.tasks.enterTime' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of shown(); track row.id) {
+            <tr class="task-row" (click)="open(row)">
+              <td class="actions" [attr.data-label]="'ui.actions' | t">
+                <button type="button" class="icon-button" (click)="open(row); $event.stopPropagation()"
+                  [attr.aria-label]="'ui.tasks.open' | t" [title]="'ui.tasks.open' | t">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </td>
+              <td [attr.data-label]="'ui.tasks.name' | t"><span class="name">{{ row.taskName }}</span></td>
+              <td [attr.data-label]="'ui.tasks.holder' | t">
+                @if (row.isAssignedByMe) {
+                  <span class="flag on"><i class="fa-solid fa-user"></i>{{ 'ui.tasks.onMe' | t }}</span>
+                } @else {
+                  <span class="flag"><i class="fa-solid fa-users"></i>{{ 'ui.tasks.onGroup' | t }}</span>
+                }
+              </td>
+              <td [attr.data-label]="'ui.tasks.group' | t">
+                @if (row.bpmGroup) {
+                  {{ row.bpmGroup }}
+                } @else {
+                  <span class="muted">{{ 'ui.tasks.noGroup' | t }}</span>
+                }
+              </td>
+              <td [attr.data-label]="'ui.tasks.enterTime' | t">{{ dateTime(row.enterTime) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

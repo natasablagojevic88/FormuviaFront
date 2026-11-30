@@ -15,6 +15,7 @@ export const GUIDE_PAGES = {
   formDesign: { en: "form-design.html", sr: "form-design.html" },
   modelJobs: { en: "model.html#import-from-a-folder", sr: "model.html#uvoz-iz-foldera" },
   processes: { en: "processes.html", sr: "processes.html" },
+  tasks: { en: "processes.html#tasks", sr: "processes.html#zadaci" },
   reportGroups: { en: "reports.html#groups", sr: "reports.html#grupe" },
   reports: { en: "reports.html#reports-of-a-group", sr: "reports.html#izvestaji-grupe" },
   reportParameters: { en: "reports.html#parameters-of-a-report", sr: "reports.html#parametri-izvestaja" },

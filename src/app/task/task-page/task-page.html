@@ -1,0 +1,67 @@
+<app-page-header
+  [title]="task()?.taskName ?? ('ui.task.title' | t)"
+  [subtitle]="'ui.task.subtitle' | t"
+  [breadcrumb]="'ui.tasks.breadcrumb' | t"
+  guide="tasks">
+  <button type="button" class="back-button" (click)="back()">
+    <i class="fa-solid fa-arrow-left"></i>
+    <span class="back-label">{{ 'ui.task.toList' | t }}</span>
+  </button>
+</app-page-header>
+
+<div class="task-card">
+  @if (task(); as current) {
+    <div class="state" [class.mine]="current.isAssigned">
+      <i class="state-icon" [class]="current.isAssigned ? 'fa-solid fa-user-check' : 'fa-solid fa-users'"></i>
+      <p class="state-text">
+        {{ (current.isAssigned ? 'ui.task.mine' : 'ui.task.waiting') | t }}
+        <!-- the server marks the fields the task changes only once the task is the user's -->
+        @if (changes()) {
+          {{ 'ui.task.changesMine' | t }}
+        }
+      </p>
+      <div class="state-actions">
+        @if (!current.isAssigned) {
+          <button type="button" class="fd-button fd-button-primary" (click)="take()" [disabled]="working()">
+            <i class="fa-solid fa-hand"></i>
+            {{ 'ui.task.take' | t }}
+          </button>
+        } @else if (current.taskGroup) {
+          <button type="button" class="fd-button fd-button-secondary" (click)="giveBack()" [disabled]="working()">
+            <i class="fa-solid fa-rotate-left"></i>
+            {{ 'ui.task.return' | t }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (fields().length === 0) {
+      <p class="empty">{{ 'ui.task.noFields' | t }}</p>
+    } @else {
+      <div class="fields" [style.grid-template-columns]="'repeat(' + columnNumber() + ', minmax(0, 1fr))'">
+        @for (field of fields(); track field.code) {
+          <div class="field" [class.changes]="field.editable"
+            [style.grid-column]="gridColumn(field)" [style.grid-row]="gridRow(field)">
+            <span class="label">
+              {{ field.name }}
+              @if (field.editable) {
+                <i class="fa-solid fa-pen change-mark" [title]="'ui.task.changeMark' | t"
+                  [attr.aria-label]="'ui.task.changeMark' | t"></i>
+              }
+            </span>
+            <span class="value" [class.textarea]="field.textArea">{{ text(field) || '—' }}</span>
+          </div>
+        }
+      </div>
+    }
+  } @else {
+    <p class="empty">
+      @if (failed()) {
+        {{ 'ui.task.notAvailable' | t }}
+        <button type="button" class="link-button" (click)="back()">{{ 'ui.task.toList' | t }}</button>
+      } @else {
+        {{ 'ui.tasks.loading' | t }}
+      }
+    </p>
+  }
+</div>
