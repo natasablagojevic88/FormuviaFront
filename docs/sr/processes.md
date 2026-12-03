@@ -5,7 +5,7 @@
 Tabela može imati više procesa. Do njih se stiže iz [Modela](/sr/model): ⋯ → **Procesi** na tabeli.
 
 ::: info Šta danas ima dejstvo
-Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze pod [Moji zadaci](#zadaci), gde se zadatak grupe preuzima i vraća; odlučivanje o zadatku još nije u aplikaciji, pa proces ostaje na prvom zadatku. Praćenje pokrenutog procesa biće dodato zajedno sa odlučivanjem o zadacima.
+Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze i rešavaju pod [Moji zadaci](#zadaci). Dokle je pokrenut proces stigao još ne može da se vidi u aplikaciji.
 :::
 
 ## Spisak procesa
@@ -83,6 +83,15 @@ Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i
 Klik na zadatak ga otvara. Strana prikazuje zapis na koji se zadatak odnosi, raspoređen kao u njegovoj formi, i čiji je zadatak:
 
 - Zadatak koji je na grupi čeka da ga neko **Preuzme**. Kad ga preuzmete, na vama je, i ostali iz grupe ga više ne vide.
-- Na zadatku koji je na vama olovkom i plavim okvirom su označena polja koja zadatak sme da menja. Zadatak koji ste preuzeli od grupe možete da **vratite grupi**, posle čega bilo ko iz grupe može ponovo da ga preuzme; zadatak dodeljen vama po imenu ne može da se vrati.
+- Na zadatku koji je na vama olovkom su označena polja koja zadatak sme da menja i ona mogu da se popune; ostala polja se samo čitaju. Zadatak koji ste preuzeli od grupe možete da **vratite grupi**, posle čega bilo ko iz grupe može ponovo da ga preuzme; zadatak dodeljen vama po imenu ne može da se vrati.
+
+### Odluka o zadatku
+
+Ispod zapisa zadatka koji je na vama stoji **Odluka**. Po želji napišite **Napomenu** — ostaje uz ovaj korak procesa — i izaberite jedno od:
+
+- **Prihvati** ili **Odbij** — označena polja se čuvaju zajedno sa odlukom, izvršava se procedura posle odluke ako je korak ima, i proces ide dalje granom za prihvatanje ili za odbijanje; gde ta grana nema sledeći korak, proces se završava. Oba dugmeta su siva dok je neko obavezno označeno polje (sa *) prazno ili broj nije dobro upisan.
+- **Prebaci** — prvo izaberite korisnika pod **Prebaci na**. Zadatak je tada samo na tom korisniku, koji dobija obaveštenje; ništa od upisanog u polja se ne čuva i proces ne ide dalje.
+
+Svaki izbor se još jednom potvrđuje, a posle toga se vraćate na Moje zadatke.
 
 Zadatak koji je završen, ili koji je u međuvremenu preuzeo neko drugi, više ne može da se otvori.

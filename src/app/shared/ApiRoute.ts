@@ -290,6 +290,14 @@
         return `/api/bpm-process-execute/return-task/${taskId}`;
     }
 
+    /** Decides a task: ACCEPT or REJECT stores the change columns and goes on, FORWARD gives it to another user. */
+    static bpmProcessAnswerTask(taskId: string): string {
+        return `/api/bpm-process-execute/answer/${taskId}`;
+    }
+
+    /** Active users a task can be forwarded to (ComboboxDTO), without the current one. */
+    static readonly bpmProcessAllUsers='/api/bpm-process-execute/all-users';
+
     /** One process with all its steps; DELETE removes it with them. */
     static bpmModelId(id: string): string {
         return `/api/bpm-model/${id}`;

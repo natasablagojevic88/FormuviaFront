@@ -1,4 +1,13 @@
-import { ObjectForm, PreviewColumn, hasPlace, sortByPlace } from "../model-preview/preview-form";
+import {
+  ObjectForm,
+  PreviewColumn,
+  fromFieldValue,
+  hasPlace,
+  hasTooManyDecimals,
+  isRequired,
+  isWrongNumber,
+  sortByPlace,
+} from "../model-preview/preview-form";
 import { fileName } from "../shared/database-table";
 import { formatDate, formatTime } from "../shared/date-format";
 import { formatDecimal, isDecimalType } from "../shared/number-format";
@@ -69,4 +78,59 @@ export function fieldText(column: PreviewColumn, language: string, yes: string, 
     return formatTime(value, language);
   }
   return String(value);
+}
+
+/** The decision on a task (BpmResponseStatus); FORWARD gives it to another user and changes nothing in the record. */
+export type TaskDecision = "ACCEPT" | "REJECT" | "FORWARD";
+
+/** What POST answer/{taskId} takes (TaskUserResponseDTO). */
+export interface TaskAnswer {
+  status: TaskDecision;
+  forwardUserId: string | null;
+  comment: string | null;
+  data: Record<string, any>;
+}
+
+/** A field the user fills in: one of the change columns of the step, once the task is the user's. */
+export function isEditable(column: PreviewColumn): boolean {
+  return column.editable === true;
+}
+
+/**
+ * A field that stops the decision: required and empty, or a number that is not written right. Only
+ * the fields the task changes are judged, the others the user cannot touch anyway.
+ */
+export function fieldProblem(column: PreviewColumn, value: any): boolean {
+  if (!isEditable(column)) {
+    return false;
+  }
+  if (isWrongNumber(value, column) || hasTooManyDecimals(value, column)) {
+    return true;
+  }
+  const empty = column.columnType !== "BOOLEAN"
+    && (value === null || value === undefined || String(value).trim() === "");
+  return isRequired(column) && empty;
+}
+
+/**
+ * The values of the fields the task changes, by column code, as text the way the server reads them.
+ * A field nothing has touched goes back as it came, so a date does not lose its seconds and a number
+ * is not rounded by passing through the entry field.
+ */
+export function answerData(
+  fields: PreviewColumn[],
+  values: Record<string, any>,
+  loaded: Record<string, any>
+): Record<string, any> {
+  const data: Record<string, any> = {};
+  fields.filter(isEditable).forEach((column) => {
+    if (values[column.code] !== loaded[column.code]) {
+      data[column.code] = fromFieldValue(values[column.code], column);
+    } else if (column.value === null || column.value === undefined) {
+      data[column.code] = null;
+    } else {
+      data[column.code] = column.columnType === "FILE" ? column.value : String(column.value);
+    }
+  });
+  return data;
 }

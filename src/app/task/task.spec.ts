@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PreviewColumn } from "../model-preview/preview-form";
-import { TaskRow, fieldText, filterTasks, taskFields } from "./task";
+import { TaskRow, answerData, fieldProblem, fieldText, filterTasks, taskFields } from "./task";
 
 const field = (column: Partial<PreviewColumn>): PreviewColumn =>
   ({ code: "f", name: "F", columnType: "STRING", rowIndex: 1, columnIndex: 1, ...column }) as PreviewColumn;
@@ -38,5 +38,32 @@ describe("tasks", () => {
     expect(fieldText(field({ columnType: "LOCALDATE", value: "2026-11-30" }), "sr-Latn-RS", "", "")).toBe("30.11.2026");
     expect(fieldText(field({ columnType: "FILE", value: { id: "x", fileName: "offer.pdf" } }), "en-US", "", "")).toBe("offer.pdf");
     expect(fieldText(field({ value: null }), "en-US", "", "")).toBe("");
+  });
+
+  it("only a field the task changes can stop the decision", () => {
+    const required = field({ editable: true, nullable: false });
+    expect(fieldProblem(required, "")).toBe(true);
+    expect(fieldProblem(required, "x")).toBe(false);
+    expect(fieldProblem(field({ editable: false, nullable: false }), "")).toBe(false);
+    expect(fieldProblem(field({ editable: true, nullable: false, columnType: "BOOLEAN" }), false)).toBe(false);
+    expect(fieldProblem(field({ editable: true, columnType: "INTEGER" }), "12a")).toBe(true);
+  });
+
+  it("the answer carries the changed fields as text, the untouched ones as they came", () => {
+    const fields = [
+      field({ code: "note", editable: true, value: "old" }),
+      field({ code: "at", editable: true, columnType: "LOCALDATETIME", value: "2026-12-01T10:15:30" }),
+      field({ code: "ok", editable: true, columnType: "BOOLEAN", value: true }),
+      field({ code: "price", editable: true, columnType: "BIGDECIMAL", length: 2, value: 5 }),
+      field({ code: "name", editable: false, value: "kept out" }),
+    ];
+    const loaded = { note: "old", at: "2026-12-01T10:15", ok: true, price: "5,00" };
+    const values = { ...loaded, note: "  new  ", price: "7,5" };
+    expect(answerData(fields, values, loaded)).toEqual({
+      note: "new",
+      at: "2026-12-01T10:15:30",
+      ok: "true",
+      price: "7.5",
+    });
   });
 });

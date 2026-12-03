@@ -43,16 +43,88 @@
           <div class="field" [class.changes]="field.editable"
             [style.grid-column]="gridColumn(field)" [style.grid-row]="gridRow(field)">
             <span class="label">
-              {{ field.name }}
+              <span [class.fd-required]="field.editable && isRequired(field)">{{ field.name }}</span>
               @if (field.editable) {
                 <i class="fa-solid fa-pen change-mark" [title]="'ui.task.changeMark' | t"
                   [attr.aria-label]="'ui.task.changeMark' | t"></i>
               }
             </span>
-            <span class="value" [class.textarea]="field.textArea">{{ text(field) || '—' }}</span>
+            <!-- the fields the task changes are filled in here; the others are only shown -->
+            @if (!field.editable) {
+              <span class="value" [class.textarea]="field.textArea">{{ text(field) || '—' }}</span>
+            } @else if (field.columnType === 'BOOLEAN') {
+              <label class="switch">
+                <input type="checkbox" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)" [attr.aria-label]="field.name" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">{{ (values()[field.code] ? 'ui.yes' : 'ui.no') | t }}</span>
+              </label>
+            } @else if (hasChain(field)) {
+              <app-chain-select [levels]="levels(field)" [showLastName]="false" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)"
+                [ariaLabel]="field.name" />
+            } @else if (hasOptions(field)) {
+              <app-search-select [options]="options(field)" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)"
+                icon="fa-solid fa-list" [placeholder]="'ui.preview.choose' | t" [ariaLabel]="field.name" />
+            } @else if (field.columnType === 'LOCALDATE' || field.columnType === 'LOCALDATETIME') {
+              <app-date-field [withTime]="field.columnType === 'LOCALDATETIME'" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)"
+                [ariaLabel]="field.name" />
+            } @else if (field.columnType === 'FILE') {
+              <app-file-field [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)" [canDeleteVersion]="false" [ariaLabel]="field.name" />
+            } @else if (field.textArea) {
+              <textarea class="fd-input area" rows="3" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)"
+                [attr.aria-label]="field.name" autocomplete="off"></textarea>
+            } @else {
+              <input class="fd-input" [type]="inputType(field)" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)"
+                [attr.inputmode]="inputMode(field)" [attr.aria-label]="field.name"
+                [class.fd-input-error]="wrongNumber(field) || tooManyDecimals(field)"
+                [attr.maxlength]="field.columnType === 'STRING' ? (field.length || null) : null"
+                autocomplete="off" />
+              @if (wrongNumber(field)) {
+                <span class="fd-field-error">{{ 'ui.preview.invalidNumber' | t }}</span>
+              } @else if (tooManyDecimals(field)) {
+                <span class="fd-field-error">{{ decimalsMessage(field) }}</span>
+              }
+            }
           </div>
         }
       </div>
+    }
+
+    <!-- the decision: only the user the task belongs to makes it -->
+    @if (current.isAssigned) {
+      <section class="decision">
+        <h2 class="decision-title">{{ 'ui.task.decision' | t }}</h2>
+        <label class="fd-label" for="task-comment">{{ 'ui.task.comment' | t }}</label>
+        <textarea id="task-comment" class="fd-input area" rows="3" [ngModel]="comment()" (ngModelChange)="comment.set($event)"
+          [placeholder]="'ui.task.commentHint' | t" autocomplete="off"></textarea>
+
+        <div class="decision-row">
+          <div class="decide">
+            <button type="button" class="fd-button fd-button-primary" (click)="accept()" [disabled]="!canDecide()">
+              <i class="fa-solid fa-check"></i>
+              {{ 'ui.task.accept' | t }}
+            </button>
+            <button type="button" class="fd-button fd-button-danger" (click)="reject()" [disabled]="!canDecide()">
+              <i class="fa-solid fa-xmark"></i>
+              {{ 'ui.task.reject' | t }}
+            </button>
+          </div>
+
+          <div class="forward">
+            <app-search-select class="forward-user" [options]="users()" [ngModel]="forwardTo()" (ngModelChange)="forwardTo.set($event)"
+              icon="fa-solid fa-user" [placeholder]="'ui.task.forwardTo' | t" [ariaLabel]="'ui.task.forwardTo' | t" />
+            <button type="button" class="fd-button fd-button-secondary" (click)="forward()" [disabled]="!canForward()">
+              <i class="fa-solid fa-share"></i>
+              {{ 'ui.task.forward' | t }}
+            </button>
+          </div>
+        </div>
+
+        @if (hasMissing()) {
+          <p class="fd-help">{{ 'ui.task.fillFirst' | t }}</p>
+        } @else {
+          <p class="fd-help">{{ 'ui.task.decisionHint' | t }}</p>
+        }
+      </section>
     }
   } @else {
     <p class="empty">

@@ -5,7 +5,7 @@ A **process** is the way a record of a table goes after it is entered: who has t
 A table can have several processes. You reach them from [Model](/model): ⋯ → **Processes** on a table.
 
 ::: info What is in effect today
-Processes can be drawn, checked and saved, and a process can be [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found under [My tasks](#tasks), where a task of a group is taken and given back; deciding a task is not in the application yet, so a process stays at its first task. How a running process is followed will be added together with deciding tasks.
+Processes can be drawn, checked and saved, and a process can be [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found and decided under [My tasks](#tasks). How far a running process has come cannot be seen in the application yet.
 :::
 
 ## The list of processes
@@ -83,6 +83,15 @@ While a process runs on a record, that record cannot be changed or deleted by ha
 A click on a task opens it. The page shows the record the task is about, laid out as in its form, and whose the task is:
 
 - A task that is with your group waits for someone to **Take** it. Once you take it, it is with you alone, and the others of the group no longer see it.
-- A task that is with you shows, marked with a pen and a blue frame, the fields the task may change. A task you took from a group can be **given back** to it, after which anyone in the group can take it again; a task given to you by name cannot.
+- A task that is with you shows, marked with a pen, the fields the task may change, ready to be filled in; the other fields can only be read. A task you took from a group can be **given back** to it, after which anyone in the group can take it again; a task given to you by name cannot.
+
+### Deciding a task
+
+Under the record of a task that is with you stands the **Decision**. Write a **Comment** if you like — it stays with this step of the process — and choose one of:
+
+- **Accept** or **Reject** — the marked fields are saved together with the decision, the procedure after the decision runs if the step has one, and the process goes on along the accept or the reject branch; where that branch has no further step, the process ends. Both stay greyed out while a required marked field (marked with *) is empty or a number is not written right.
+- **Forward** — choose the user under **Forward to** first. The task is then with that user alone, who is told about it; nothing typed into the fields is saved and the process does not move on.
+
+Every choice is asked once more before it is done, and afterwards you are back at My tasks.
 
 A task that has ended, or that someone else has taken meanwhile, can no longer be opened.
