@@ -10,7 +10,8 @@
     "icons": "node scripts/generate-fa-icons.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "docs:screenshots": "node scripts/docs-screenshots.mjs"
   },
   "private": true,
   "packageManager": "npm@11.16.0",

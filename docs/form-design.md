@@ -16,7 +16,7 @@ The middle of the screen is the entry dialog, drawn at its real width, with a gr
 
 Above the canvas are **Columns**, **Rows** and **Dialog width**. Change them and the grid redraws immediately so you can see the result; **Save** keeps it and **Undo** puts it back. If a change would push existing fields outside the grid, Formuvia warns you and refuses to save until they fit.
 
-![The canvas of Form design: two fields in the grid and an empty place with +](/screenshots/en/form-design-canvas.png)
+![The canvas of Form design: the fields of an invoice in a grid of two columns, and an empty place with +](/screenshots/en/form-design-canvas.png)
 
 ## Adding a field
 

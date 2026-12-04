@@ -16,7 +16,7 @@ Strana prikazuje procese tabele po nazivu, sa početnom i završnom procedurom. 
 
 Dizajner ima dva dela: **tablu**, na kojoj se proces crta odozgo nadole, i **panel** pored nje (ispod nje na telefonu), u kom se podešava kutija na koju ste kliknuli. Ništa ne ide na server dok ne kliknete **Sačuvaj** na vrhu; tačka na dugmetu kaže da ima nesačuvanih izmena, a *Nazad* pita pre nego što ih odbaci.
 
-![Dizajner: levo tabla sa početkom i jednim zadatkom, desno panel zadatka, a ispod table spisak onoga što još fali](/screenshots/sr/process-designer.png)
+![Dizajner: levo tabla sa procesom od dva zadatka, procedure i obaveštenja, desno panel izabranog zadatka, a ispod table poruka da je proces potpun](/screenshots/sr/process-designer.png)
 
 ### Početak: naziv, server za poštu i procedure
 

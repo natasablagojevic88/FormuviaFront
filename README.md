@@ -212,6 +212,14 @@ npm run docs:preview  # serve the built site
 
 English pages are in `docs/`, Serbian ones in `docs/sr/`; both are kept in step.
 
+The screenshots in `docs/public/screenshots/{en,sr}` are taken by a script, in both languages, from the running front (`npm start`) in headless Google Chrome. The back is not needed: every call to it is answered by the script with made-up data, so no real record ends up in the guide. It reads the column names of the built-in tables from the back's resource bundles, so the back repository has to stand next to this one (`../Formuvia`).
+
+```sh
+npm run docs:screenshots                                   # every screenshot
+npm run docs:screenshots -- --only table,roles             # only these
+npm run docs:screenshots -- --url http://localhost:4300    # another dev server
+```
+
 ### Deploying the guide
 
 `ant -f buildForWar.xml` - and the backend's `ant`, which runs it - builds the guide as well and packs it into `Documentation.war` in the root of this project. It holds only static HTML, so any servlet container serves it; deployed as `ROOT.war`, the guide opens at the root of the server, the way [https://www.formuvia.net/](https://www.formuvia.net/) runs.

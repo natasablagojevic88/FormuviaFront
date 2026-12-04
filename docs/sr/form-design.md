@@ -16,7 +16,7 @@ Sredina ekrana je dijalog za unos, nacrtan u svojoj pravoj širini, sa mrežom o
 
 Iznad radne površine su **Kolone**, **Redovi** i **Širina dijaloga**. Kad ih promenite, mreža se odmah precrtava da vidite rezultat; **Sačuvaj** to zadržava, a **Poništi** vraća na staro. Ako bi izmena izbacila postojeća polja van mreže, Formuvia upozorava i ne dozvoljava snimanje dok ne stanu.
 
-![Radna površina Dizajna forme: dva polja u mreži i prazno mesto sa +](/screenshots/sr/form-design-canvas.png)
+![Radna površina Dizajna forme: polja fakture u mreži od dve kolone i prazno mesto sa +](/screenshots/sr/form-design-canvas.png)
 
 ## Dodavanje polja
 

@@ -67,7 +67,7 @@ If the table already has fields, the grid cannot be made smaller than what those
 
 The table is created in the database the moment you save.
 
-![The Add table dialog at the entry dialog, with the preview of the grid and the four roles](/screenshots/en/model-add-table.png)
+![The Add table dialog, with the entry dialog, the preview of its grid and the four roles](/screenshots/en/model-add-table.png)
 
 ### Procedures
 

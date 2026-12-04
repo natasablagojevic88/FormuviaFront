@@ -67,7 +67,7 @@ Ako tabela već ima polja, mreža ne može da se smanji ispod onoga što ta polj
 
 Tabela se pravi u bazi onog trenutka kad snimite.
 
-![Dijalog Dodaj tabelu kod dijaloga za unos, sa pregledom mreže i četiri uloge](/screenshots/sr/model-add-table.png)
+![Dijalog Dodaj tabelu, sa dijalogom za unos, pregledom njegove mreže i četiri uloge](/screenshots/sr/model-add-table.png)
 
 ### Procedure
 

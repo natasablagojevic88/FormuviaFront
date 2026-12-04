@@ -16,7 +16,7 @@ The page lists the processes of the table by name, with their start and end proc
 
 The designer has two parts: the **board**, where the process is drawn from the top down, and the **panel** beside it (under it on a phone), where the box you clicked is set up. Nothing goes to the server until you click **Save** at the top; a dot on the button says there are unsaved changes, and *Back* asks before it lets them go.
 
-![The designer: the board with the start and one task on the left, the panel of the task on the right, and the list of what is still missing under the board](/screenshots/en/process-designer.png)
+![The designer: the board with a process of two tasks, a procedure and a notification on the left, the panel of the chosen task on the right, and under the board the word that the process is complete](/screenshots/en/process-designer.png)
 
 ### The start: name, mail server and procedures
 
