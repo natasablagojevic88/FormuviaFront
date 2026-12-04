@@ -36,6 +36,10 @@ export interface BpmItemDto {
   appUserId?: string | null;
   /** The group that decides a task instead of one user, or that gets a notification instead of chosen users. */
   bpmGroupId?: string | null;
+  /** Sent with the steps of a run: the names of the user and the group the step is given to. */
+  appUserName?: string | null;
+  appUserSurname?: string | null;
+  bpmGroupName?: string | null;
   procedure?: string | null;
   mailSubject?: string | null;
   mailBody?: string | null;

@@ -58,6 +58,10 @@ If the table has procedures, the tab holds those as well, as *Save and run: …*
 
 The reports of the table are there too, as *Save and print: …*. Nothing is asked first, because a report changes nothing: the record is stored, the report is made over it as it was just saved, and the PDF opens in the reader over the dialog, which stays open behind it.
 
+The processes of the table are there as well, as *Save and start process: …*. It asks first, as in the list. The record is stored, the process starts on it, and the form is filled in again: while the process runs the record cannot be changed by hand, and the form shows it so.
+
+An existing record also has a ⋯ button in the header of the dialog, next to the close button. It offers **History** and, when the table has processes, **Processes** — the same panels as in the ⋯ menu of the list. They slide in over the form, so what you have typed in stays as it is.
+
 The labels on that form come from the server, in the language you chose, so the form and the table always use the same words for the same thing.
 
 A value picked from a list is cleared with the **×** at the right end of the field — that works in the form, in the table and in the filters alike.

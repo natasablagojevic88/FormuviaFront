@@ -4,9 +4,32 @@
       <h2 class="fd-title">{{ data.title }}</h2>
       <p class="fd-subtitle">{{ (data.readOnly ? 'ui.preview.viewTitle' : isNew ? 'ui.preview.addTitle' : 'ui.preview.editTitle') | t }}</p>
     </div>
-    <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
+    <div class="header-actions">
+      <!-- what the row menu offers to look at, without leaving the form -->
+      @if (hasMoreMenu()) {
+        <button type="button" class="fd-close" [matMenuTriggerFor]="moreMenu"
+          [title]="'ui.moreActions' | t" [attr.aria-label]="'ui.moreActions' | t">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+        <mat-menu #moreMenu="matMenu" class="row-menu" xPosition="before">
+          @if (canShowHistory()) {
+            <button type="button" mat-menu-item (click)="openHistory()">
+              <i class="fa-solid fa-clock-rotate-left menu-icon"></i>
+              <span>{{ 'ui.history.title' | t }}</span>
+            </button>
+          }
+          @if (canShowProcessRuns()) {
+            <button type="button" mat-menu-item (click)="openProcessRuns()">
+              <i class="fa-solid fa-code-branch menu-icon"></i>
+              <span>{{ 'ui.processRun.title' | t }}</span>
+            </button>
+          }
+        </mat-menu>
+      }
+      <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
   </header>
 
   <div class="fd-body">
@@ -145,6 +168,13 @@
                 <span>{{ 'ui.preview.saveAndPrint' | t }}: {{ jasper.name }}</span>
               </button>
             }
+            <!-- a process starts on the record as the form holds it, and then locks it -->
+            @for (process of processes(); track process.value) {
+              <button type="button" mat-menu-item (click)="saveAndStart(process)" [disabled]="!canSave()">
+                <i class="fa-solid fa-route menu-icon"></i>
+                <span>{{ 'ui.preview.saveAndStartProcess' | t }}: {{ process.option }}</span>
+              </button>
+            }
             <!-- a new record is saved first; an existing one is already stored, so it is only opened -->
             @for (subTable of subTables(); track subTable.modelId) {
               <button type="button" mat-menu-item (click)="isNew ? save(subTable) : open(subTable)">
@@ -158,3 +188,7 @@
     </div>
   </footer>
 </form>
+
+<!-- the history and the processes of the record slide in over the form, as they do over the list -->
+<app-history-panel />
+<app-process-panel />

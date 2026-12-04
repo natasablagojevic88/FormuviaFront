@@ -58,6 +58,10 @@ Ako tabela ima procedure, i one stoje u ježičku, kao *Sačuvaj i pokreni: …*
 
 Tu su i izveštaji tabele, kao *Sačuvaj i štampaj: …*. Ništa se ne pita unapred, jer izveštaj ništa ne menja: zapis se snimi, izveštaj se napravi nad onim što je upravo sačuvano, a PDF se otvori u čitaču preko dijaloga, koji ostaje otvoren iza njega.
 
+Tu su i procesi tabele, kao *Sačuvaj i pokreni proces: …*. Prvo pita, kao i u listi. Zapis se snimi, proces se pokrene nad njim, a forma se ponovo popuni: dok proces traje zapis ne može ručno da se menja, i forma to pokazuje.
+
+Postojeći zapis ima i dugme ⋯ u zaglavlju dijaloga, pored dugmeta za zatvaranje. U njemu su **Istorija** i, kad tabela ima procese, **Procesi** — isti paneli kao u ⋯ meniju liste. Izvlače se preko forme, pa ono što ste upisali ostaje kako jeste.
+
 Nazivi polja na toj formi dolaze sa servera, na jeziku koji ste izabrali, pa forma i tabela uvek koriste iste reči za istu stvar.
 
 Vrednost izabrana iz liste poništava se **×** na desnom kraju polja — isto radi i na formi, i u tabeli, i u filterima.

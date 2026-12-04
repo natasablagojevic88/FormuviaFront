@@ -258,6 +258,16 @@ body {
   padding: 0;
 }
 
+/* a long name wraps under itself, not under its icon */
+.row-menu .mat-mdc-menu-item .mat-mdc-menu-item-text {
+  display: flex;
+  align-items: baseline;
+}
+
+.row-menu .mat-mdc-menu-item .mat-mdc-menu-item-text > i {
+  flex: none;
+}
+
 .row-menu .mat-mdc-menu-item {
   min-height: 42px;
   border-radius: 12px;

@@ -148,6 +148,21 @@
 }
 
 /* On a phone the form goes into one column, row by row. */
+/* the ⋯ menu stands next to the close button */
+.header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the icons of the menus stand in a column of their own, as in the row menu of the list */
+.menu-icon {
+  width: 18px;
+  margin-right: 10px;
+  color: var(--c-text-muted);
+}
+
 @media (max-width: 900px) {
   .pf-grid {
     grid-template-columns: 1fr !important;

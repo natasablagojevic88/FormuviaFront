@@ -1,4 +1,4 @@
-import { Component, computed, Inject, OnInit, signal } from "@angular/core";
+import { Component, computed, Inject, OnInit, signal, viewChild } from "@angular/core";
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from "@angular/material/dialog";
 import { Language } from "../../services/language";
 import { SendRequest } from "../../services/send-request";
@@ -11,6 +11,8 @@ import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/co
 import { Translate } from "../../services/translate";
 import { Notify } from "../../services/notify";
 import { chainLevels, ChainLevel } from "../../shared/parent-chain";
+import { HistoryPanel } from "../../shared/history-panel/history-panel";
+import { ProcessPanel } from "../../shared/process-panel/process-panel";
 import {
   DEFAULT_FORM_WIDTH,
   fromFieldValue,
@@ -55,6 +57,15 @@ export interface PreviewFormDialogData {
   jaspers?: TableJasper[];
   /** Path to the report made over the record; without it no report is offered. */
   jasperUrl?: (modelJasperId: string, id: string) => string;
+  /** Processes of this table; saving can start one of them on the record at once. */
+  processes?: ComboOption[];
+  /** Path that starts a process on the record; without it no process is offered. */
+  processUrl?: (processModelId: string, id: string) => string;
+  /** History of the record; with it the ⋯ menu of an existing record offers it. */
+  historyUrl?: (id: string) => string;
+  /** The processes started on the record, and the steps of one of them; the ⋯ menu offers them. */
+  processRunsUrl?: (id: string) => string;
+  processRunUrl?: (runId: string) => string;
 }
 
 /** What the dialog closes with: the stored record, and the subtable to open next when one was chosen. */
@@ -66,6 +77,8 @@ export interface PreviewFormResult {
    * one before it (the server only adds a new version), so the list cannot see the change by itself.
    */
   fileChanged?: boolean;
+  /** A process was started on the record; its first steps may have changed it, so the row is read again. */
+  reread?: boolean;
 }
 
 /**
@@ -90,6 +103,12 @@ export class PreviewFormDialog implements OnInit {
   readonly saving = signal(false);
   /** A change function is being worked out on the server; until it answers there is nothing to save. */
   readonly changing = signal(false);
+
+  /** A process was started while the dialog stayed open, so the list reads the row again on closing. */
+  private processStarted = false;
+
+  private readonly historyPanel = viewChild(HistoryPanel);
+  private readonly processPanel = viewChild(ProcessPanel);
 
   /** Fields the user fills in: those that have a place in the grid of the form. */
   readonly fields = signal<PreviewColumn[]>([]);
@@ -330,7 +349,7 @@ export class PreviewFormDialog implements OnInit {
   /** The record that was last sent for a field, so the same question is not asked twice. */
   private lastSent = new Map<string, string>();
   /** A save asked for while a function was still working; it goes through once the answer is in. */
-  private waitingSave: { goTo?: SubTable; stay: boolean; run?: TableProcedure; print?: TableJasper } | null = null;
+  private waitingSave: { goTo?: SubTable; stay: boolean; run?: TableProcedure; print?: TableJasper; start?: ComboOption } | null = null;
   /** The form is counted, so an answer belonging to the form before it was read again is dropped. */
   private round = 0;
 
@@ -553,6 +572,66 @@ export class PreviewFormDialog implements OnInit {
     return this.data.readOnly || !this.data.jasperUrl ? [] : this.data.jaspers ?? [];
   }
 
+  /**
+   * Processes of the table stand next to Save as well: the process starts on the record as the form
+   * holds it, and a new record exists by the time it starts.
+   */
+  processes(): ComboOption[] {
+    return this.data.readOnly || !this.data.processUrl ? [] : this.data.processes ?? [];
+  }
+
+  /**
+   * Saves and starts the process on the stored record, then reads the form again: while the process
+   * runs the record is locked, and the form shows it so. It is asked for first, as in the list.
+   */
+  saveAndStart(process: ComboOption): void {
+    if (!this.canSave()) {
+      return;
+    }
+    const data: ConfirmDialogData = {
+      title: process.option,
+      message: this.translate.get("ui.processConfirm").replace("{0}", process.option),
+      confirmText: this.translate.get("ui.processStart"),
+    };
+    this.dialog.open(ConfirmDialog, { width: "520px", data })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.save(undefined, true, undefined, undefined, process);
+        }
+      });
+  }
+
+  /** The history of an existing record can be looked at from the form, as from its row. */
+  canShowHistory(): boolean {
+    return !this.isNew && !!this.data.historyUrl;
+  }
+
+  /** The processes started on an existing record, offered when the table has processes. */
+  canShowProcessRuns(): boolean {
+    return !this.isNew && !!this.data.processRunsUrl && !!this.data.processRunUrl && !!this.data.processes?.length;
+  }
+
+  /** The ⋯ menu in the header stands only when there is something in it. */
+  hasMoreMenu(): boolean {
+    return this.canShowHistory() || this.canShowProcessRuns();
+  }
+
+  /** The panels slide in over the form, so what was typed in stays as it is. */
+  openHistory(): void {
+    const id = this.data.id;
+    if (id && this.data.historyUrl) {
+      this.historyPanel()?.open("", id, this.data.title, this.data.historyUrl(id));
+    }
+  }
+
+  openProcessRuns(): void {
+    const id = this.data.id;
+    if (id && this.data.processRunsUrl && this.data.processRunUrl) {
+      this.processPanel()?.show(this.data.processRunsUrl(id), this.data.processRunUrl, this.data.title);
+    }
+  }
+
   /** Saves and makes the report over the stored record; nothing is changed, so it is not asked. */
   saveAndPrint(jasper: TableJasper): void {
     this.save(undefined, true, undefined, jasper);
@@ -652,14 +731,14 @@ export class PreviewFormDialog implements OnInit {
     return record;
   }
 
-  save(goTo?: SubTable, stay = false, run?: TableProcedure, print?: TableJasper): void {
+  save(goTo?: SubTable, stay = false, run?: TableProcedure, print?: TableJasper, start?: ComboOption): void {
     if (!this.canSave()) {
       return;
     }
     // a function is still working the values out, so this is not yet the record to store: the save
     // is kept and goes through with what the answer brings
     if (this.pending > 0) {
-      this.waitingSave = { goTo, stay, run, print };
+      this.waitingSave = { goTo, stay, run, print, start };
       return;
     }
 
@@ -697,6 +776,12 @@ export class PreviewFormDialog implements OnInit {
           return;
         }
 
+        // the record is stored, so the process starts on what the form holds
+        if (start) {
+          this.startProcess(start);
+          return;
+        }
+
         this.saving.set(false);
         this.loadForm();
       })
@@ -722,6 +807,30 @@ export class PreviewFormDialog implements OnInit {
           this.lastSaved = row;
         }
         this.notify.success(this.translate.get("ui.procedureDone").replace("{0}", procedure.name));
+      })
+      .finally(() => {
+        this.saving.set(false);
+        this.loadForm();
+      });
+  }
+
+  /**
+   * A process of the table started on the record that was just stored. Its first steps may change
+   * the record and lock it, so the form is read again to show it as it now stands.
+   */
+  private startProcess(process: ComboOption): void {
+    const url = this.data.processUrl;
+    const id = this.data.id;
+    if (!url || !id) {
+      this.saving.set(false);
+      this.loadForm();
+      return;
+    }
+    this.sendRequest
+      .post(url(String(process.value), id), null)
+      .then(() => {
+        this.processStarted = true;
+        this.notify.success(this.translate.get("ui.processStarted").replace("{0}", process.option));
       })
       .finally(() => {
         this.saving.set(false);
@@ -761,14 +870,16 @@ export class PreviewFormDialog implements OnInit {
     const asked = this.waitingSave;
     this.waitingSave = null;
     if (asked) {
-      this.save(asked.goTo, asked.stay, asked.run, asked.print);
+      this.save(asked.goTo, asked.stay, asked.run, asked.print, asked.start);
     }
   }
 
   /** Closing after a save that kept the dialog open still refreshes the list behind it. */
   close(): void {
     this.dialogRef.close(
-      this.lastSaved ? { record: this.lastSaved, fileChanged: this.lastFileChanged } : false
+      this.lastSaved
+        ? { record: this.lastSaved, fileChanged: this.lastFileChanged, reread: this.processStarted }
+        : false
     );
   }
 
