@@ -9,7 +9,7 @@ import { SendRequest } from "../services/send-request";
 import { ApiRoute } from "../shared/ApiRoute";
 import { ConfirmDialog, ConfirmDialogData } from "../shared/confirm-dialog/confirm-dialog";
 import { DataTable, ID_FIELD, TrailCrumb } from "../shared/data-table/data-table";
-import { DatabaseColumn, DatabaseTable, SubTable, TableJasper, TableProcedure } from "../shared/database-table";
+import { ComboOption, DatabaseColumn, DatabaseTable, SubTable, TableJasper, TableProcedure } from "../shared/database-table";
 import { PreviewFormDialog, PreviewFormDialogData, PreviewFormResult } from "./preview-form-dialog/preview-form-dialog";
 import { DEFAULT_FORM_WIDTH } from "./preview-form";
 
@@ -32,6 +32,7 @@ export class ModelPreviewPage {
   private readonly procedures = signal<TableProcedure[]>([]);
   /** Reports of this table; the entry dialog offers them next to Save. */
   private readonly jaspers = signal<TableJasper[]>([]);
+  private readonly processes = signal<ComboOption[]>([]);
 
   /** What the user may do here; the server sends it with the table. */
   readonly canAdd = signal(true);
@@ -100,6 +101,9 @@ export class ModelPreviewPage {
 
   /** Starts one of the processes of this table on a row; the row menu offers them by name. */
   readonly processUrl = (processModelId: string, id: string) => ApiRoute.bpmProcessExecute(processModelId, id);
+  /** The processes started on a row, and the steps of one of them. */
+  readonly processRunsUrl = (id: string) => ApiRoute.modelProcessList(this.modelId(), id);
+  readonly processRunUrl = (runId: string) => ApiRoute.modelProcessPreview(runId);
 
   /** Report of this table made over one row; the answer is the PDF, shown in the viewer. */
   readonly jasperUrl = (modelJasperId: string, id: string) => ApiRoute.modelJasperPrint(modelJasperId, id);
@@ -168,6 +172,7 @@ export class ModelPreviewPage {
     this.subTables.set(table.subTables ?? []);
     this.procedures.set(table.procedures ?? []);
     this.jaspers.set(table.jaspers ?? []);
+    this.processes.set(table.processes ?? []);
     this.canAdd.set(table.hasAdd !== false);
     this.canUpdate.set(table.hasUpdate !== false);
   }
@@ -182,6 +187,7 @@ export class ModelPreviewPage {
       procedureUrl: this.procedureUrl,
       jaspers: this.jaspers(),
       jasperUrl: this.jasperUrl,
+      ...this.recordExtras(),
     });
   }
 
@@ -196,6 +202,7 @@ export class ModelPreviewPage {
       procedureUrl: this.procedureUrl,
       jaspers: this.jaspers(),
       jasperUrl: this.jasperUrl,
+      ...this.recordExtras(),
       // without the right to change, the record is only shown
       readOnly: !this.canUpdate(),
     });
@@ -239,6 +246,17 @@ export class ModelPreviewPage {
       });
   }
 
+  /** What the form offers beside the fields, as the row menu does: processes, history and runs. */
+  private recordExtras(): Partial<PreviewFormDialogData> {
+    return {
+      processes: this.processes(),
+      processUrl: this.processUrl,
+      historyUrl: this.historyUrl,
+      processRunsUrl: this.processRunsUrl,
+      processRunUrl: this.processRunUrl,
+    };
+  }
+
   private openForm(data: PreviewFormDialogData): void {
     // the dialog sets the id on the data when it saves and stays open, so what it was is kept here
     const wasNew = !data.id;
@@ -268,6 +286,10 @@ export class ModelPreviewPage {
         } else {
           // edit: only that row is refreshed, the table is not loaded again
           this.table().showChanged(saved, result.fileChanged);
+          // a process started from the form may have changed the record after it was saved
+          if (result.reread) {
+            this.table().refreshRow(saved.id);
+          }
         }
       });
   }

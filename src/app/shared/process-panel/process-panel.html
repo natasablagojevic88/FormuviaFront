@@ -1,0 +1,45 @@
+<div class="panel-backdrop" [class.show]="open()" (click)="close()"></div>
+<aside class="process-panel" [class.open]="open()" role="dialog" [attr.aria-label]="'ui.processRun.title' | t"
+  (keydown.escape)="close()" tabindex="-1">
+  <header class="panel-header">
+    <div class="panel-titles">
+      <h2 class="panel-title">{{ 'ui.processRun.title' | t }}</h2>
+      @if (title()) {
+        <p class="panel-subtitle">{{ title() }}</p>
+      }
+    </div>
+    <button type="button" class="panel-icon-button" (click)="close()" [attr.aria-label]="'ui.close' | t">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </header>
+
+  <div class="panel-body">
+    @if (loading()) {
+      <div class="panel-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+    } @else if (!runs().length) {
+      <div class="panel-empty">
+        <i class="fa-solid fa-route"></i>
+        <span>{{ 'ui.processRun.empty' | t }}</span>
+      </div>
+    } @else {
+      @for (item of runs(); track item.id) {
+        <button type="button" class="run" (click)="showRun(item)" [disabled]="!!opening()">
+          <span class="run-head">
+            <span class="run-name">{{ item.modelName }}</span>
+            <span class="run-state" [class.running]="item.active">
+              {{ (item.active ? 'ui.processRun.running' : 'ui.processRun.finished') | t }}
+            </span>
+          </span>
+          <span class="run-times">
+            {{ time(item.executeTime) }}
+            @if (item.endTime) {
+              <i class="fa-solid fa-arrow-right-long"></i> {{ time(item.endTime) }}
+            }
+          </span>
+          <i class="fa-solid run-open" [class.fa-chevron-right]="opening() !== item.id"
+            [class.fa-spinner]="opening() === item.id" [class.fa-spin]="opening() === item.id"></i>
+        </button>
+      }
+    }
+  </div>
+</aside>

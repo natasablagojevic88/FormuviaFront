@@ -1,0 +1,522 @@
+:host {
+  display: block;
+}
+
+/* The board looks like the one in the designer (bpm-design-page.css); the run is laid over it. */
+
+.run-body {
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+
+.run-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.run-state {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--c-surface-3);
+  color: var(--c-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.run-state.running {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.run-times {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c-text-muted);
+  font-size: 13px;
+}
+
+.run-times i {
+  color: var(--c-text-faint);
+  font-size: 11px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-left: auto;
+  color: var(--c-text-muted);
+  font-size: 12px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.line {
+  display: inline-block;
+  width: 20px;
+  border-top: 2px solid var(--c-border-strong);
+}
+
+.line.accept {
+  border-color: var(--c-success);
+}
+
+.line.reject {
+  border-color: var(--c-danger);
+}
+
+.line.idle {
+  border-top-style: dashed;
+  border-color: var(--c-border);
+}
+
+.run-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 12px;
+  height: min(66dvh, 780px);
+}
+
+/* the board scrolls inside itself in both directions; the page never scrolls sideways */
+.canvas-wrap {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--c-border-soft);
+  border-radius: var(--radius);
+  background-color: var(--c-surface-2);
+  background-image: radial-gradient(var(--c-border) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  overscroll-behavior: contain;
+}
+
+.canvas {
+  position: relative;
+  margin: 0 auto;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* an arrow the run did not go along stays thin and dashed */
+.edge {
+  fill: none;
+  stroke: var(--c-border);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.edge.taken {
+  stroke: var(--c-border-strong);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.edge.accept.taken {
+  stroke: var(--c-success);
+}
+
+.edge.reject.taken {
+  stroke: var(--c-danger);
+}
+
+.edge.forward.taken {
+  stroke: var(--c-warning);
+  stroke-dasharray: 8 4;
+}
+
+.edge-label {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.edge-label.idle {
+  opacity: 0.45;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-surface);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill.accept {
+  border-color: var(--c-success);
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.pill.reject {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+.pill.forward {
+  border-color: var(--c-warning);
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+}
+
+/* ------------------------------------------------------------ the boxes */
+
+.node {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 4px 14px var(--c-shadow);
+}
+
+button.node {
+  cursor: pointer;
+}
+
+button.node:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.node.selected {
+  box-shadow: 0 0 0 4px var(--c-focus), var(--shadow-2);
+}
+
+/* a step the run has not reached */
+.node.idle {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+.node .icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.type {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  overflow: hidden;
+  color: var(--c-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sub i {
+  margin-right: 3px;
+  font-size: 11px;
+}
+
+/* the top line says where the step stands, in its color; the icon tells the kind of step */
+.type.state {
+  color: var(--c-text-faint);
+}
+
+.TASK .icon {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.EXECUTE_PROCEDURE .icon {
+  background: var(--c-proc-soft);
+  color: var(--c-proc);
+}
+
+.SEND_NOTIFICATION .icon {
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+}
+
+.UNKNOWN .icon {
+  background: var(--c-surface-3);
+  color: var(--c-text-muted);
+}
+
+/* where a step stands: the frame and the line under the name */
+.node.status-ACTIVE {
+  border-color: var(--c-primary);
+}
+
+.node.status-ACTIVE .state {
+  color: var(--c-primary);
+}
+
+.node.status-ACCEPT,
+.node.status-END {
+  border-color: var(--c-success);
+}
+
+.node.status-ACCEPT .state,
+.node.status-END .state {
+  color: var(--c-success);
+}
+
+.node.status-REJECT,
+.node.status-ERROR {
+  border-color: var(--c-danger);
+}
+
+.node.status-REJECT .state,
+.node.status-ERROR .state {
+  color: var(--c-danger-strong);
+}
+
+.node.status-FORWARD {
+  border-color: var(--c-warning);
+}
+
+.node.status-FORWARD .state {
+  color: var(--c-warning);
+}
+
+.node.status-SKIPPED .state {
+  color: var(--c-text-faint);
+}
+
+/* the step the process waits on breathes, so it is found at once */
+.node.status-ACTIVE:not(.idle) {
+  animation: waiting 1.8s ease-in-out infinite;
+}
+
+@keyframes waiting {
+  50% {
+    box-shadow: 0 0 0 6px var(--c-primary-soft), 0 4px 14px var(--c-shadow);
+  }
+}
+
+.node.start {
+  border-color: var(--c-primary);
+  background: var(--gradient-brand);
+  color: var(--c-on-dark);
+}
+
+.node.start .icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--c-on-dark);
+}
+
+.node.start .type,
+.node.start .sub {
+  color: var(--c-on-dark-muted);
+}
+
+.node.end {
+  justify-content: center;
+  white-space: nowrap;
+  border-width: 1px;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.node.end.accept,
+.node.end.next {
+  border-color: var(--c-success);
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.node.end.reject {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+
+/* ------------------------------------------------------------ beside the board */
+
+.run-side {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--c-border-soft);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+}
+
+.side-title {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.side-hint {
+  color: var(--c-text-faint);
+  font-size: 13px;
+}
+
+.side-who {
+  margin-top: 8px;
+  color: var(--c-text-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.side-who i {
+  color: var(--c-text-faint);
+  font-size: 11px;
+}
+
+.entry {
+  padding: 10px 0;
+}
+
+.entry + .entry {
+  border-top: 1px dashed var(--c-border-soft);
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+  color: var(--c-text-muted);
+  font-size: 12px;
+}
+
+.entry-meta i {
+  color: var(--c-text-faint);
+  font-size: 11px;
+}
+
+.entry-comment,
+.entry-error {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.entry-comment {
+  background: var(--c-surface-2);
+}
+
+.entry-error {
+  background: var(--c-danger-soft);
+  color: var(--c-danger-strong);
+}
+
+.status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-ACTIVE {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.status-ACCEPT,
+.status-END {
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.status-REJECT,
+.status-ERROR {
+  background: var(--c-danger-soft);
+  color: var(--c-danger-strong);
+}
+
+.status-FORWARD {
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+}
+
+.status-SKIPPED {
+  background: var(--c-surface-3);
+  color: var(--c-text-muted);
+}
+
+/* on a phone and a small tablet the details go under the board */
+@media (max-width: 900px) {
+  .run-body {
+    padding: 12px;
+  }
+
+  .run-work {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 58dvh auto;
+    height: auto;
+  }
+
+  .legend {
+    margin-left: 0;
+  }
+
+  .run-side {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node.status-ACTIVE:not(.idle) {
+    animation: none;
+  }
+}

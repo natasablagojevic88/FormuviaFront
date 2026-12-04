@@ -5,7 +5,7 @@
 Tabela može imati više procesa. Do njih se stiže iz [Modela](/sr/model): ⋯ → **Procesi** na tabeli.
 
 ::: info Šta danas ima dejstvo
-Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze i rešavaju pod [Moji zadaci](#zadaci). Dokle je pokrenut proces stigao još ne može da se vidi u aplikaciji.
+Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze i rešavaju pod [Moji zadaci](#zadaci), a put kojim je proces išao na zapisu vidi se iz njegovog reda ([Praćenje procesa](#pracenje-procesa)).
 :::
 
 ## Spisak procesa
@@ -95,3 +95,15 @@ Ispod zapisa zadatka koji je na vama stoji **Odluka**. Po želji napišite **Nap
 Svaki izbor se još jednom potvrđuje, a posle toga se vraćate na Moje zadatke.
 
 Zadatak koji je završen, ili koji je u međuvremenu preuzeo neko drugi, više ne može da se otvori.
+
+## Praćenje procesa
+
+⋯ → **Procesi** u redu zapisa (ili u zaglavlju njegovog dijaloga za unos) prikazuje svaki proces pokrenut nad njim, najnoviji prvi: naziv, da li je još **U toku** ili je **Završen**, i kad je počeo i završio se. Nudi se na svakoj tabeli koja ima procese, svakome ko sme da vidi tabelu.
+
+Klik na proces ga otvara nacrtanog kao u dizajneru, od početka nadole. Koraci do kojih je proces stigao imaju okvir u boji onoga gde su sada — *U toku* (korak na kom proces čeka, koji polako pulsira), *Prihvaćen*, *Odbijen*, *Prebačen*, *Završen*, *Preskočen* (uslov za ulazak nije bio ispunjen) ili *Greška* — a strelice kojima je prošao nacrtane su punom linijom. Strelica kojom nije prošao ostaje bleda i isprekidana. Nacrtan je ceo proces, pa se vide i koraci koji tek slede: korak do kog proces nije stigao je bled, sa isprekidanim okvirom, kao i kraj do kog nije došao. Tabla se pomera u oba pravca.
+
+Svaka kutija gore kaže gde je korak, a ispod naziva na kome je bio zadatak — korisnika i grupu; za korak do kog proces još nije stigao, kome je dodeljen. Prebačen zadatak dobija kutiju za svakog korisnika kome je išao, jednu ispod druge, spojene narandžastom strelicom *Prebačen*; koraci posle zadatka nastavljaju od poslednje.
+
+Klik na korak prikazuje pored table (ispod nje na telefonu) kad se u njega ušlo i izašlo, na kome je bio, napomenu uz odluku i grešku koraka koji nije uspeo. Kad se prozor otvori, već je izabran korak na kom proces čeka, ili onaj koji nije uspeo.
+
+Zatvaranje prozora vraća spisak procesa zapisa.

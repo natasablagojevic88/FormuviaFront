@@ -1,0 +1,198 @@
+/* Processes of a record: it slides in from the right like the history, on a phone across the whole width */
+.panel-backdrop {
+  position: fixed;
+  inset: 0;
+  /* above the sticky table header (Material gives it a z-index around 100) */
+  z-index: 1000;
+  background: rgba(3, 8, 23, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.panel-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.process-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100vw);
+  height: 100dvh;
+  background: var(--c-surface);
+  box-shadow: -18px 0 44px rgba(3, 8, 23, 0.18);
+  transform: translateX(100%);
+  transition: transform 0.22s ease-out;
+}
+
+.process-panel.open {
+  transform: translateX(0);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 20px;
+  background: var(--gradient-brand);
+  color: var(--c-on-dark);
+}
+
+.panel-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-title {
+  font-size: 19px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.panel-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.panel-icon-button {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--c-on-dark);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.panel-icon-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--c-surface-2);
+}
+
+.panel-loading,
+.panel-empty {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  min-height: 180px;
+  color: var(--c-text-faint);
+  font-size: 14px;
+  text-align: center;
+}
+
+.panel-loading {
+  color: var(--c-primary);
+  font-size: 26px;
+}
+
+.panel-empty i {
+  font-size: 26px;
+}
+
+/* ---- list of runs */
+
+.run {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 14px 44px 14px 16px;
+  border: 1px solid var(--c-border-soft);
+  border-radius: 16px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.run:disabled {
+  cursor: wait;
+}
+
+.run:hover,
+.run:focus-visible {
+  border-color: var(--c-primary);
+}
+
+.run-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.run-name {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.run-open {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  color: var(--c-text-faint);
+}
+
+.run-state {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--c-surface-3);
+  color: var(--c-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.run-state.running {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.run-times {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--c-text-muted);
+  font-size: 12px;
+}
+
+.run-times i {
+  color: var(--c-text-faint);
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .process-panel {
+    width: 100vw;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-panel,
+  .panel-backdrop {
+    transition: none;
+  }
+}

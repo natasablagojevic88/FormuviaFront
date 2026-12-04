@@ -1,0 +1,134 @@
+<div class="fd run-dialog">
+  <header class="fd-header">
+    <div class="fd-titles">
+      <h2 class="fd-title">{{ data.run.modelName }}</h2>
+      @if (data.title) {
+        <p class="fd-subtitle">{{ data.title }}</p>
+      }
+    </div>
+    <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </header>
+
+  <div class="fd-body run-body">
+  <div class="run-bar">
+    <span class="run-state" [class.running]="data.run.active">
+      {{ (data.run.active ? 'ui.processRun.running' : 'ui.processRun.finished') | t }}
+    </span>
+    <span class="run-times">
+      {{ time(data.run.executeTime) }}
+      @if (data.run.endTime) {
+        <i class="fa-solid fa-arrow-right-long"></i> {{ time(data.run.endTime) }}
+      }
+    </span>
+    <span class="legend">
+      <span><i class="line accept"></i>{{ 'ui.bpm.legendAccept' | t }}</span>
+      <span><i class="line reject"></i>{{ 'ui.bpm.legendReject' | t }}</span>
+      <span><i class="line next"></i>{{ 'ui.bpm.legendNext' | t }}</span>
+      <span><i class="line idle"></i>{{ 'ui.processRun.notTaken' | t }}</span>
+    </span>
+  </div>
+
+  <div class="run-work">
+    <div class="canvas-wrap" #wrap>
+      @if (drawn(); as drawn) {
+        <div class="canvas" [style.width.px]="drawn.width" [style.height.px]="drawn.height">
+          <svg class="edges" [attr.width]="drawn.width" [attr.height]="drawn.height" aria-hidden="true">
+            @for (edge of drawn.edges; track edge.id) {
+              <path [attr.d]="edge.path" [class]="'edge ' + edge.branch" [class.taken]="taken(edge)" [class.forward]="forward(edge)"></path>
+            }
+          </svg>
+
+          @for (edge of drawn.edges; track edge.id) {
+            @if (edge.branch !== 'next' && !edge.to.startsWith('end:')) {
+              <div class="edge-label" [class.idle]="!taken(edge)" [style.left.px]="edge.labelX" [style.top.px]="edge.labelY">
+                @if (forward(edge)) {
+                  <span class="pill forward"><i class="fa-solid fa-share"></i>{{ 'ui.processRun.status.FORWARD' | t }}</span>
+                } @else if (edge.branch === 'accept') {
+                  <span class="pill accept"><i class="fa-solid fa-check"></i>{{ 'ui.bpm.accepted' | t }}</span>
+                } @else {
+                  <span class="pill reject"><i class="fa-solid fa-xmark"></i>{{ 'ui.bpm.rejected' | t }}</span>
+                }
+              </div>
+            }
+          }
+
+          @for (node of drawn.nodes; track node.id) {
+            @if (node.kind === 'start') {
+              <div class="node start" [style.left.px]="node.x" [style.top.px]="node.y" [style.width.px]="node.w" [style.height.px]="node.h">
+                <span class="icon"><i class="fa-solid fa-play"></i></span>
+                <span class="text">
+                  <span class="type">{{ 'ui.bpm.start' | t }}</span>
+                  <span class="name">{{ data.run.modelName }}</span>
+                  <span class="sub">{{ time(data.run.executeTime) }}</span>
+                </span>
+              </div>
+            } @else if (node.kind === 'end') {
+              <div class="node end" [class]="'node end ' + node.branch" [class.idle]="!reached(node)"
+                [style.left.px]="node.x" [style.top.px]="node.y" [style.width.px]="node.w" [style.height.px]="node.h">
+                <i class="fa-solid fa-flag-checkered"></i>{{ endText(node.branch) }}
+              </div>
+            } @else {
+              <button type="button" [class]="'node step ' + typeClass(node) + ' status-' + (current(node)?.status ?? 'NONE')"
+                [class.idle]="!reached(node)" [class.selected]="selected() === node.id"
+                [style.left.px]="node.x" [style.top.px]="node.y" [style.width.px]="node.w" [style.height.px]="node.h"
+                (click)="select(node)">
+                <span class="icon"><i [class]="typeIcon(node)"></i></span>
+                <span class="text" [title]="node.step!.name + ' · ' + subText(node)">
+                  <span class="type state">{{ stateText(node) }}</span>
+                  <span class="name">{{ node.step!.name }}</span>
+                  <span class="sub">
+                    @if (who(node)) {
+                      <i class="fa-regular fa-user"></i>
+                    }
+                    {{ subText(node) }}
+                  </span>
+                </span>
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <aside class="run-side">
+      @if (selectedNode(); as node) {
+        <h3 class="side-title">{{ node.step!.name }}</h3>
+        @if (!selectedHistory().length) {
+          <p class="side-hint">{{ 'ui.processRun.notReachedHint' | t }}</p>
+          @if (who(node)) {
+            <p class="side-who"><i class="fa-regular fa-user"></i> {{ who(node) }}</p>
+          }
+        }
+        @for (step of selectedHistory(); track step.id) {
+          <article class="entry">
+            <div class="entry-head">
+              <span [class]="'status status-' + step.status">{{ 'ui.processRun.status.' + step.status | t }}</span>
+            </div>
+            <div class="entry-meta">
+              <span>
+                {{ time(step.enterTime) }}
+                @if (step.endTime) {
+                  <i class="fa-solid fa-arrow-right-long"></i> {{ time(step.endTime) }}
+                }
+              </span>
+              @if (person(step)) {
+                <span><i class="fa-regular fa-user"></i> {{ person(step) }}</span>
+              }
+            </div>
+            @if (step.comment) {
+              <p class="entry-comment"><i class="fa-regular fa-comment"></i> {{ step.comment }}</p>
+            }
+            @if (step.error) {
+              <p class="entry-error"><i class="fa-solid fa-triangle-exclamation"></i> {{ step.error }}</p>
+            }
+          </article>
+        }
+      } @else {
+        <p class="side-hint"><i class="fa-regular fa-hand-pointer"></i> {{ 'ui.processRun.pickStep' | t }}</p>
+      }
+    </aside>
+  </div>
+</div>
+</div>

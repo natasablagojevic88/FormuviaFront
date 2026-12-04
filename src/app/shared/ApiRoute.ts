@@ -136,6 +136,16 @@
         return `/api/preview/history/${modelId}/${id}`;
     }
 
+    /** Processes started on a record of a model table, running or finished. */
+    static modelProcessList(modelId: string, id: string): string {
+        return `/api/model/process/list/${modelId}/${id}`;
+    }
+
+    /** One process run with the steps it went through. */
+    static modelProcessPreview(processId: string): string {
+        return `/api/model/process/list/${processId}`;
+    }
+
     /** Deleting a record of a model table; the rows of its subtables go with it (cascade). */
     static modelPreviewDelete(modelId: string, id: string): string {
         return `/api/preview/delete/${modelId}/${id}`;

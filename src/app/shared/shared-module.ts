@@ -13,6 +13,8 @@ import { FormControlsModule } from "./form-controls-module";
 import { PageHeader } from "./page-header/page-header";
 import { DataTable } from "./data-table/data-table";
 import { HistoryPanel } from "./history-panel/history-panel";
+import { ProcessPanel } from "./process-panel/process-panel";
+import { ProcessRunDialog } from "./process-panel/process-run-dialog";
 import { IconPickerDialog } from "./icon-picker-dialog/icon-picker-dialog";
 import { IconSelect } from "./icon-select/icon-select";
 import { FileField } from "./file-field/file-field";
@@ -24,7 +26,7 @@ import { AdvancedSearchDialog } from "./advanced-search-dialog/advanced-search-d
 import { PageGuide } from "./page-guide/page-guide";
 
 @NgModule({
-  declarations: [PageHeader, DataTable, ConfirmDialog, AdvancedSearchDialog, HistoryPanel, IconPickerDialog, IconSelect, FileField, PdfDialog, FileVersionsDialog, CronPicker, PageGuide],
+  declarations: [PageHeader, DataTable, ConfirmDialog, AdvancedSearchDialog, HistoryPanel, ProcessPanel, ProcessRunDialog, IconPickerDialog, IconSelect, FileField, PdfDialog, FileVersionsDialog, CronPicker, PageGuide],
   imports: [
     CommonModule,
     FormsModule,
@@ -49,6 +51,7 @@ import { PageGuide } from "./page-guide/page-guide";
     PdfDialog,
     FileVersionsDialog,
     HistoryPanel,
+    ProcessPanel,
     CronPicker,
     PageGuide
   ]

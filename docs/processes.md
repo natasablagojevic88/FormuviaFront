@@ -5,7 +5,7 @@ A **process** is the way a record of a table goes after it is entered: who has t
 A table can have several processes. You reach them from [Model](/model): ⋯ → **Processes** on a table.
 
 ::: info What is in effect today
-Processes can be drawn, checked and saved, and a process can be [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found and decided under [My tasks](#tasks). How far a running process has come cannot be seen in the application yet.
+Processes can be drawn, checked and saved, and a process can be [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found and decided under [My tasks](#tasks), and the way a process went on a record is shown from its row ([Following a process](#following-a-process)).
 :::
 
 ## The list of processes
@@ -95,3 +95,15 @@ Under the record of a task that is with you stands the **Decision**. Write a **C
 Every choice is asked once more before it is done, and afterwards you are back at My tasks.
 
 A task that has ended, or that someone else has taken meanwhile, can no longer be opened.
+
+## Following a process
+
+⋯ → **Processes** on the row of a record (or in the header of its entry dialog) lists every process started on it, the newest first, each with its name, whether it is still **Running** or **Finished**, and when it started and ended. It is offered on every table that has processes, to anyone who may see the table.
+
+A click on a process opens it drawn the way it is drawn in the designer, from the start down. The steps the process has reached have a frame in the color of where they stand — *In progress* (the step it waits on, which slowly pulses), *Accepted*, *Rejected*, *Forwarded*, *Done*, *Skipped* (its entry condition was not met) or *Failed* — and the arrows it went along are drawn in full. An arrow it did not go along stays pale and dashed. The whole process is drawn, so the steps still ahead are there too: a step the process has not reached is pale, with a dashed frame, and so is an end it has not come to. The board scrolls in both directions.
+
+Each box says on top where the step stands, and under its name whom a task was with — the user and the group; for a step the process has not reached yet, whom it is given to. A task that was forwarded gets a box for every user it went to, one under the other, joined by an orange *Forwarded* arrow; the steps after the task go on from the last of them.
+
+A click on a step shows beside the board (under it on a phone) when it was entered and left, whom it was with, the comment given with the decision and the error of a step that failed. When the dialog opens, the step the process waits on, or the one that failed, is already chosen.
+
+Closing the dialog brings back the list of processes of the record.

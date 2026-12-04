@@ -112,6 +112,12 @@
                     <span>{{ 'ui.history.title' | t }}</span>
                   </button>
                 }
+                @if (canShowProcessRuns()) {
+                  <button type="button" mat-menu-item (click)="openProcessRuns(row)">
+                    <i class="fa-solid fa-code-branch menu-icon"></i>
+                    <span>{{ 'ui.processRun.title' | t }}</span>
+                  </button>
+                }
                 <!-- what the page itself offers over this row (the reports of a group) -->
                 @for (rowAction of rowActions(); track rowAction.key) {
                   <button type="button" mat-menu-item (click)="action.emit({ action: rowAction, row })">
@@ -386,3 +392,4 @@
 </div>
 
 <app-history-panel />
+<app-process-panel />

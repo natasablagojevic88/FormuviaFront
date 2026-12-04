@@ -17,6 +17,7 @@ import { ConfirmDialog, ConfirmDialogData } from "../confirm-dialog/confirm-dial
 import { PdfDialog, PdfDialogData } from "../pdf-dialog/pdf-dialog";
 import { FileVersionsDialog, FileVersionsDialogData } from "../file-versions-dialog/file-versions-dialog";
 import { HistoryPanel } from "../history-panel/history-panel";
+import { ProcessPanel } from "../process-panel/process-panel";
 import { Criterion, inputModeFor, inputTypeFor, isEnum, needsValue, quickFilter, toFilter } from "../filter-operations";
 import { conditionsHold, ConditionSourceLookup, hasConditions } from "../column-conditions";
 import { chainLevels, ChainLevel } from "../parent-chain";
@@ -198,6 +199,10 @@ export class DataTable implements AfterViewInit, OnDestroy {
   readonly historyUrl = input<((id: string) => string) | null>(null);
   /** Path that starts a process on one row; without it the row menu does not offer any. */
   readonly processUrl = input<((processModelId: string, id: string) => string) | null>(null);
+  /** Path to the processes started on a row; without it the row menu does not offer them. */
+  readonly processRunsUrl = input<((id: string) => string) | null>(null);
+  /** Path to the steps of one of those runs. */
+  readonly processRunUrl = input<((runId: string) => string) | null>(null);
   /** Path that runs a procedure of the table over one row; without it the row menu does not offer any. */
   readonly procedureUrl = input<((procedureId: string, id: string) => string) | null>(null);
   /** Path to the report of the table made over one row; without it the row menu offers no report. */
@@ -369,6 +374,7 @@ export class DataTable implements AfterViewInit, OnDestroy {
 
   private readonly sort = viewChild(MatSort);
   private readonly historyPanel = viewChild(HistoryPanel);
+  private readonly processPanel = viewChild(ProcessPanel);
 
   readonly displayedColumns = computed(() => {
     const columns = (this.editMode() ? this.editColumns() : this.columns()).map((column) => column.fieldName);
@@ -519,7 +525,7 @@ export class DataTable implements AfterViewInit, OnDestroy {
    * Reads one row from the server and puts it in place of the one held. Without a path for a single
    * row, or when the row is gone, the page is simply loaded again.
    */
-  private refreshRow(id: string | null): void {
+  refreshRow(id: string | null): void {
     const url = id ? this.rowUrl()?.(id) : null;
     if (!id || !url) {
       return;
@@ -821,6 +827,11 @@ export class DataTable implements AfterViewInit, OnDestroy {
   readonly rowProcesses = computed<ComboOption[]>(() =>
     this.processUrl() && this.hasUpdate() ? this.processes() : []);
 
+  /** The runs of the processes of a row are offered to anyone who sees the table, when it has processes. */
+  readonly canShowProcessRuns = computed(
+    () => !!this.processRunsUrl() && !!this.processRunUrl() && this.processes().length > 0
+  );
+
   /** Reports offered on a row. Making one only reads the record, so the right to look is enough. */
   readonly rowJaspers = computed<TableJasper[]>(() => (this.jasperUrl() ? this.jaspers() : []));
 
@@ -828,6 +839,7 @@ export class DataTable implements AfterViewInit, OnDestroy {
   readonly hasRowMenu = computed(
     () =>
       this.canShowHistory() ||
+      this.canShowProcessRuns() ||
       this.children().length > 0 ||
       this.subTables().length > 0 ||
       this.rowProcedures().length > 0 ||
@@ -1066,6 +1078,16 @@ export class DataTable implements AfterViewInit, OnDestroy {
     this.selectRow(row);
     const id = row[ID_FIELD];
     this.historyPanel()?.open(this.className() ?? "", id, this.rowTitle(row), this.historyUrl()?.(id));
+  }
+
+  openProcessRuns(row: any): void {
+    const listUrl = this.processRunsUrl();
+    const runUrl = this.processRunUrl();
+    if (!listUrl || !runUrl) {
+      return;
+    }
+    this.selectRow(row);
+    this.processPanel()?.show(listUrl(row[ID_FIELD]), runUrl, this.rowTitle(row));
   }
 
   /**
