@@ -33,7 +33,7 @@ Svaka kutija ispod početka je korak, i to jedne od tri vrste, svaka svoje boje:
 
 - **Zadatak** (plavo) — prihvata se ili odbija. Pod **ko odlučuje** izaberite *Jedan korisnik* i korisnika, ili *Grupa* i jednu od [grupa korisnika za procese](/sr/administration#grupe-korisnika-za-procese), kad sme da odluči bilo ko iz te grupe — nikad oboje. Izaberite i **polja koja korisnik sme da menja** dok odlučuje; ostala polja zapisa ostaju kakva jesu. Može da se izabere i **procedura posle odluke**: izvršava se kad je zadatak prihvaćen ili odbijen, pre nego što proces nastavi, i dobija identifikator koraka, pa može da pročita koja je odluka doneta. Nude se samo uključeni korisnici, ovde i među primaocima obaveštenja; korak čiji je korisnik kasnije isključen zadržava ga, sa oznakom *isključen*, dok ne izaberete nekog drugog.
 - **Procedura** (ljubičasto) — izvršava se procedura baze i proces ide dalje.
-- **Obaveštenje** (narandžasto) — ili izabrani **primaoci** ili svi iz izabrane grupe — jedno ili drugo, ne oboje — dobijaju obaveštenje sa **naslovom** i **tekstom** koje napišete, i proces ide dalje. Polje zapisa se u naslov ili tekst stavlja kao `#kolona#`, na primer `Faktura #broj#` (vidi [Procesi u SQL-u](/sr/developers/processes-sql#polja-zapisa-u-obavestenju)).
+- **Obaveštenje** (narandžasto) — ili izabrani **primaoci** ili svi iz izabrane grupe — jedno ili drugo, ne oboje — dobijaju obaveštenje sa **naslovom** i **tekstom** koje napišete, i proces ide dalje. Polje zapisa se u naslov ili tekst stavlja kao `#kolona#`, na primer `Faktura #broj#`, a polje koje bira iz šifarnika upisuje se kao izabrani naziv, ne kao njegov identifikator; *Ubaci polje zapisa* ispod teksta nudi polja tabele, uz pretragu po nazivu ili šifri, a izabrano se upisuje tamo gde je kursor, u naslov ili tekst, u zavisnosti od toga u šta ste poslednje kucali (vidi [Procesi u SQL-u](/sr/developers/processes-sql#polja-zapisa-u-obavestenju)).
 
 Vrsta može da se promeni u panelu u svakom trenutku. Korak koji od zadatka postane nešto drugo zadržava korake posle sebe, ali oni više ne zavise od odluke.
 
@@ -83,16 +83,16 @@ Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i
 Klik na zadatak ga otvara. Strana prikazuje zapis na koji se zadatak odnosi, raspoređen kao u njegovoj formi, i čiji je zadatak:
 
 - Zadatak koji je na grupi čeka da ga neko **Preuzme**. Kad ga preuzmete, na vama je, i ostali iz grupe ga više ne vide.
-- Na zadatku koji je na vama olovkom su označena polja koja zadatak sme da menja i ona mogu da se popune; ostala polja se samo čitaju. Zadatak koji ste preuzeli od grupe možete da **vratite grupi**, posle čega bilo ko iz grupe može ponovo da ga preuzme; zadatak dodeljen vama po imenu ne može da se vrati.
+- Na zadatku koji je na vama olovkom su označena polja koja zadatak sme da menja i ona mogu da se popune; ostala polja se samo čitaju. Fajl zapisa se preuzima sa samog zadatka, a PDF se gleda u aplikaciji, i bez pristupa tabeli kojoj zapis pripada. Zadatak koji ste preuzeli od grupe možete da **vratite grupi**, posle čega bilo ko iz grupe može ponovo da ga preuzme; zadatak dodeljen vama po imenu ne može da se vrati.
 
 ### Odluka o zadatku
 
 Ispod zapisa zadatka koji je na vama stoji **Odluka**. Po želji napišite **Napomenu** — ostaje uz ovaj korak procesa — i izaberite jedno od:
 
-- **Prihvati** ili **Odbij** — označena polja se čuvaju zajedno sa odlukom, izvršava se procedura posle odluke ako je korak ima, i proces ide dalje granom za prihvatanje ili za odbijanje; gde ta grana nema sledeći korak, proces se završava. Oba dugmeta su siva dok je neko obavezno označeno polje (sa *) prazno ili broj nije dobro upisan.
+- **Prihvati** ili **Odbij** — označena polja se čuvaju zajedno sa odlukom, izvršava se procedura posle odluke ako je korak ima, i proces ide dalje granom za prihvatanje ili za odbijanje; gde ta grana nema sledeći korak, proces se završava. Oba dugmeta su siva dok je neko obavezno označeno polje (sa *) prazno ili broj nije dobro upisan, i dok je izabran korisnik pod **Prebaci na** — obrišite taj izbor da sami odlučite.
 - **Prebaci** — prvo izaberite korisnika pod **Prebaci na**. Zadatak je tada samo na tom korisniku, koji dobija obaveštenje; ništa od upisanog u polja se ne čuva i proces ne ide dalje.
 
-Svaki izbor se još jednom potvrđuje, a posle toga se vraćate na Moje zadatke.
+Svaki izbor se još jednom potvrđuje, a posle toga se vraćate odakle ste otvorili zadatak: na [početnu stranu](getting-started.md#pocetna-strana) kad je otvoren tamo, a inače na Moje zadatke. Dugme na vrhu zadatka vraća na isto mesto.
 
 Zadatak koji je završen, ili koji je u međuvremenu preuzeo neko drugi, više ne može da se otvori.
 

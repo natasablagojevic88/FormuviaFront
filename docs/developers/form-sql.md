@@ -22,7 +22,7 @@ limit 1
 The value has to fit the field: a date for a date, the `id` of a record for a link to a codebook, `true` or `false` for Yes / No.
 
 ::: warning A default is only a suggestion
-`select coalesce(max(number), 0) + 1 from invoice` looks like numbering, but two people who open the form at the same time get the same number. A number that has to be unique is given by a [trigger](/developers/procedures-triggers#triggers) at the moment of saving.
+`select coalesce(max(i.number), 0) + 1 from invoice i` looks like numbering, but two people who open the form at the same time get the same number. A number that has to be unique is given by a [trigger](/developers/procedures-triggers#triggers) at the moment of saving.
 :::
 
 ## List of values

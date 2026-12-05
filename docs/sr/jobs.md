@@ -12,7 +12,7 @@ Jedan red je jedan posao iz rasporeda, sa svim što je o njemu pročitano u tren
 |---|---|
 | **Naziv** | naziv pod kojim posao stoji u rasporedu |
 | **Uključen** | *Da* dok posao ima svoje mesto u rasporedu; *Ne* za posao koji je isključen |
-| **Poslednje pokretanje** | kada je raspored poslednji put preuzeo posao |
+| **Poslednje pokretanje** | kada je raspored poslednji put pokrenuo posao; ručno pokretanje se ovde ne računa |
 | **Sledeće pokretanje** | kada ga preuzima ponovo, po rasporedu tog posla |
 | **Ishod** | kako se poslednje pokretanje završilo: *Prošao*, *Nije prošao* ili *U toku* dok još radi |
 | **Završeno** | kada je to poslednje pokretanje bilo gotovo |
@@ -29,7 +29,7 @@ Polje iznad spiska traži po **nazivu**, i traži dok se piše. Gleda u spisak k
 
 ## Pokretanje posla odmah
 
-Dugme ▶ u redu prvo pita — posao se pokreće stvarno, a pošta koja je otišla ne vraća se — pa onda predaje posao rasporedu bez čekanja. To je isto pokretanje koje bi raspored sam započeo — ista pošta, isti fajl, isti posao nad podacima — samo ne čeka svoje vreme. Posao uvoza uzima fajlove koji u tom trenutku čekaju u njegovom folderu. Raspored se pri tome ne pomera: *Sledeće pokretanje* ostaje gde je bilo.
+Dugme ▶ u redu prvo pita — posao se pokreće stvarno, a pošta koja je otišla ne vraća se — pa onda predaje posao rasporedu bez čekanja. To je isto pokretanje koje bi raspored sam započeo — ista pošta, isti fajl, isti posao nad podacima — samo ne čeka svoje vreme. Posao uvoza uzima fajlove koji u tom trenutku čekaju u njegovom folderu. Raspored se pri tome ne pomera: *Poslednje pokretanje* i *Sledeće pokretanje* ostaju gde su bili, a ručno pokretanje se vidi u kolonama *Ishod* i *Završeno*.
 
 Dugme govori samo da je posao preuzet, ne i da je završen: pokretanje ide dalje samo, i može trajati koliko traje izveštaj. Red se čita ponovo u trenutku predaje, pa pokretanje koje još nije završeno tamo stoji kao *U toku*; ⟳ u redu, ili *Osveži* u zaglavlju, pokazuje kako se završilo.
 

@@ -16,15 +16,31 @@ The first account is `admin`, with the password chosen during installation. Chan
 
 **Your name** is at the bottom of the menu. Click it to change your password; the icon next to it signs you out.
 
+## The start page
+
+After signing in you land on the start page. On top it shows, at a glance, what concerns you:
+
+- **My tasks** — the latest steps of processes waiting for you or for a group you are in, with who holds each one: *On you* or *On the group*. A click on a task opens it; *All* opens the [list of tasks](processes.md#tasks).
+- **Jobs** — the jobs of the timetable you may see, the one that finished last on top, with the outcome of its last run and when it ended. *All* opens the [Jobs](jobs.md) screen.
+- **My latest changes** — the records you added, changed or deleted lately, with the table they belong to. A click on one opens that record in its form, read-only; its history is under ⋯ in the header of the form. A deleted record has nothing left to show, so its row does not open.
+
+Each card shows the five most recent. *My tasks* is always there, and says so when no task is waiting for you; the other cards show only when there is something in them. *All* is there only when that list is in your menu. Under the cards is the short guide of the start page. An administrator's first steps are always open there and cannot be folded; everyone else's guide is folded into one line, and open when all the cards are empty.
+
+![The start page with the cards My tasks, Jobs and My latest changes, and the first steps of the setup under them](/screenshots/en/home.png)
+
+On a phone the cards go one under the other, and every row becomes a small block: the name on top, the rest under it.
+
+![The start page on a phone](/screenshots/en/phone-home.png){width=300}
+
 ## Help on every screen
 
 You do not have to keep this guide open next to the application — the application points the way itself:
 
-- **The first screen** after signing in says where to start. An administrator gets the first steps of setting Formuvia up, in the order they depend on each other — roles, users, tables, the mail server, reports — each with *Open*, which leads to its screen. Everyone else gets a short word on how a table works.
-- **A short guide** sits at the top of the main screens of the administration, the model, the form design and the jobs: a few steps, or what each button does. It is open while the screen is still empty — no table in the model yet, no mail server, no job — and folded into one line once there is something in it, so it does not take the room of the list. A click on that line opens or folds it, and your choice is remembered in the browser.
+- **The first screen** after signing in says where to start, under the [cards](#the-start-page). An administrator gets the first steps of setting Formuvia up, in the order they depend on each other — roles, users, tables, the mail server, reports — each with *Open*, which leads to its screen; they are always shown, with nothing to fold them by. Everyone else gets a short word on how a table works.
+- **A short guide** sits at the top of the main screens of the administration, the model, the form design and the jobs: a few steps, or what each button does. It is open while the screen is still empty — no table in the model yet, no mail server, no job — and folded into one line once there is something in it, so it does not take the room of the list; the one on *Roles* always starts folded. A click on that line opens or folds it, and your choice is remembered in the browser.
 - **Read in the guide**, under the title of every screen, opens the page of this guide about that screen, in a new tab and in your language. Both Serbian scripts lead to the Serbian guide, which is written in the Latin script.
 
-![The first screen of an administrator, with the first steps of setting Formuvia up](/screenshots/en/home-first-steps.png)
+![The first screen of an administrator: My tasks with no task waiting, and the first steps of setting Formuvia up under it](/screenshots/en/home-first-steps.png)
 
 ![The Roles screen with its short guide open, the menu on the left and the language and theme in the top bar](/screenshots/en/roles.png)
 

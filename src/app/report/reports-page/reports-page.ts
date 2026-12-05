@@ -1,6 +1,8 @@
 import { Component, signal, viewChild } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { ActivatedRoute, Router } from "@angular/router";
+import { ReportParametersDialog, ReportParametersDialogData } from "../report-parameters-dialog/report-parameters-dialog";
+import { ReportJobsDialog, ReportJobsDialogData } from "../report-jobs-dialog/report-jobs-dialog";
 import { Notify } from "../../services/notify";
 import { SendRequest } from "../../services/send-request";
 import { Translate } from "../../services/translate";
@@ -25,8 +27,6 @@ export class ReportsPage {
   /** The row menu of a report leads to the parameters and to the jobs of that report. */
   readonly rowActions: RowAction[] = [];
   readonly title = signal("");
-  /** true when the page was reached by the Back button of a child; only then is the list restored. */
-  readonly restore: boolean;
   private allColumns: DatabaseColumn[] = [];
 
   private readonly table = viewChild.required(DataTable);
@@ -40,7 +40,6 @@ export class ReportsPage {
     private translate: Translate
   ) {
     this.groupId = route.snapshot.paramMap.get("groupId") ?? "";
-    this.restore = route.snapshot.queryParamMap.get("restore") === "1";
     this.tableUrl = ApiRoute.reportTable(this.groupId);
     this.newRowValues = { reportGroupId: this.groupId };
     this.rowActions.push({
@@ -66,16 +65,19 @@ export class ReportsPage {
     this.router.navigate(["/report-group"], { queryParams: { restore: "1" } });
   }
 
-  /** Which of the two the row menu asks for. */
-  openAction(action: RowAction, row: { id: string }): void {
-    // the list is put aside so the way back finds the same page, with this report marked
+  /**
+   * Which of the two the row menu asks for. Both open over the list (asked for: modals, not pages),
+   * so closing one leaves the list as it was, with the report marked.
+   */
+  openAction(action: RowAction, row: { id: string; name?: string }): void {
     this.table().selectRow(row);
-    this.table().saveState();
+    const data: ReportParametersDialogData & ReportJobsDialogData = { reportId: row.id, reportName: row.name };
+    const options = { width: "1040px", data, autoFocus: "first-heading" as const };
     if (action.key === "jobs") {
-      this.router.navigate(["/report-group", this.groupId, row.id, "job"]);
+      this.dialog.open(ReportJobsDialog, options);
       return;
     }
-    this.router.navigate(["/report-group", this.groupId, row.id]);
+    this.dialog.open(ReportParametersDialog, options);
   }
 
   onLoaded(table: DatabaseTable<any>): void {

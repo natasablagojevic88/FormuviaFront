@@ -122,13 +122,13 @@ Leave the font out of the report and it gets the one the server offers, which ha
 
 ## Import from a folder
 
-A table can take its data from files as well as from people. ⋯ → **Import from a folder** on a table opens the jobs that do it: each one looks into a folder on the server at the time it is given, takes the filled-in [entry templates](/tables#the-entry-template) of this table it finds there, and writes their rows into the table. Whoever makes the data — another program, a colleague, an export from an old system — only has to leave the file in that folder.
+A table can take its data from files as well as from people. ⋯ → **Import from a folder** on a table opens the jobs that do it, in a window over the tree: each one looks into a folder on the server at the time it is given, takes the filled-in [entry templates](/tables#the-entry-template) of this table it finds there, and writes their rows into the table. Whoever makes the data — another program, a colleague, an export from an old system — only has to leave the file in that folder.
 
 The item stands only on a table straight under a menu. A subtable does not have it: its rows belong to a record of the table above it, and a file left in a folder cannot say which record that is.
 
 ### How it goes
 
-The page says it at the top, under *How the import works*, and it is the same four steps every time:
+The window says it above the list, under *How the import works*, and it is the same four steps every time:
 
 1. **Fill in the template.** It is downloaded from the list of the table with *Template* and filled in the usual way. Download it again after the form design changes, or the import will not recognise its columns.
 2. **Put the file into the folder of the job.** Only `.xlsx` files are taken. When the job has a file name, only the files whose name begins with it are taken: with `konta`, both `konta.xlsx` and `konta-march.xlsx` go in, `accounts.xlsx` does not.

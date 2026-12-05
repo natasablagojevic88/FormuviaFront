@@ -28,8 +28,8 @@ export class RolesPage {
   readonly tableUrl = ApiRoute.roleTable;
   readonly title = signal("");
   readonly guide = GUIDE;
-  /** Open while only the two built-in roles exist; unknown until the first page of the list comes. */
-  readonly guideOpen = signal<boolean | null>(null);
+  /** Folded unless the user opens it (asked for: the steps take the room of the list otherwise). */
+  readonly guideOpen = false;
   private allColumns: DatabaseColumn[] = [];
 
   private readonly table = viewChild.required(DataTable);
@@ -44,8 +44,6 @@ export class RolesPage {
   onLoaded(table: DatabaseTable<any>): void {
     this.title.set(table.name);
     this.allColumns = table.allColumns ?? table.column;
-    // only admin and user, the two the application starts with
-    this.guideOpen.set(table.total <= 2);
   }
 
   add(): void {

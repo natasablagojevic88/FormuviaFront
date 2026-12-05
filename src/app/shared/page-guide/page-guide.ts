@@ -19,7 +19,7 @@ const STORAGE_PREFIX = "formuvia.guide.";
  * then the page says what fits: open while the screen is still empty, folded once it holds something,
  * so the guide never takes the room of a list someone already knows how to use. While the page cannot
  * tell yet (openByDefault is null, the first page of the list is still on its way) the guide waits,
- * so it does not open and fold again a moment later.
+ * so it does not open and fold again a moment later. A fixed guide is always open and cannot be folded.
  */
 @Component({
   selector: "app-page-guide",
@@ -38,6 +38,11 @@ export class PageGuide implements OnInit {
   /** A warning is drawn with a warning sign; anything else with a light bulb. */
   readonly noteKind = input<"warning" | "tip">("tip");
   readonly openByDefault = input<boolean | null>(null);
+  /**
+   * Always open, with nothing to fold it by: for the steps someone has to see every time (the first
+   * steps of the setup on the start page). openByDefault and the stored choice do not count then.
+   */
+  readonly fixed = input(false);
 
   /** What the user chose by hand, here or on an earlier visit. */
   private readonly chosen = signal<boolean | null>(null);

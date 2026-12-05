@@ -8,3 +8,244 @@
 app-page-header {
   flex-shrink: 0;
 }
+
+.home-body {
+  flex-shrink: 0;
+}
+
+/*
+ * as many cards side by side as fit; a card that is missing leaves no hole. The cards of a row are as
+ * tall as the tallest one, whatever number of rows each holds (asked for: uneven cards look bad).
+ */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.card {
+  min-width: 0;
+  border-radius: var(--radius-xl);
+  background: var(--c-surface);
+  box-shadow: 0 12px 32px var(--c-shadow);
+  overflow: hidden;
+}
+
+/* the same height with or without "All", so the heads and the columns under them line up */
+.card-head {
+  box-sizing: border-box;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--c-border-soft);
+  background: var(--c-surface-2);
+}
+
+.card-head i {
+  color: var(--c-primary);
+}
+
+.card-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--c-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.card-all {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card-all:hover,
+.card-all:focus-visible {
+  background: var(--c-primary-soft);
+  outline: none;
+}
+
+.card-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.card-table th {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--c-border-soft);
+  color: var(--c-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.card-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--c-border-soft);
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.card-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.card-table td.main {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.card-table tr.open {
+  cursor: pointer;
+}
+
+.card-table tr.open:hover td,
+.card-table tr.open:focus-visible td {
+  background: var(--c-primary-soft);
+}
+
+.card-table tr.open:focus-visible {
+  outline: none;
+}
+
+/* the card of tasks with nothing in it: one quiet line, so it is clear that nothing waits */
+.card-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 16px;
+  color: var(--c-text-muted);
+  font-size: 14px;
+}
+
+.card-empty i {
+  color: var(--c-success);
+  font-size: 16px;
+}
+
+.muted {
+  color: var(--c-text-muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chip.mine,
+.chip.IN_PROGRESS,
+.chip.UPDATE {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.chip.SUCCESS,
+.chip.INSERT {
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.chip.FAIL,
+.chip.DELETE {
+  background: var(--c-danger-softer);
+  color: var(--c-danger);
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (max-width: 600px) {
+  /* each row turns into a small block: the name on top, the rest under it with its label */
+  .card-table,
+  .card-table tbody,
+  .card-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .card-table thead {
+    display: none;
+  }
+
+  .card-table tbody tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--c-border-soft);
+  }
+
+  .card-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .card-table td,
+  .card-table tbody tr:last-child td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 16px;
+    border-bottom: 0;
+  }
+
+  /* the name has no label: it leads the block, on the left */
+  .card-table td.main {
+    justify-content: flex-start;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .card-table td.main::before {
+    display: none;
+  }
+
+  .card-table td::before {
+    content: attr(data-label);
+    color: var(--c-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .card-table tr.open:hover td,
+  .card-table tr.open:focus-visible td {
+    background: transparent;
+  }
+
+  .card-table tr.open:hover,
+  .card-table tr.open:focus-visible {
+    background: var(--c-primary-soft);
+  }
+}

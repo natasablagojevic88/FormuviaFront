@@ -217,7 +217,19 @@ function data(lang) {
       t.column.concat(t.allColumns).filter((one) => one.fieldName === "type").forEach((one) => (one.listOfValues = ["SQL", "EXECUTE", "JASPER"].map(reportType)));
       return t;
     })(),
-    jobTable: table("JobItemDTO", [["id", "UUID", "h"], ["name", "STRING"], ["active", "BOOLEAN"]], []),
+    // twenty notifications of Ana, enough for the list to need its own scroll
+    notifications: table("NotificationDTO", [["id", "UUID", "h"], ["seen", "BOOLEAN"], ["notificationDate", "LOCALDATETIME"], ["title", "STRING"], ["body", "STRING"], ["url", "STRING"]],
+      Array.from({ length: 20 }, (_, i) => ({
+        id: "n" + i, seen: i > 1, notificationDate: `2026-12-${String(5 - Math.floor(i / 5)).padStart(2, "0")}T${String(17 - (i % 5) * 2).padStart(2, "0")}:15:00`,
+        title: i % 3 ? tr("New task", "Novi zadatak") : tr("Job failed", "Posao nije prošao"),
+        body: i % 3 ? tr("You have a new task: Approve the invoice", "Imate nov zadatak: Odobrenje fakture") : tr("Import of partners did not go through", "Uvoz partnera nije prošao"),
+        url: i % 3 ? "task/t" + i : "",
+      })), { total: 20 }),
+    // the jobs of the report Turnover by partner, the same two the Jobs page shows for it
+    jobTable: table("JobItemDTO", [["id", "UUID", "h"], ["name", "STRING"], ["active", "BOOLEAN"]], [
+      { id: "jb1", name: tr("Daily turnover to the management", "Dnevni promet upravi"), active: true },
+      { id: "jb4", name: tr("Unpaid invoices to accounting", "Neplaćene fakture knjigovodstvu"), active: false },
+    ]),
     groupTable: table("BpmGroupDTO", [["id", "UUID", "hr"], ["name", "STRING"]], groups, { className: "BpmGroupDTO" }),
     smtpTable: table("SmtpDTO", [["id", "UUID", "h"], ["name", "STRING"], ["sender", "STRING"], ["host", "STRING"], ["port", "INTEGER"], ["auth", "BOOLEAN"]], smtps, { className: "SmtpDTO" }),
     processTable: table("BpmModelDTO", [["id", "UUID", "h"], ["name", "STRING"]], [{ id: "p1", name: process.name }]),
@@ -239,12 +251,32 @@ function data(lang) {
       { name: tr("Daily turnover to the management", "Dnevni promet upravi"), active: true, previousFire: "2026-12-04T07:00:00", nextFire: "2026-12-05T07:00:00",
         status: "SUCCESS", lastEndDate: "2026-12-04T07:00:04", jobId: "jb1", reportId: "r1" },
       { name: tr("Import of partners", "Uvoz partnera"), active: true, previousFire: "2026-12-04T06:00:00", nextFire: "2026-12-05T06:00:00",
-        status: "ERROR", lastEndDate: "2026-12-04T06:00:02", errorText: tr("The file partners.xlsx was not found", "Fajl partneri.xlsx nije pronađen"), jobId: "jb2", modelId: "m2" },
+        status: "FAIL", lastEndDate: "2026-12-04T06:00:02", errorText: tr("The file partners.xlsx was not found", "Fajl partneri.xlsx nije pronađen"), jobId: "jb2", modelId: "m2" },
       { name: tr("Monthly sales PDF", "Mesečna prodaja u PDF-u"), active: true, previousFire: "2026-12-01T08:00:00", nextFire: "2027-01-01T08:00:00",
         status: "SUCCESS", lastEndDate: "2026-12-01T08:00:12", jobId: "jb3", reportId: "r2" },
       { name: tr("Unpaid invoices to accounting", "Neplaćene fakture knjigovodstvu"), active: false, previousFire: "2026-11-28T09:00:00", nextFire: null,
         status: "SUCCESS", lastEndDate: "2026-11-28T09:00:03", jobId: "jb4", reportId: "r1" },
     ],
+    // the start page: what waits for Ana, the jobs she sees, and the records she changed lately
+    home: {
+      tasks: [
+        { id: "t1", taskName: tr("Approve the invoice", "Odobrenje fakture"), enterTime: "2026-12-04T09:15:00", isAssignedByMe: true },
+        { id: "t2", taskName: tr("Approve the invoice", "Odobrenje fakture"), enterTime: "2026-12-04T08:40:00", isAssignedByMe: false },
+        { id: "t3", taskName: tr("Check a new partner", "Provera novog partnera"), enterTime: "2026-12-03T16:05:00", isAssignedByMe: false },
+      ],
+      jobs: [
+        { name: tr("Daily turnover to the management", "Dnevni promet upravi"), status: "SUCCESS", lastEndDate: "2026-12-04T07:00:04" },
+        { name: tr("Import of partners", "Uvoz partnera"), status: "FAIL", lastEndDate: "2026-12-04T06:00:02" },
+        { name: tr("Monthly sales PDF", "Mesečna prodaja u PDF-u"), status: "SUCCESS", lastEndDate: "2026-12-01T08:00:12" },
+      ],
+      tracks: [
+        { id: "inv0", modelId: "m1", name: tr("Invoices", "Fakture"), action: "UPDATE", changeTime: "2026-12-04T10:12:00" },
+        { id: "inv1", modelId: "m1", name: tr("Invoices", "Fakture"), action: "INSERT", changeTime: "2026-12-04T09:58:00" },
+        { id: "p3", modelId: "m2", name: tr("Partners", "Partneri"), action: "UPDATE", changeTime: "2026-12-03T15:20:00" },
+        { id: "inv7", modelId: "m1", name: tr("Invoices", "Fakture"), action: "DELETE", changeTime: "2026-12-03T11:02:00" },
+        { id: "p5", modelId: "m2", name: tr("Partners", "Partneri"), action: "INSERT", changeTime: "2026-12-02T14:47:00" },
+      ],
+    },
     session: { id: "user0", username: "admin", name: "Ana", surname: "Petrović", menu },
     roles: table("RoleDTO", [["id", "UUID", "hr"], ["code", "STRING"], ["description", "STRING"]], roles, { className: "RoleDTO", saveUrl: "/role" }),
     users: table("AppUserDTO", [["id", "UUID", "hr"], ["username", "STRING"], ["name", "STRING"], ["surname", "STRING"], ["email", "STRING"], ["active", "BOOLEAN"]],
@@ -268,7 +300,10 @@ const EXPAND_TREE = ["js", `(async () => { for (let i = 0; i < 4; i++) {
   await new Promise((resolve) => setTimeout(resolve, 300)); } })()`];
 
 const SHOTS = [
-  { name: "home-first-steps", route: "/" },
+  // a fresh installation: nothing waits yet; the first steps of an administrator are always open
+  { name: "home-first-steps", route: "/", routes: { "GET /api/home": {} }, height: 1000 },
+  { name: "home", route: "/", height: 1480 },
+  { name: "phone-home", route: "/", phone: true, height: 760 },
   { name: "roles", route: "/roles", act: [["click", "app-page-guide summary"]] },
   { name: "language", route: "/", act: [["click", "app-header app-search-select.language .trigger"]], clip: { x: 760, y: 0, width: 520, height: 330 } },
   { name: "change-password", route: "/", act: [["click", ".user-button"]], clip: "dialog" },
@@ -290,8 +325,12 @@ const SHOTS = [
   { name: "report-group-dialog", route: "/report-group", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   { name: "report-dialog", route: "/report-group/g1", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   // only the schedule of the job, down to the expression it makes
-  { name: "job-schedule", route: "/report-group/g1/r1/job", height: 1400, clip: "app-cron-picker", pad: 24,
-    act: [["click", ".add-button"], ["js", "document.querySelector('app-cron-picker')?.scrollIntoView({ block: 'center' })"]] },
+  // the jobs of a report open over the reports of the group, from the row menu
+  { name: "report-jobs", route: "/report-group/g1", clip: "dialog",
+    act: [["click", ".more-button"], ["click", ".row-menu button:has(.fa-clock-rotate-left)"]] },
+  { name: "job-schedule", route: "/report-group/g1", height: 1400, clip: "app-cron-picker", pad: 24,
+    act: [["click", ".more-button"], ["click", ".row-menu button:has(.fa-clock-rotate-left)"],
+      ["click", "app-list-dialog .add-button"], ["js", "document.querySelector('app-cron-picker')?.scrollIntoView({ block: 'center' })"]] },
   { name: "report-run", route: "/report/preview/r1", act: [["click", ".run-button, button.primary, .params button[type=submit]"]] },
   { name: "jobs", route: "/job/list" },
 ];
@@ -320,6 +359,8 @@ const send = (method, params = {}) => new Promise((resolve) => {
 const js = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result?.value;
 
 let mock = data("en");
+/** Answers of the shot being taken, in place of the usual ones (shot.routes). */
+let shotRoutes = {};
 const unknown = new Set();
 
 function answer(method, path, body) {
@@ -352,6 +393,10 @@ function answer(method, path, body) {
     "GET /api/report/preview/r1": d.reportInfo,
     "POST /api/report/preview/r1/table": d.reportResult,
     "GET /api/job/list": d.jobs,
+    "GET /api/home": d.home,
+    "POST /api/notification/list/all": d.notifications,
+    // what a single shot answers differently
+    ...shotRoutes,
   };
   const key = `${method} ${path}`;
   if (key in routes) return routes[key];
@@ -437,6 +482,7 @@ for (const lang of Object.keys(LANGS).filter((one) => !arg("lang") || one === ar
   for (const shot of SHOTS.filter((one) => !ONLY.length || ONLY.includes(one.name))) {
     const [width, height, scale] = shot.phone ? [390, 760, 2] : [1280, shot.height ?? (shot.tall ? 1000 : 800), 1.5];
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: !!shot.phone });
+    shotRoutes = (typeof shot.routes === "function" ? shot.routes(mock) : shot.routes) ?? {};
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", { url: `${FRONT}/#${shot.route}` });
     await sleep(3500);

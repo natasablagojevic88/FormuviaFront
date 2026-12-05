@@ -3,6 +3,8 @@
     static readonly logout='/api/login/logout';
     static readonly session='/api/session';
     static readonly changePassword='/api/session/change-password';
+    /** What the start page shows: the latest tasks, jobs and changes of the current user, in one call. */
+    static readonly home='/api/home';
     static readonly appuser='/api/appuser';
     static readonly appuserTable='/api/appuser/table';
     static readonly appuserAllRoles='/api/appuser/all-roles';
@@ -307,6 +309,11 @@
 
     /** Active users a task can be forwarded to (ComboboxDTO), without the current one. */
     static readonly bpmProcessAllUsers='/api/bpm-process-execute/all-users';
+
+    /** A file of the record of a task, by the code of its column; it does not need the view role of the table. */
+    static bpmProcessDownloadFile(taskId: string, columnName: string): string {
+        return `/api/bpm-process-execute/download-file/${taskId}/${columnName}`;
+    }
 
     /** One process with all its steps; DELETE removes it with them. */
     static bpmModelId(id: string): string {

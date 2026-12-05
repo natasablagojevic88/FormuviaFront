@@ -9,9 +9,9 @@ import { ReportGroupsPage } from "./report-groups-page/report-groups-page";
 import { ReportGroupDialog } from "./report-group-dialog/report-group-dialog";
 import { ReportsPage } from "./reports-page/reports-page";
 import { ReportDialog } from "./report-dialog/report-dialog";
-import { ReportParametersPage } from "./report-parameters-page/report-parameters-page";
+import { ReportParametersDialog } from "./report-parameters-dialog/report-parameters-dialog";
 import { ReportParameterDialog } from "./report-parameter-dialog/report-parameter-dialog";
-import { ReportJobsPage } from "./report-jobs-page/report-jobs-page";
+import { ReportJobsDialog } from "./report-jobs-dialog/report-jobs-dialog";
 import { ReportDialogsModule } from "./report-dialogs-module";
 
 @NgModule({
@@ -20,9 +20,9 @@ import { ReportDialogsModule } from "./report-dialogs-module";
     ReportGroupDialog,
     ReportsPage,
     ReportDialog,
-    ReportParametersPage,
+    ReportParametersDialog,
     ReportParameterDialog,
-    ReportJobsPage,
+    ReportJobsDialog,
   ],
   imports: [
     CommonModule,

@@ -98,3 +98,5 @@ The pickers also show only routines of the right kind: a procedure for *Procedur
 | Report parameter: default value, list of values | as in Form design | nothing | – | [Report queries](/developers/report-sql#default-value-and-list-of-values-of-a-parameter) |
 
 Every query written into a field of Formuvia is checked when it is saved: it must be a single `SELECT`, `select *` is refused, and the number of columns must be exactly right. A report query is checked more loosely: it must be one statement of the kind its type allows, and `select *` is fine there.
+
+Formuvia reads each of these queries with its own SQL parser before the database sees it, to check it and to put the `:parameters` in. That parser takes a bare `number` for a word of SQL, although PostgreSQL does not. A column named `number` is therefore written with its table in front, `i.number`, or in double quotes, `"number"`. Otherwise the query is refused as invalid, even though it runs in `psql`.

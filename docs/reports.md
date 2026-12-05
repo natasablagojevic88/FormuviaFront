@@ -55,7 +55,7 @@ A Jasper report has no query, and the first two types keep no file. Editing a Ja
 
 ## Parameters of a report
 
-⋯ → **Parameters** on a report opens the parameters of that report. *Back* in the header leads to the reports of the group again, with the report gone into still marked.
+⋯ → **Parameters** on a report opens the parameters of that report in a window over the list of reports. *Add* is in the head of the window; *Close* leaves you on the reports of the group, with that report still marked.
 
 A parameter is what the report asks for before it runs: the date to look from, a customer, a branch. In the query it stands as `:code`, where the value itself would otherwise stand:
 
@@ -79,9 +79,11 @@ A parameter the user may leave empty, a parameter that picks a record of a codeb
 
 ## Jobs: a report that runs by itself
 
-A report does not have to wait for somebody to ask for it. In the row menu of a report stands *Jobs*, and it leads to the list of the jobs of that report: every job says when the report runs and what happens to it when it does. How those jobs have been faring — every one of them, over every report — is read on the [Jobs](/jobs) page, and a job can be run by hand from there.
+A report does not have to wait for somebody to ask for it. In the row menu of a report stands *Jobs*, and it opens the jobs of that report in a window over the list of reports: every job says when the report runs and what happens to it when it does. *Close* leaves you on the reports of the group. How those jobs have been faring — every one of them, over every report — is read on the [Jobs](/jobs) page, and a job can be run by hand from there.
 
-*Add* opens the form of a job. The first thing chosen is what the job does, and the form then asks only for what that kind of job needs:
+![The jobs of a report, in a window over the reports of the group](/screenshots/en/report-jobs.png)
+
+*Add* in the head of the window opens the form of a job. The first thing chosen is what the job does, and the form then asks only for what that kind of job needs:
 
 - **Send by mail** — the report goes to one or more addresses. It asks for the address it goes to, the subject, the body, and whether the report stands **in the mail itself** or goes along with it **as a file**. A Jasper report cannot stand in the mail itself, so for it only the file is offered.
 - **Write into a file** — the report is written into a file on the server. It asks for the folder and the name of the file; the folder has to be one the server may write into.

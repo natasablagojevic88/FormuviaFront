@@ -16,15 +16,31 @@ Prvi nalog je `admin`, sa lozinkom izabranom pri instalaciji. Promenite je odmah
 
 **Vaše ime** je na dnu menija. Klikom na njega menjate lozinku; ikonica pored njega vas odjavljuje.
 
+## Početna strana
+
+Posle prijave stižete na početnu stranu. Na vrhu je, na jedan pogled, ono što se tiče vas:
+
+- **Moji zadaci** — poslednji koraci procesa koji čekaju vas ili grupu u kojoj ste, i na kome je koji: *Na vama* ili *Na grupi*. Klik na zadatak ga otvara; *Svi* otvara [spisak zadataka](processes.md#zadaci).
+- **Poslovi** — poslovi iz rasporeda koje smete da vidite, na vrhu onaj koji je poslednji završio, sa ishodom poslednjeg pokretanja i vremenom kad je završeno. *Svi* otvara ekran [Poslovi](jobs.md).
+- **Moje poslednje izmene** — zapisi koje ste skoro dodali, izmenili ili obrisali, sa tabelom kojoj pripadaju. Klik na izmenu otvara taj zapis u njegovoj formi, samo za čitanje; istorija zapisa je pod ⋯ u zaglavlju forme. Od obrisanog zapisa nema šta da se prikaže, pa se njegov red ne otvara.
+
+Svaka kartica prikazuje pet najnovijih. *Moji zadaci* stoje uvek, i kažu kad vas nijedan zadatak ne čeka; ostale kartice se prikazuju samo kad u njima nešto ima. *Svi* stoji samo kad je taj spisak u vašem meniju. Ispod kartica je kratko uputstvo početne strane. Prvi koraci administratora tu su uvek otvoreni i ne mogu se skupiti; uputstvo ostalih je skupljeno u jedan red, a otvoreno kad su sve kartice prazne.
+
+![Početna strana sa karticama Moji zadaci, Poslovi i Moje poslednje izmene, i prvim koracima podešavanja ispod njih](/screenshots/sr/home.png)
+
+Na telefonu kartice idu jedna ispod druge, a svaki red postaje mali blok: naziv gore, ostalo ispod njega.
+
+![Početna strana na telefonu](/screenshots/sr/phone-home.png){width=300}
+
 ## Pomoć na svakom ekranu
 
 Ovo uputstvo ne mora da stoji otvoreno pored aplikacije — aplikacija sama pokazuje put:
 
-- **Prvi ekran** posle prijave kaže odakle da krenete. Administrator dobija prve korake podešavanja Formuvie, redom kojim zavise jedan od drugog — uloge, korisnici, tabele, server za poštu, izveštaji — svaki sa *Otvori*, koje vodi na njegov ekran. Svi ostali dobijaju kratko objašnjenje kako se radi sa tabelom.
-- **Kratko uputstvo** stoji na vrhu glavnih ekrana administracije, modela, dizajna forme i poslova: nekoliko koraka, ili šta radi koje dugme. Otvoreno je dok je ekran još prazan — u modelu još nema tabele, nema servera za poštu, nema posla — a skupljeno u jedan red čim u njemu nešto ima, da ne zauzima mesto listi. Klik na taj red ga otvara ili skuplja, a vaš izbor se pamti u browseru.
+- **Prvi ekran** posle prijave kaže odakle da krenete, ispod [kartica](#pocetna-strana). Administrator dobija prve korake podešavanja Formuvie, redom kojim zavise jedan od drugog — uloge, korisnici, tabele, server za poštu, izveštaji — svaki sa *Otvori*, koje vodi na njegov ekran; uvek su prikazani i ne mogu se skupiti. Svi ostali dobijaju kratko objašnjenje kako se radi sa tabelom.
+- **Kratko uputstvo** stoji na vrhu glavnih ekrana administracije, modela, dizajna forme i poslova: nekoliko koraka, ili šta radi koje dugme. Otvoreno je dok je ekran još prazan — u modelu još nema tabele, nema servera za poštu, nema posla — a skupljeno u jedan red čim u njemu nešto ima, da ne zauzima mesto listi; ono na ekranu *Uloge* uvek počinje skupljeno. Klik na taj red ga otvara ili skuplja, a vaš izbor se pamti u browseru.
 - **Pročitajte u uputstvu**, ispod naslova svakog ekrana, otvara stranu ovog uputstva o tom ekranu, u novom tabu i na vašem jeziku. Oba srpska pisma vode na srpsko uputstvo, koje je pisano latinicom.
 
-![Prvi ekran administratora, sa prvim koracima podešavanja Formuvie](/screenshots/sr/home-first-steps.png)
+![Prvi ekran administratora: Moji zadaci bez ijednog zadatka, a ispod prvi koraci podešavanja Formuvie](/screenshots/sr/home-first-steps.png)
 
 ![Ekran Uloge sa otvorenim kratkim uputstvom, menijem levo i jezikom i temom u gornjoj traci](/screenshots/sr/roles.png)
 

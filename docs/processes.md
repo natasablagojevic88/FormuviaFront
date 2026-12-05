@@ -33,7 +33,7 @@ Every box under the start is a step, and it is one of three kinds, each with its
 
 - **Task** (blue) — it is accepted or rejected. Under **who decides** choose *One user* and the user, or *A group* and one of the [process user groups](/administration#process-user-groups), when anyone in that group may decide — never both. Choose also the **fields the user may change** while deciding; the other fields of the record stay as they are. A **procedure after the decision** may be chosen as well: it runs once the task is accepted or rejected, before the process goes on, and it gets the identifier of the step, so it can read which decision was made. Only users who are switched on are offered, here and among the recipients of a notification; a step whose user was switched off later keeps them, marked *switched off*, until you choose someone else.
 - **Procedure** (violet) — a procedure of the database runs, and the process goes on.
-- **Notification** (orange) — either the chosen **recipients** or everyone in a chosen group — one or the other, not both — get a notification with the **subject** and **text** you write, and the process goes on. A field of the record is put into the subject or the text as `#column#`, for example `Invoice #number#` (see [Processes in SQL](/developers/processes-sql#fields-of-the-record-in-a-notification)).
+- **Notification** (orange) — either the chosen **recipients** or everyone in a chosen group — one or the other, not both — get a notification with the **subject** and **text** you write, and the process goes on. A field of the record is put into the subject or the text as `#column#`, for example `Invoice #number#`, and a field that picks from a codebook is written as the name chosen in it, not as its identifier; *Insert a field of the record* under the text lists the fields of the table, searched by name or code, and the one picked is written where the cursor stands, in the subject or the text, whichever you typed in last (see [Processes in SQL](/developers/processes-sql#fields-of-the-record-in-a-notification)).
 
 The kind can be changed in the panel at any time. A step turned from a task into something else keeps the steps after it, but they no longer depend on a decision.
 
@@ -83,16 +83,16 @@ While a process runs on a record, that record cannot be changed or deleted by ha
 A click on a task opens it. The page shows the record the task is about, laid out as in its form, and whose the task is:
 
 - A task that is with your group waits for someone to **Take** it. Once you take it, it is with you alone, and the others of the group no longer see it.
-- A task that is with you shows, marked with a pen, the fields the task may change, ready to be filled in; the other fields can only be read. A task you took from a group can be **given back** to it, after which anyone in the group can take it again; a task given to you by name cannot.
+- A task that is with you shows, marked with a pen, the fields the task may change, ready to be filled in; the other fields can only be read. A file of the record is downloaded from the task itself, and a PDF is looked at in the application, even without access to the table it belongs to. A task you took from a group can be **given back** to it, after which anyone in the group can take it again; a task given to you by name cannot.
 
 ### Deciding a task
 
 Under the record of a task that is with you stands the **Decision**. Write a **Comment** if you like — it stays with this step of the process — and choose one of:
 
-- **Accept** or **Reject** — the marked fields are saved together with the decision, the procedure after the decision runs if the step has one, and the process goes on along the accept or the reject branch; where that branch has no further step, the process ends. Both stay greyed out while a required marked field (marked with *) is empty or a number is not written right.
+- **Accept** or **Reject** — the marked fields are saved together with the decision, the procedure after the decision runs if the step has one, and the process goes on along the accept or the reject branch; where that branch has no further step, the process ends. Both stay greyed out while a required marked field (marked with *) is empty or a number is not written right, and while a user is chosen under **Forward to** — clear that choice to decide yourself.
 - **Forward** — choose the user under **Forward to** first. The task is then with that user alone, who is told about it; nothing typed into the fields is saved and the process does not move on.
 
-Every choice is asked once more before it is done, and afterwards you are back at My tasks.
+Every choice is asked once more before it is done, and afterwards you are back where you opened the task from: the [start page](getting-started.md#the-start-page) when it was opened there, My tasks otherwise. The button at the top of the task leads back the same way.
 
 A task that has ended, or that someone else has taken meanwhile, can no longer be opened.
 

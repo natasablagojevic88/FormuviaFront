@@ -21,7 +21,7 @@ import {
   layoutOf,
   toFieldValue,
 } from "../../model-preview/preview-form";
-import { ShowTask, TaskAnswer, TaskDecision, answerData, fieldProblem, fieldText, taskFields } from "../task";
+import { ShowTask, TASK_LIST, TaskAnswer, TaskDecision, answerData, fieldProblem, fieldText, returnTo, taskFields } from "../task";
 
 /**
  * One task: the record it is about, laid out as the form design places its fields, and whether the
@@ -44,6 +44,13 @@ export class TaskPage {
   /** The task could not be read: it has ended, it is someone else's, or it does not exist. */
   readonly failed = signal(false);
   readonly working = signal(false);
+  /**
+   * The page the task was opened from, where "back" and a decided task lead: the start page, or the
+   * list of tasks for everything else (a notification, an address typed in, a new tab). It is kept in
+   * the state of the browser history, so it survives a reload of the task.
+   */
+  readonly from = returnTo(history.state);
+  readonly backLabel = this.from === TASK_LIST ? "ui.task.toList" : "ui.task.toHome";
 
   readonly fields = computed(() => taskFields(this.task()?.form));
   readonly columnNumber = computed(() => layoutOf(this.fields()).columnNumber);
@@ -87,11 +94,19 @@ export class TaskPage {
   }
 
   back(): void {
-    this.router.navigate(["/task/list"]);
+    this.router.navigateByUrl(this.from);
   }
 
   text(field: PreviewColumn): string {
     return fieldText(field, this.language.current(), this.translate.get("ui.yes"), this.translate.get("ui.no"));
+  }
+
+  /**
+   * Where a file of the record is downloaded from: through the task, because whoever has the task may
+   * not have the view role of the table. The server gives it only to the user who has taken the task.
+   */
+  fileUrl(field: PreviewColumn): string | null {
+    return this.task()?.isAssigned ? ApiRoute.bpmProcessDownloadFile(this.taskId(), field.code) : null;
   }
 
   gridColumn(field: PreviewColumn): string {
@@ -129,8 +144,12 @@ export class TaskPage {
   }
 
   /** Accept and reject both store the record, so both wait for the fields to be filled in right. */
+  /**
+   * Accept and reject wait while a user is chosen under Forward to: that choice means the task goes on to
+   * someone else, and accepting with it chosen once closed a task that was meant to be forwarded.
+   */
   canDecide(): boolean {
-    return !this.working() && !this.hasMissing();
+    return !this.working() && !this.hasMissing() && !this.forwardTo();
   }
 
   hasMissing(): boolean {

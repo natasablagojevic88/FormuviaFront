@@ -5,7 +5,7 @@
   guide="tasks">
   <button type="button" class="back-button" (click)="back()">
     <i class="fa-solid fa-arrow-left"></i>
-    <span class="back-label">{{ 'ui.task.toList' | t }}</span>
+    <span class="back-label">{{ backLabel | t }}</span>
   </button>
 </app-page-header>
 
@@ -50,7 +50,12 @@
               }
             </span>
             <!-- the fields the task changes are filled in here; the others are only shown -->
-            @if (!field.editable) {
+            @if (!field.editable && field.columnType === 'FILE' && field.value) {
+              <!-- a stored file is looked at or downloaded from the task itself -->
+              <div class="value file">
+                <app-file-field [readOnly]="true" [ngModel]="field.value" [downloadUrl]="fileUrl(field)" [ariaLabel]="field.name" />
+              </div>
+            } @else if (!field.editable) {
               <span class="value" [class.textarea]="field.textArea">{{ text(field) || '—' }}</span>
             } @else if (field.columnType === 'BOOLEAN') {
               <label class="switch">
@@ -68,7 +73,8 @@
               <app-date-field [withTime]="field.columnType === 'LOCALDATETIME'" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)"
                 [ariaLabel]="field.name" />
             } @else if (field.columnType === 'FILE') {
-              <app-file-field [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)" [canDeleteVersion]="false" [ariaLabel]="field.name" />
+              <app-file-field [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)" [downloadUrl]="fileUrl(field)"
+                [canDeleteVersion]="false" [ariaLabel]="field.name" />
             } @else if (field.textArea) {
               <textarea class="fd-input area" rows="3" [ngModel]="values()[field.code]" (ngModelChange)="setValue(field.code, $event)"
                 [attr.aria-label]="field.name" autocomplete="off"></textarea>
@@ -119,7 +125,9 @@
           </div>
         </div>
 
-        @if (hasMissing()) {
+        @if (forwardTo()) {
+          <p class="fd-help">{{ 'ui.task.forwardChosen' | t }}</p>
+        } @else if (hasMissing()) {
           <p class="fd-help">{{ 'ui.task.fillFirst' | t }}</p>
         } @else {
           <p class="fd-help">{{ 'ui.task.decisionHint' | t }}</p>
@@ -130,7 +138,7 @@
     <p class="empty">
       @if (failed()) {
         {{ 'ui.task.notAvailable' | t }}
-        <button type="button" class="link-button" (click)="back()">{{ 'ui.task.toList' | t }}</button>
+        <button type="button" class="link-button" (click)="back()">{{ backLabel | t }}</button>
       } @else {
         {{ 'ui.tasks.loading' | t }}
       }

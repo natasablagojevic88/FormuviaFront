@@ -98,3 +98,5 @@ Izbornici prikazuju i samo rutine prave vrste: proceduru za *Proceduru*, funkcij
 | Parametar izveštaja: podrazumevana vrednost, lista vrednosti | kao u Dizajnu forme | ništa | – | [Upiti izveštaja](/sr/developers/report-sql#podrazumevana-vrednost-i-lista-vrednosti-parametra) |
 
 Svaki upit upisan u polje Formuvie proverava se pri čuvanju: mora biti jedan `SELECT`, `select *` se odbija, a broj kolona mora biti tačan. Upit izveštaja se proverava blaže: mora biti jedna naredba one vrste koju tip izveštaja dozvoljava, a `select *` je tu dozvoljen.
+
+Formuvia svaki od ovih upita čita svojim SQL parserom pre nego što ga baza vidi, da bi ga proverila i ubacila `:parametre`. Taj parser golo `number` smatra rečju SQL-a, iako PostgreSQL to ne radi. Kolona nazvana `number` se zato piše sa tabelom ispred, `f.number`, ili pod dvostrukim navodnicima, `"number"`. Inače se upit odbija kao neispravan, iako radi u `psql`-u.

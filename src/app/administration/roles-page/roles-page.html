@@ -9,6 +9,6 @@
   </button>
 </app-page-header>
 
-<app-page-guide key="roles" title="ui.roles.guideTitle" [steps]="guide" [openByDefault]="guideOpen()" />
+<app-page-guide key="roles" title="ui.roles.guideTitle" [steps]="guide" [openByDefault]="guideOpen" />
 
 <app-data-table [url]="tableUrl" (loaded)="onLoaded($event)" (edit)="edit($event)" (remove)="remove($event)"></app-data-table>

@@ -309,13 +309,20 @@
           <div class="fd-field">
             <label class="fd-label fd-required" for="bpm-mail-subject">{{ 'ui.bpm.mailSubject' | t }}</label>
             <input id="bpm-mail-subject" class="fd-input" autocomplete="off" [ngModel]="step.mailSubject ?? ''"
-              (ngModelChange)="setField(step, 'mailSubject', $event)" />
+              (ngModelChange)="setField(step, 'mailSubject', $event)" (focus)="focusMail('mailSubject')" />
           </div>
 
           <div class="fd-field">
             <label class="fd-label fd-required" for="bpm-mail-body">{{ 'ui.bpm.mailBody' | t }}</label>
             <textarea id="bpm-mail-body" class="fd-input area" rows="4" [ngModel]="step.mailBody ?? ''"
-              (ngModelChange)="setField(step, 'mailBody', $event)"></textarea>
+              (ngModelChange)="setField(step, 'mailBody', $event)" (focus)="focusMail('mailBody')"></textarea>
+            <span class="fd-help">{{ 'ui.bpm.mailFieldsHint' | t }}</span>
+            @if (recordFields().length) {
+              <!-- the subject and the text keep where their cursor stood while the list has the focus -->
+              <app-search-select [options]="recordFields()" [ngModel]="fieldPick() ?? ''"
+                (ngModelChange)="pickField(step, $event || null)" icon="fa-solid fa-plus"
+                [placeholder]="'ui.bpm.insertField' | t" [ariaLabel]="'ui.bpm.insertField' | t" />
+            }
           </div>
         }
 

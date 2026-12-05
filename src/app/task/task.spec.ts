@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PreviewColumn } from "../model-preview/preview-form";
-import { TaskRow, answerData, fieldProblem, fieldText, filterTasks, taskFields } from "./task";
+import { TASK_LIST, TaskRow, answerData, fieldProblem, fieldText, filterTasks, returnTo, taskFields } from "./task";
 
 const field = (column: Partial<PreviewColumn>): PreviewColumn =>
   ({ code: "f", name: "F", columnType: "STRING", rowIndex: 1, columnIndex: 1, ...column }) as PreviewColumn;
@@ -65,5 +65,23 @@ describe("tasks", () => {
       ok: "true",
       price: "7.5",
     });
+  });
+});
+
+describe("returnTo", () => {
+  it("goes back to the page the task was opened from", () => {
+    expect(returnTo({ from: "/" })).toBe("/");
+  });
+
+  it("goes back to the list of tasks when nothing says where the task came from", () => {
+    expect(returnTo(null)).toBe(TASK_LIST);
+    expect(returnTo({})).toBe(TASK_LIST);
+    expect(returnTo({ navigationId: 3 })).toBe(TASK_LIST);
+  });
+
+  it("never leads out of the application", () => {
+    expect(returnTo({ from: "https://example.com" })).toBe(TASK_LIST);
+    expect(returnTo({ from: "//example.com" })).toBe(TASK_LIST);
+    expect(returnTo({ from: 42 })).toBe(TASK_LIST);
   });
 });

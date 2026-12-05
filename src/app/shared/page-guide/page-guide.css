@@ -24,6 +24,11 @@
   cursor: pointer;
 }
 
+/* a fixed guide has nothing to fold, so its head is not something to click */
+.guide-summary.fixed {
+  cursor: default;
+}
+
 .guide-summary::-webkit-details-marker {
   display: none;
 }

@@ -10,6 +10,7 @@ import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/co
 import { HistoryPanel } from "../../shared/history-panel/history-panel";
 import { Role } from "../../administration/app-user-dialog/app-user-dialog";
 import { ModelDialog, ModelDialogData } from "../model-dialog/model-dialog";
+import { ModelJobsDialog, ModelJobsDialogData } from "../model-jobs-dialog/model-jobs-dialog";
 import { childTypeOf, ModelNode } from "../model";
 import { GuideStep } from "../../shared/page-guide/page-guide";
 
@@ -222,11 +223,14 @@ export class ModelPage {
     this.router.navigate(["/model/columns", node.id]);
   }
 
-  /** Jobs that import filled-in templates of this table from a folder on the server. */
+  /**
+   * Jobs that import filled-in templates of this table from a folder on the server. They open over
+   * the tree (asked for: a modal, not a page), so the tree stays as it was.
+   */
   importJobs(node: ModelNode): void {
     this.select(node);
-    this.saveState();
-    this.router.navigate(["/model/jobs", node.id]);
+    const data: ModelJobsDialogData = { modelId: node.id!, modelName: node.name };
+    this.dialog.open(ModelJobsDialog, { width: "1040px", data, autoFocus: "first-heading" });
   }
 
   /** Processes of this table: steps a record goes through, with tasks, procedures and notifications. */

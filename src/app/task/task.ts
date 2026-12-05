@@ -134,3 +134,16 @@ export function answerData(
   });
   return data;
 }
+
+/** Where a task goes back to when nothing says otherwise: the list of tasks. */
+export const TASK_LIST = "/task/list";
+
+/**
+ * Where a task goes back to: the page it was opened from, when that page said so in the state of the
+ * navigation ({ from: "/" } from the start page), and otherwise the list of tasks. Only an address inside
+ * the application counts, so the state can never lead away from it.
+ */
+export function returnTo(state: unknown): string {
+  const from = (state as { from?: unknown } | null | undefined)?.from;
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : TASK_LIST;
+}

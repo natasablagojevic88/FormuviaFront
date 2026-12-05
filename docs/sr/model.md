@@ -122,13 +122,13 @@ Ako u izveštaju ne navedete font, dobiće onaj koji server nudi, a u njemu ima 
 
 ## Uvoz iz foldera
 
-Tabela može da dobija podatke i iz fajlova, ne samo od ljudi. ⋯ → **Uvoz iz foldera** na tabeli otvara poslove koji to rade: svaki u zadato vreme pogleda u folder na serveru, uzme popunjene [šablone za unos](/sr/tables#sablon-za-unos) ove tabele koje tamo nađe i upiše njihove redove u tabelu. Ko god pravi podatke — drugi program, kolega, izvoz iz starog sistema — treba samo da ostavi fajl u tom folderu.
+Tabela može da dobija podatke i iz fajlova, ne samo od ljudi. ⋯ → **Uvoz iz foldera** na tabeli otvara poslove koji to rade, u prozoru preko drveta: svaki u zadato vreme pogleda u folder na serveru, uzme popunjene [šablone za unos](/sr/tables#sablon-za-unos) ove tabele koje tamo nađe i upiše njihove redove u tabelu. Ko god pravi podatke — drugi program, kolega, izvoz iz starog sistema — treba samo da ostavi fajl u tom folderu.
 
 Stavka stoji samo na tabeli koja je direktno ispod menija. Podtabela je nema: njeni redovi pripadaju zapisu tabele iznad nje, a fajl ostavljen u folderu ne može da kaže kom zapisu.
 
 ### Kako ide
 
-Strana to kaže na vrhu, pod *Kako radi uvoz*, i uvek su to ista četiri koraka:
+Prozor to kaže iznad spiska, pod *Kako radi uvoz*, i uvek su to ista četiri koraka:
 
 1. **Popunite šablon.** Preuzima se iz liste tabele dugmetom *Šablon* i popunjava kao i inače. Preuzmite ga ponovo kad se promeni dizajn forme, inače uvoz neće prepoznati njegove kolone.
 2. **Stavite fajl u folder posla.** Uzimaju se samo `.xlsx` fajlovi. Kad posao ima naziv fajla, uzimaju se samo fajlovi čije ime počinje njime: uz `konta` ulaze i `konta.xlsx` i `konta-mart.xlsx`, a `racuni.xlsx` ne.

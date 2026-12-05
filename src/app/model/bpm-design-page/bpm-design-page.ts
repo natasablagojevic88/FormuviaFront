@@ -64,6 +64,9 @@ export const STEP_LOOK: Record<BpmStepType, { icon: string; label: string }> = {
  * with an arrow from each. The whole process goes to the server at once (POST /api/bpm-model);
  * what the server would refuse is listed under the board while drawing.
  */
+/** The inputs of the subject and the text of a notification, by the field of the step they write. */
+const MAIL_INPUT = { mailSubject: "bpm-mail-subject", mailBody: "bpm-mail-body" } as const;
+
 @Component({
   selector: "app-bpm-design-page",
   standalone: false,
@@ -350,6 +353,49 @@ export class BpmDesignPage {
   }
 
   /* ------------------------------------------------------------ the selected step */
+
+  /** The fields of the record a notification can carry, found by their name or their code. */
+  readonly recordFields = computed<SelectOption[]>(() =>
+    this.columns()
+      .filter((column) => column.code)
+      .map((column) => ({ value: column.code, label: `${column.name} · #${column.code}#` }))
+  );
+  readonly fieldPick = signal<string | null>(null);
+
+  pickField(step: BpmStep, code: string | null): void {
+    this.fieldPick.set(code);
+    if (code) {
+      this.insertField(step, code);
+    }
+    // the select is a way to write, not a value: it is empty again for the next field
+    setTimeout(() => this.fieldPick.set(null));
+  }
+
+  /** The field of a notification a picked field of the record is written into: the one focused last. */
+  private mailTarget: "mailSubject" | "mailBody" = "mailBody";
+
+  focusMail(field: "mailSubject" | "mailBody"): void {
+    this.mailTarget = field;
+  }
+
+  /**
+   * Puts a field of the record into the subject or the text of a notification as #code#, where the
+   * cursor stands (or at the end); the server puts the value of the record in its place when it sends.
+   */
+  insertField(step: BpmStep, code: string): void {
+    const field = this.mailTarget;
+    const input = document.getElementById(MAIL_INPUT[field]) as HTMLInputElement | HTMLTextAreaElement | null;
+    const text = step[field] ?? "";
+    const token = `#${code}#`;
+    const start = Math.min(input?.selectionStart ?? text.length, text.length);
+    const end = Math.max(start, Math.min(input?.selectionEnd ?? start, text.length));
+    this.setField(step, field, text.slice(0, start) + token + text.slice(end));
+    // back into the field, the cursor after what was put in
+    setTimeout(() => {
+      input?.focus();
+      input?.setSelectionRange(start + token.length, start + token.length);
+    });
+  }
 
   setField<K extends keyof BpmStep>(step: BpmStep, field: K, value: BpmStep[K]): void {
     step[field] = value;

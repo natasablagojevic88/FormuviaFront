@@ -1,3 +1,20 @@
+/*
+ * The page is as tall as the screen and the table takes what is left under the header, so its own
+ * body scrolls and the paginator stays in sight; the page itself does not scroll to reach it.
+ */
 :host {
-  display: block;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+app-page-header {
+  flex-shrink: 0;
+}
+
+/* on a low screen the page scrolls, rather than the list being squeezed away */
+app-data-table {
+  flex: 1;
+  min-height: 360px;
 }

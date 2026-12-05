@@ -24,9 +24,10 @@ import { ConfirmDialog } from "./confirm-dialog/confirm-dialog";
 import { CronPicker } from "./cron-picker/cron-picker";
 import { AdvancedSearchDialog } from "./advanced-search-dialog/advanced-search-dialog";
 import { PageGuide } from "./page-guide/page-guide";
+import { ListDialog } from "./list-dialog/list-dialog";
 
 @NgModule({
-  declarations: [PageHeader, DataTable, ConfirmDialog, AdvancedSearchDialog, HistoryPanel, ProcessPanel, ProcessRunDialog, IconPickerDialog, IconSelect, FileField, PdfDialog, FileVersionsDialog, CronPicker, PageGuide],
+  declarations: [PageHeader, DataTable, ConfirmDialog, AdvancedSearchDialog, HistoryPanel, ProcessPanel, ProcessRunDialog, IconPickerDialog, IconSelect, FileField, PdfDialog, FileVersionsDialog, CronPicker, PageGuide, ListDialog],
   imports: [
     CommonModule,
     FormsModule,
@@ -53,7 +54,8 @@ import { PageGuide } from "./page-guide/page-guide";
     HistoryPanel,
     ProcessPanel,
     CronPicker,
-    PageGuide
+    PageGuide,
+    ListDialog
   ]
 })
 export class SharedModule {}

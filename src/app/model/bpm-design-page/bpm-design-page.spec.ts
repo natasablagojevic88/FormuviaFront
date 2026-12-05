@@ -101,3 +101,26 @@ describe("the designer gives a step to users and groups", () => {
     expect(page.subText(tell)).toBe("ui.bpm.noGroup");
   });
 });
+
+describe("the designer puts fields of the record into a notification", () => {
+  it("writes #code# into the text, or into the subject when that was focused last", async () => {
+    const { page, step } = await openDesigner();
+    const tell = step("Tell");
+    page.insertField(tell, "number");
+    expect(tell.mailBody).toBe("B#number#");
+    page.focusMail("mailSubject");
+    page.insertField(tell, "amount");
+    expect(tell.mailSubject).toBe("S#amount#");
+  });
+
+  it("offers the fields by name and code, and is empty again after a pick", async () => {
+    const { page, step } = await openDesigner();
+    page.columns.set([{ id: "c1", code: "amount", name: "Amount" } as never]);
+    expect(page.recordFields()).toEqual([{ value: "amount", label: "Amount · #amount#" }]);
+    const tell = step("Tell");
+    page.pickField(tell, "amount");
+    expect(tell.mailBody).toBe("B#amount#");
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(page.fieldPick()).toBeNull();
+  });
+});

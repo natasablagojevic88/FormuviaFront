@@ -55,7 +55,7 @@ Jasper izveštaj nema upit, a prve dve vrste ne čuvaju fajl. Izmena Jasper izve
 
 ## Parametri izveštaja
 
-⋯ → **Parametri** na izveštaju otvara parametre tog izveštaja. *Nazad* u zaglavlju vodi ponovo na izveštaje grupe, sa izveštajem u koji se ušlo i dalje označenim.
+⋯ → **Parametri** na izveštaju otvara parametre tog izveštaja u prozoru preko spiska izveštaja. *Dodaj* je u zaglavlju prozora; *Zatvori* vas ostavlja na izveštajima grupe, sa tim izveštajem i dalje označenim.
 
 Parametar je ono što izveštaj traži pre pokretanja: datum od kog se gleda, komitent, ogranak. U upitu stoji kao `:sifra`, tamo gde bi inače stajala vrednost:
 
@@ -79,9 +79,11 @@ Parametar koji korisnik sme da ostavi prazan, parametar koji bira zapis iz šifa
 
 ## Poslovi: izveštaj koji ide sam
 
-Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *Poslovi* i vodi na spisak poslova tog izveštaja: svaki posao kaže kada se izveštaj pokreće i šta se tada s njim radi. Kako ti poslovi prolaze — svi oni, preko svih izveštaja — čita se na strani [Poslovi](/sr/jobs), odakle se posao može i pokrenuti rukom.
+Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *Poslovi* i otvara poslove tog izveštaja u prozoru preko spiska izveštaja: svaki posao kaže kada se izveštaj pokreće i šta se tada s njim radi. *Zatvori* vas ostavlja na izveštajima grupe. Kako ti poslovi prolaze — svi oni, preko svih izveštaja — čita se na strani [Poslovi](/sr/jobs), odakle se posao može i pokrenuti rukom.
 
-*Dodaj* otvara formu posla. Prvo se bira šta posao radi, a forma onda traži samo ono što ta vrsta posla zahteva:
+![Poslovi izveštaja, u prozoru preko izveštaja grupe](/screenshots/sr/report-jobs.png)
+
+*Dodaj* u zaglavlju prozora otvara formu posla. Prvo se bira šta posao radi, a forma onda traži samo ono što ta vrsta posla zahteva:
 
 - **Poslati poštom** — izveštaj ide na jednu ili više adresa. Traži adresu na koju ide, naslov, telo poruke i da li izveštaj stoji **u samoj poruci** ili ide uz nju **kao fajl**. Jasper izveštaj ne može da stoji u samoj poruci, pa se za njega nudi samo fajl.
 - **Upisati u fajl** — izveštaj se upisuje u fajl na serveru. Traži folder i naziv fajla; folder mora biti onaj u koji server ima pravo da piše.

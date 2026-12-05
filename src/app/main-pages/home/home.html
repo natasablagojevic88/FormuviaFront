@@ -5,10 +5,134 @@
     guide="home">
   </app-page-header>
 
-  @if (setup().length) {
-    <app-page-guide key="home.setup" title="ui.home.setupTitle" [steps]="setup()" note="ui.home.setupNote"
-      [openByDefault]="true" />
-  } @else {
-    <app-page-guide key="home.use" title="ui.home.useTitle" [steps]="use" [openByDefault]="true" />
-  }
+  <div class="home-body">
+    @if (loaded()) {
+      <div class="cards">
+        <!-- always there, so an empty one says that nothing waits -->
+        <section class="card">
+          <header class="card-head">
+            <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+            <h2>{{ 'ui.home.tasksTitle' | t }}</h2>
+            @if (hasTaskList()) {
+              <button type="button" class="card-all" (click)="openTasks()">{{ 'ui.home.all' | t }}</button>
+            }
+          </header>
+          @if (cards().tasks.length) {
+            <table class="card-table">
+              <thead>
+                <tr>
+                  <th>{{ 'ui.tasks.name' | t }}</th>
+                  <th>{{ 'ui.tasks.holder' | t }}</th>
+                  <th>{{ 'ui.tasks.enterTime' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (task of cards().tasks; track $index) {
+                  <tr class="open" tabindex="0" (click)="openTask(task)" (keydown.enter)="openTask(task)">
+                    <td class="main">{{ task.taskName }}</td>
+                    <td [attr.data-label]="'ui.tasks.holder' | t">
+                      <span class="chip" [class.mine]="task.isAssignedByMe">
+                        {{ (task.isAssignedByMe ? 'ui.tasks.onMe' : 'ui.tasks.onGroup') | t }}
+                      </span>
+                    </td>
+                    <td class="muted" [attr.data-label]="'ui.tasks.enterTime' | t">{{ dateTime(task.enterTime) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="card-empty">
+              <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+              {{ 'ui.home.noTasks' | t }}
+            </p>
+          }
+        </section>
+
+        @if (cards().jobs.length) {
+          <section class="card">
+            <header class="card-head">
+              <i class="fa-solid fa-clock" aria-hidden="true"></i>
+              <h2>{{ 'ui.home.jobsTitle' | t }}</h2>
+              @if (hasJobList()) {
+                <button type="button" class="card-all" (click)="openJobs()">{{ 'ui.home.all' | t }}</button>
+              }
+            </header>
+            <table class="card-table">
+              <thead>
+                <tr>
+                  <th>{{ 'ui.home.job' | t }}</th>
+                  <th>{{ 'ui.jobs.outcome' | t }}</th>
+                  <th>{{ 'ui.jobs.lastEndDate' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (job of cards().jobs; track $index) {
+                  <tr [class.open]="hasJobList()" [attr.tabindex]="hasJobList() ? 0 : null"
+                    (click)="hasJobList() && openJobs()" (keydown.enter)="hasJobList() && openJobs()">
+                    <td class="main">{{ job.name }}</td>
+                    <td [attr.data-label]="'ui.jobs.outcome' | t">
+                      @if (job.status) {
+                        <span [class]="'chip ' + job.status">{{ statusText(job.status) }}</span>
+                      } @else {
+                        <span class="muted">{{ 'ui.jobs.neverRan' | t }}</span>
+                      }
+                    </td>
+                    <td class="muted" [attr.data-label]="'ui.jobs.lastEndDate' | t">{{ dateTime(job.lastEndDate) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+
+        @if (cards().tracks.length) {
+          <section class="card">
+            <header class="card-head">
+              <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+              <h2>{{ 'ui.home.tracksTitle' | t }}</h2>
+            </header>
+            <table class="card-table">
+              <thead>
+                <tr>
+                  <th>{{ 'ui.home.table' | t }}</th>
+                  <th>{{ 'ui.home.action' | t }}</th>
+                  <th>{{ 'ui.home.time' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (track of cards().tracks; track $index) {
+                  @if (canOpen(track)) {
+                    <tr class="open" tabindex="0" (click)="openRecord(track)" (keydown.enter)="openRecord(track)"
+                      [title]="'ui.home.openRecord' | t">
+                      <td class="main">{{ track.name }}</td>
+                      <td [attr.data-label]="'ui.home.action' | t">
+                        <span [class]="'chip ' + track.action">{{ 'ui.home.action.' + track.action | t }}</span>
+                      </td>
+                      <td class="muted" [attr.data-label]="'ui.home.time' | t">{{ dateTime(track.changeTime) }}</td>
+                    </tr>
+                  } @else {
+                    <tr [title]="'ui.home.deleted' | t">
+                      <td class="main">{{ track.name }}</td>
+                      <td [attr.data-label]="'ui.home.action' | t">
+                        <span [class]="'chip ' + track.action">{{ 'ui.home.action.' + track.action | t }}</span>
+                      </td>
+                      <td class="muted" [attr.data-label]="'ui.home.time' | t">{{ dateTime(track.changeTime) }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+      </div>
+    }
+
+    @if (setup().length) {
+      <!-- the first steps are always open: whoever sets the application up needs them every time -->
+      <app-page-guide key="home.setup" title="ui.home.setupTitle" [steps]="setup()" note="ui.home.setupNote"
+        [fixed]="true" />
+    } @else {
+      <app-page-guide key="home.use" title="ui.home.useTitle" [steps]="use" [openByDefault]="guideOpen()" />
+    }
+  </div>
 }

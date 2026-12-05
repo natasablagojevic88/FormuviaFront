@@ -6,7 +6,7 @@ import { environment } from "../../environments/environment";
  * from the built guide, and a renamed heading in docs/ has to be renamed here too.
  */
 export const GUIDE_PAGES = {
-  home: { en: "getting-started.html", sr: "getting-started.html" },
+  home: { en: "getting-started.html#the-start-page", sr: "getting-started.html#pocetna-strana" },
   users: { en: "administration.html#users", sr: "administration.html#korisnici" },
   roles: { en: "administration.html#roles", sr: "administration.html#uloge" },
   bpmGroups: { en: "administration.html#process-user-groups", sr: "administration.html#grupe-korisnika-za-procese" },
