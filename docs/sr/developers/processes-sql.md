@@ -155,3 +155,48 @@ Faktura #broj# od #datum#, iznos #iznos#.
 ```
 
 Polje se ubacuje kako je sačuvano, bez formatiranja: datum kao `2026-11-28`, broj kao `184500.00`, veza na šifarnik kao `id` zapisa. Naziv koji nije kolona tabele ostaje u tekstu kako je napisan.
+
+## Proces nad redom podtabele
+
+Podtabela ima svoje procese, i oni teku nad **jednim njenim redom**, na primer nad jednom stavkom fakture. Sve gore navedeno važi, uz ove razlike:
+- `data_id` pokretanja je `id` stavke u `faktura_stavka`, a ne fakture;
+- `:id` u uslovu za ulazak je stavka, a `:parent` je faktura kojoj pripada;
+- `#kolona#` u obaveštenju uzima kolone stavke.
+
+Stavka preko granice traži odobrenje, osim ako je faktura već plaćena:
+
+```sql
+select coalesce(:iznos, 0) > 10000
+   and not exists (select 1 from faktura where id = :parent and placeno)
+```
+
+Procedura posle odluke označava stavku i preračunava fakturu kojoj pripada:
+
+```sql
+create or replace procedure faktura_stavka_odluka(p_korak uuid)
+language plpgsql
+as $$
+declare
+  v_stavka uuid;
+  v_status varchar;
+begin
+  select e.data_id, s.status
+    into v_stavka, v_status
+  from bpm_process_execute_item s
+  join bpm_process_execute e on e.id = s.process_execute
+  where s.id = p_korak;
+
+  update faktura_stavka
+     set odobrena = (v_status = 'ACCEPT')
+   where id = v_stavka;
+
+  update faktura f
+     set iznos = coalesce((select sum(s.iznos)
+                           from faktura_stavka s
+                           where s.parent = f.id and s.odobrena), 0)
+   where f.id = (select parent from faktura_stavka where id = v_stavka);
+end;
+$$;
+```
+
+Dok proces teče nad stavkom, zaključana je samo ta stavka. Faktura iznad nje i ostale stavke i dalje mogu da se menjaju.

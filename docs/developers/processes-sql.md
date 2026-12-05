@@ -156,3 +156,48 @@ Invoice #number# of #date#, amount #amount#.
 ```
 
 A field is put in as it is stored, without formatting: a date as `2026-11-28`, a number as `184500.00`, a link to a codebook as the `id` of the record. A name that is not a column of the table stays in the text as written.
+
+## A process on a row of a subtable
+
+A subtable has processes of its own, and they run on **one of its rows**, for example one item of an invoice. Everything above holds, with these differences:
+- `data_id` of the run is the `id` of the item in `invoice_item`, not of the invoice;
+- `:id` in an entry condition is the item, and `:parent` is the invoice it belongs to;
+- `#column#` in a notification takes the columns of the item.
+
+An item above a limit needs approval, unless the invoice is already paid:
+
+```sql
+select coalesce(:amount, 0) > 10000
+   and not exists (select 1 from invoice where id = :parent and paid)
+```
+
+The procedure after the decision marks the item and recalculates the invoice it belongs to:
+
+```sql
+create or replace procedure invoice_item_decided(p_step uuid)
+language plpgsql
+as $$
+declare
+  v_item   uuid;
+  v_status varchar;
+begin
+  select e.data_id, s.status
+    into v_item, v_status
+  from bpm_process_execute_item s
+  join bpm_process_execute e on e.id = s.process_execute
+  where s.id = p_step;
+
+  update invoice_item
+     set approved = (v_status = 'ACCEPT')
+   where id = v_item;
+
+  update invoice i
+     set amount = coalesce((select sum(s.amount)
+                            from invoice_item s
+                            where s.parent = i.id and s.approved), 0)
+   where i.id = (select parent from invoice_item where id = v_item);
+end;
+$$;
+```
+
+While a process runs on an item, only that item is locked. The invoice above it and the other items can still be changed.

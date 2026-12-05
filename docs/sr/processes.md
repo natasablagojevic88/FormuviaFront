@@ -2,7 +2,7 @@
 
 **Proces** je put kojim ide zapis tabele kad se unese: ko treba da ga odobri, šta baza usput radi sa njim i ko se o tome obaveštava. Zahtev za nabavku, na primer, prvo ide šefu; ako je iznos veliki, ide dalje direktoru; kad se odobri, pravi se narudžbenica i obaveštava nabavka, a ako se odbije, obaveštava se onaj ko je tražio.
 
-Tabela može imati više procesa. Do njih se stiže iz [Modela](/sr/model): ⋯ → **Procesi** na tabeli.
+Tabela može imati više procesa. Do njih se stiže iz [Modela](/sr/model): ⋯ → **Procesi** na tabeli. I **podtabela** na isti način može imati svoje procese. Oni teku nad jednim redom podtabele, na primer nad jednom stavkom fakture, a ne nad celom fakturom.
 
 ::: info Šta danas ima dejstvo
 Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze i rešavaju pod [Moji zadaci](#zadaci), a put kojim je proces išao na zapisu vidi se iz njegovog reda ([Praćenje procesa](#pracenje-procesa)).
@@ -72,7 +72,7 @@ Ispod table dizajner odjednom nabraja sve što bi server odbio: proces bez serve
 
 ## Pokretanje procesa
 
-Proces se pokreće nad jednim zapisom, iz ⋯ menija njegovog reda u tabeli: tu stoji svaki proces tabele pod svojim nazivom. Pre pokretanja Formuvia pita, a pokretanje se nudi samo onome ko sme da menja zapis. Izvrši se početna procedura, pa prvi koraci; kad završe, red se ponovo iscrta sa onim što su ostavili.
+Proces se pokreće nad jednim zapisom, iz ⋯ menija njegovog reda u tabeli. Proces podtabele se pokreće isto, nad jednim njenim redom: otvorite podtabelu iz reda iznad nje, i ⋯ meni svake stavke nosi procese podtabele. U tom meniju svaki proces tabele stoji pod svojim nazivom. Pre pokretanja Formuvia pita, a pokretanje se nudi samo onome ko sme da menja zapis. Izvrši se početna procedura, pa prvi koraci; kad završe, red se ponovo iscrta sa onim što su ostavili.
 
 Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i njegove procedure ne mogu da se pokrenu — menja ga samo proces, kroz polja koja njegovi zadaci smeju da menjaju. Isti proces ne može dvaput da se pokrene nad istim zapisom dok se prvo pokretanje ne završi; drugi proces tabele, ili isti nad drugim zapisom, može. Proces koji traje ne može da se menja ni briše u dizajneru.
 

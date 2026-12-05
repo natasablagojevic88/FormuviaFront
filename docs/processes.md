@@ -2,7 +2,7 @@
 
 A **process** is the way a record of a table goes after it is entered: who has to approve it, what the database does with it on the way, and who is told. A purchase request, for example, first goes to the manager; if the amount is large it goes on to the director; once it is approved an order is made and the buyers are told, and if it is rejected the person who asked is told instead.
 
-A table can have several processes. You reach them from [Model](/model): ⋯ → **Processes** on a table.
+A table can have several processes. You reach them from [Model](/model): ⋯ → **Processes** on a table. A **subtable** can have processes of its own in the same way. They run on one row of the subtable, for example one item of an invoice, not on the whole invoice.
 
 ::: info What is in effect today
 Processes can be drawn, checked and saved, and a process can be [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found and decided under [My tasks](#tasks), and the way a process went on a record is shown from its row ([Following a process](#following-a-process)).
@@ -72,7 +72,7 @@ Under the board the designer lists what the server would refuse, all at once: a 
 
 ## Starting a process
 
-A process is started on one record, from the ⋯ menu of its row in the table: every process of the table stands there under its name. Starting one asks first, and is offered only to someone who may change the record. The start procedure runs, then the first steps; when they are done, the row is drawn again with what they left behind.
+A process is started on one record, from the ⋯ menu of its row in the table. A process of a subtable is started the same way on one of its rows: open the subtable from the row above it, and the ⋯ menu of each item holds the processes of the subtable. In that menu every process of the table stands under its name. Starting one asks first, and is offered only to someone who may change the record. The start procedure runs, then the first steps; when they are done, the row is drawn again with what they left behind.
 
 While a process runs on a record, that record cannot be changed or deleted by hand, and its procedures cannot be run — the process alone changes it, through the fields its tasks may change. The same process cannot be started twice on the same record before the first run ends; another process of the table, or the same one on another record, can. A process that is running cannot be changed or deleted in the designer.
 
