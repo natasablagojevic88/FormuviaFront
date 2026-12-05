@@ -25,7 +25,7 @@ The blue box at the top is the process itself. Click it to give the process its 
 - **Start procedure** — a procedure of the database that runs when the process begins
 - **End procedure** — one that runs when the process reaches any of its ends
 
-Both are chosen from the procedures that exist in the database. In the same panel, *Add the first step* puts the first box under the start.
+Both are chosen from the procedures that exist in the database; what each of them gets, with examples, is in [Processes in SQL](/developers/processes-sql#procedures). In the same panel, *Add the first step* puts the first box under the start.
 
 ### Kinds of steps
 
@@ -33,7 +33,7 @@ Every box under the start is a step, and it is one of three kinds, each with its
 
 - **Task** (blue) — it is accepted or rejected. Under **who decides** choose *One user* and the user, or *A group* and one of the [process user groups](/administration#process-user-groups), when anyone in that group may decide — never both. Choose also the **fields the user may change** while deciding; the other fields of the record stay as they are. A **procedure after the decision** may be chosen as well: it runs once the task is accepted or rejected, before the process goes on, and it gets the identifier of the step, so it can read which decision was made. Only users who are switched on are offered, here and among the recipients of a notification; a step whose user was switched off later keeps them, marked *switched off*, until you choose someone else.
 - **Procedure** (violet) — a procedure of the database runs, and the process goes on.
-- **Notification** (orange) — either the chosen **recipients** or everyone in a chosen group — one or the other, not both — get a notification with the **subject** and **text** you write, and the process goes on.
+- **Notification** (orange) — either the chosen **recipients** or everyone in a chosen group — one or the other, not both — get a notification with the **subject** and **text** you write, and the process goes on. A field of the record is put into the subject or the text as `#column#`, for example `Invoice #number#` (see [Processes in SQL](/developers/processes-sql#fields-of-the-record-in-a-notification)).
 
 The kind can be changed in the panel at any time. A step turned from a task into something else keeps the steps after it, but they no longer depend on a decision.
 
@@ -48,7 +48,7 @@ What comes after a step is set at the bottom of its panel:
 
 In each branch you either add the next step — *Task*, *Procedure* or *Notification* — or switch on **Ends the process**, which puts a small *End* box on the board. A branch can split into several steps; each of them can have an **entry condition**, so only the steps whose condition holds are entered. The switch is locked while steps follow in that branch: delete them, or take away their arrows, to end the process there.
 
-**Entry condition (SQL)** is a `SELECT`. It is written in the panel of the step it guards and shown on the line that leads to that step. Left empty, the step is always entered.
+**Entry condition (SQL)** is a `SELECT` that answers yes or no, for example whether the amount of the invoice is above a limit. It is written in the panel of the step it guards and shown on the line that leads to that step. Left empty, the step is always entered. How to write it is in [Processes in SQL](/developers/processes-sql#entry-condition).
 
 ### A step after more steps
 

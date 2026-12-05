@@ -79,6 +79,8 @@ This part appears once the table is saved. **Add a procedure** asks for three th
 - **Icon** — the picture that stands beside that name in the menu, chosen the same way as the icon of a table. Left empty, the procedure gets the gears.
 - **Procedure of the database** — chosen from the procedures the database holds. Only a procedure that takes **one parameter, the identifier of the record**, can be used here; Formuvia refuses a name the database does not know.
 
+How to write such a procedure, with examples, is in [Procedures and triggers](/developers/procedures-triggers#procedures-of-a-table).
+
 Click a procedure in the list to change it, or the basket to take it off the table. Taking it off removes only the entry in Formuvia — the procedure itself stays in the database.
 
 Who may run it follows the table: the same role that may **change** a record may run a procedure over it, because that is what a procedure does. It is offered in two places: the ⋯ menu of the list, and the tab next to *Save* in the entry dialog. How it is run is in [Working with tables](/tables#what-else-a-row-can-do).
@@ -94,6 +96,8 @@ This part appears once the table is saved. **Add a trigger** asks for a name, th
 - **On** — what sets it off: an insert, an update, both, a delete, or any of the three.
 - **Function of the database** — chosen from the functions the database holds that **return `trigger`**. Such a function takes no parameters and works over `NEW` and `OLD`. A name the database does not know is refused.
 - **Condition** — optional, written over `NEW` and `OLD` without `WHEN`, for example `NEW.amount <> OLD.amount`. Left empty, the trigger runs over every row.
+
+How to write the function of a trigger, with examples (numbering, sums from a subtable, refusing a change), is in [Procedures and triggers](/developers/procedures-triggers#triggers).
 
 Click a trigger in the list to change it, or the basket to take it off the table. Taking a trigger off **drops it from the database as well** — that is the difference from a procedure, where only the entry in Formuvia goes. The function itself stays in the database either way.
 

@@ -210,7 +210,7 @@ npm run docs:build    # build into docs/.vitepress/dist
 npm run docs:preview  # serve the built site
 ```
 
-English pages are in `docs/`, Serbian ones in `docs/sr/`; both are kept in step.
+English pages are in `docs/`, Serbian ones in `docs/sr/`; both are kept in step. The part *For developers* (`docs/developers/`) describes how the solution is built (web client and server) and every place where SQL is written in Formuvia, with examples: default values and lists of values, functions behind fields, procedures and triggers, processes and report queries.
 
 The screenshots in `docs/public/screenshots/{en,sr}` are taken by a script, in both languages, from the running front (`npm start`) in headless Google Chrome. The back is not needed: every call to it is answered by the script with made-up data, so no real record ends up in the guide. It reads the column names of the built-in tables from the back's resource bundles, so the back repository has to stand next to this one (`../Formuvia`).
 

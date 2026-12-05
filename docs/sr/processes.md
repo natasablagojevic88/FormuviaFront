@@ -25,7 +25,7 @@ Plava kutija na vrhu je sam proces. Kliknite je da procesu date **naziv**, koji 
 - **Početnu proceduru** — proceduru baze koja se izvršava kad proces krene
 - **Završnu proceduru** — onu koja se izvršava kad proces stigne do bilo kog kraja
 
-Obe se biraju iz procedura koje postoje u bazi. U istom panelu *Dodajte prvi korak* stavlja prvu kutiju ispod početka.
+Obe se biraju iz procedura koje postoje u bazi; šta svaka od njih dobija, sa primerima, piše u [Procesi u SQL-u](/sr/developers/processes-sql#procedure). U istom panelu *Dodajte prvi korak* stavlja prvu kutiju ispod početka.
 
 ### Vrste koraka
 
@@ -33,7 +33,7 @@ Svaka kutija ispod početka je korak, i to jedne od tri vrste, svaka svoje boje:
 
 - **Zadatak** (plavo) — prihvata se ili odbija. Pod **ko odlučuje** izaberite *Jedan korisnik* i korisnika, ili *Grupa* i jednu od [grupa korisnika za procese](/sr/administration#grupe-korisnika-za-procese), kad sme da odluči bilo ko iz te grupe — nikad oboje. Izaberite i **polja koja korisnik sme da menja** dok odlučuje; ostala polja zapisa ostaju kakva jesu. Može da se izabere i **procedura posle odluke**: izvršava se kad je zadatak prihvaćen ili odbijen, pre nego što proces nastavi, i dobija identifikator koraka, pa može da pročita koja je odluka doneta. Nude se samo uključeni korisnici, ovde i među primaocima obaveštenja; korak čiji je korisnik kasnije isključen zadržava ga, sa oznakom *isključen*, dok ne izaberete nekog drugog.
 - **Procedura** (ljubičasto) — izvršava se procedura baze i proces ide dalje.
-- **Obaveštenje** (narandžasto) — ili izabrani **primaoci** ili svi iz izabrane grupe — jedno ili drugo, ne oboje — dobijaju obaveštenje sa **naslovom** i **tekstom** koje napišete, i proces ide dalje.
+- **Obaveštenje** (narandžasto) — ili izabrani **primaoci** ili svi iz izabrane grupe — jedno ili drugo, ne oboje — dobijaju obaveštenje sa **naslovom** i **tekstom** koje napišete, i proces ide dalje. Polje zapisa se u naslov ili tekst stavlja kao `#kolona#`, na primer `Faktura #broj#` (vidi [Procesi u SQL-u](/sr/developers/processes-sql#polja-zapisa-u-obavestenju)).
 
 Vrsta može da se promeni u panelu u svakom trenutku. Korak koji od zadatka postane nešto drugo zadržava korake posle sebe, ali oni više ne zavise od odluke.
 
@@ -48,7 +48,7 @@ Svaki korak mora imati naziv, i dva koraka istog procesa ne smeju imati isti; po
 
 U svakoj grani ili dodate sledeći korak — *Zadatak*, *Procedura* ili *Obaveštenje* — ili uključite **Završava proces**, što na tablu stavlja malu kutiju *Kraj*. Grana može da se podeli na više koraka; svaki od njih može imati **uslov za ulazak**, pa se ulazi samo u korake čiji uslov važi. Prekidač je zaključan dok u toj grani slede koraci: obrišite ih, ili uklonite njihove strelice, da bi se proces tu završio.
 
-**Uslov za ulazak (SQL)** je `SELECT`. Piše se u panelu koraka koji čuva i prikazuje se na liniji koja vodi do tog koraka. Ako je prazan, u korak se ulazi uvek.
+**Uslov za ulazak (SQL)** je `SELECT` koji odgovara sa da ili ne, na primer da li je iznos fakture preko neke granice. Piše se u panelu koraka koji čuva i prikazuje se na liniji koja vodi do tog koraka. Ako je prazan, u korak se ulazi uvek. Kako se piše, piše u [Procesi u SQL-u](/sr/developers/processes-sql#uslov-za-ulazak).
 
 ### Korak posle više koraka
 

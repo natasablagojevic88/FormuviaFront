@@ -52,6 +52,18 @@ export default defineConfig({
               { text: "Reports", link: "/reports" },
             ],
           },
+          {
+            text: "For developers",
+            collapsed: true,
+            items: [
+              { text: "How Formuvia is built", link: "/developers/" },
+              { text: "Your tables in the database", link: "/developers/database" },
+              { text: "SQL in a form", link: "/developers/form-sql" },
+              { text: "Procedures and triggers", link: "/developers/procedures-triggers" },
+              { text: "Processes in SQL", link: "/developers/processes-sql" },
+              { text: "Report queries", link: "/developers/report-sql" },
+            ],
+          },
         ],
         editLink: {
           pattern: "https://github.com/natasablagojevic88/FormuviaFront/edit/main/docs/:path",
@@ -91,6 +103,18 @@ export default defineConfig({
               { text: "Procesi", link: "/sr/processes" },
               { text: "Administracija", link: "/sr/administration" },
               { text: "Izveštaji", link: "/sr/reports" },
+            ],
+          },
+          {
+            text: "Za developere",
+            collapsed: true,
+            items: [
+              { text: "Kako je Formuvia napravljena", link: "/sr/developers/" },
+              { text: "Vaše tabele u bazi", link: "/sr/developers/database" },
+              { text: "SQL u formi", link: "/sr/developers/form-sql" },
+              { text: "Procedure i trigeri", link: "/sr/developers/procedures-triggers" },
+              { text: "Procesi u SQL-u", link: "/sr/developers/processes-sql" },
+              { text: "Upiti izveštaja", link: "/sr/developers/report-sql" },
             ],
           },
         ],

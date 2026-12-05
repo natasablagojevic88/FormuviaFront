@@ -108,78 +108,24 @@ Opis se gradi i održava na serveru kad god se šifarnik promeni, i njega prikaz
 
 ## Podrazumevana vrednost i lista vrednosti
 
-Dva polja na dnu forme primaju SQL upit. Oba su neobavezna i oba se proveravaju pre snimanja.
+Dva polja na dnu forme primaju SQL upit. Oba su neobavezna, i oba se proveravaju pre čuvanja.
 
-**Podrazumevana vrednost (SQL)** — `SELECT` koji vraća tačno **jednu** kolonu. Njena vrednost popunjava polje pri unosu novog zapisa:
+- **Podrazumevana vrednost (SQL)** popunjava polje kad se unosi nov zapis, na primer današnjim datumom.
+- **Lista vrednosti (SQL)** pretvara polje u izbor sa vrednostima koje upit vrati. Ako je prazna, polje se kuca slobodno.
 
-```sql
-select now()
-```
+Polje **Da / Ne** nema listu vrednosti: njegove dve vrednosti su da i ne, pa se za taj tip polje ne nudi.
 
-**Lista vrednosti (SQL)** — `SELECT` koji vraća tačno **dve** kolone: prva je ono što se snima, druga je ono što čovek vidi u izboru. Ostavite prazno i polje se unosi slobodno:
-
-```sql
-select id, name from partner order by name
-```
-
-Polje tipa **Da / Ne** nema listu vrednosti — njegove dve vrednosti su da i ne — pa se za taj tip i ne nudi.
-
-::: warning Pravila za oba upita
-- mora biti `SELECT`, ništa drugo
-- `select *` nije dozvoljen — navedite kolone
-- broj kolona mora biti tačan: jedna za podrazumevanu vrednost, dve za listu vrednosti
-
-Formuvia sve ovo proverava pri snimanju i kaže šta nije u redu.
-:::
+Kako se pišu oba upita, sa primerima, piše u [SQL u formi](/sr/developers/form-sql).
 
 ## Vrednost koju izračunava baza
 
-Polje može imati **funkciju baze** iza sebe. Polje *Vrednost koju izračunava baza* nudi funkcije koje baza ima; izaberite jednu i, kad god neko promeni to polje na formi za unos, Formuvia joj preda zapis onakav kakav je u tom trenutku popunjen, a forma preuzme zapis koji funkcija vrati.
+Polje može da ima **funkciju baze** iza sebe. Kad god neko promeni to polje u formi za unos, baza iz njega izračuna druga polja, a forma ih odmah prikaže: porez iz stope i osnovice, datum dospeća iz datuma fakture, vrednost prepisanu odnekud. Polje *Vrednost koju izračunava baza* nudi funkcije koje baza ima.
 
-Tako jedno polje popunjava ili ispravlja druga: porez iz stope i osnovice, rok plaćanja iz datuma računa, vrednost prepisana sa drugog mesta. Dugme **i** pored polja otvara celo uputstvo sa primerom; ovo je ukratko:
+Funkcija samo popunjava formu i ništa ne čuva: ono što je izračunala stiže u bazu kad se zapis sačuva. Dok baza računa, forma to kaže na dnu. *Sačuvaj* ostaje uključeno: pritisnite ga i zapis se čuva čim stigne odgovor.
 
-- Funkcija prima **jedan argument tipa `json`** i vraća **`json`**. Samo takve se i nude, pa funkcija napisana drugačije uopšte ne stigne u listu.
-- Dobija zapis sa **nazivima kolona tabele**. `json_populate_record` nad tipom reda tabele ga pretvara u zapis sa kojim se radi, a `to_json` ga vraća nazad.
-- Kolona o kojoj odgovor ne kaže ništa **ostaje kako stoji na formi**, pa funkcija može vratiti ceo zapis ili samo ono što je promenila. Ključ koji tabela nema se ignoriše.
-- **Pražnjenje polja je takođe promena**: poništavanje izbora, brisanje onoga što je ukucano ili vađenje fajla pokreću funkciju isto kao i unos vrednosti, pa ono što je izračunato iz stare vrednosti može da se poništi.
-- Pokreće se **samo kad neko promeni polje**. Otvaranje zapisa na izmenu prikazuje ono što je sačuvano i ne računa ponovo, pa se sačuvana vrednost nikad ne pregazi samim otvaranjem forme.
-- Polje sa **fajlom** takođe pokreće funkciju, čim je fajl poslat i čim se izvadi iz polja — polje tada dobije vrednost, pa je to promena kao i svaka druga. Funkcija dobija identifikator fajla: sačuvanog, ili onog iz slanja za tek izabran fajl, pa se do snimanja zapisa po njemu nema šta tražiti. Postavljanje fajla funkcija ne može.
-- Funkcija **ništa ne upisuje**. Ono što vrati samo se prikaže na formi, a u bazu ide kad se zapis sačuva, kao i sve ostalo što je popunjeno.
+Polje koje funkcija popunjava obično niko ne treba da kuca, pa na njemu isključite **Može se menjati**.
 
-```sql
-CREATE OR REPLACE FUNCTION izracunaj_porez(zapis json)
- RETURNS json
- LANGUAGE plpgsql
-AS $function$
-declare
-  pRow racun%rowtype;
-  BEGIN
-    pRow := json_populate_record(null::racun, zapis);
-
-    pRow.porez := coalesce(pRow.osnovica, 0) * coalesce(pRow.stopa, 0) / 100;
-
-    return to_json(pRow);
-  END;
-$function$;
-```
-
-Polje koje funkcija popunjava obično je ono u koje niko ne treba da upisuje, pa na njemu ugasite **Može da se menja**: zaključano polje čuva ono što u njemu stoji, i to se i sačuva.
-
-Kad se funkcija pita zavisi od načina unosa, da kucanje ne bi pokretalo poziv po slovu:
-
-| Polje | Funkcija se pita |
-|---|---|
-| Da / Ne | čim se prekidač prebaci |
-| Lista vrednosti, veza na šifarnik | čim se vrednost izabere |
-| Datum, datum i vreme | kad se polje napusti, ili odmah kad se datum izabere iz kalendara |
-| Tekst, dugačak tekst, broj, vreme | kad se polje napusti |
-| Fajl | čim je fajl poslat, i čim se izvadi iz polja |
-
-Još dve stvari zadržavaju pozive. Dok se čeka odgovor, ništa se ne pita: polje promenjeno u međuvremenu pita se tek kad taj odgovor stigne, pa držanje strelica na polju sa brojem završi jednim dodatnim pozivom, a ne jednim po kliku. I ništa se ne pita dvaput za isti zapis, pa napuštanje polja u koje niste ništa ukucali, ili ponovni izbor iste vrednosti, ne košta ništa.
-
-Dok baza računa, forma to kaže u dnu. *Sačuvaj* ostaje aktivan: pritisnite ga i zapis se snima čim odgovor stigne, sa vrednostima koje je funkcija izračunala.
-
-Preuzima se samo ono što je funkcija stvarno promenila. Funkcija obično vraća ceo zapis, a polje koje vrati onakvim kakvim ga je dobila ostaje tačno kako stoji - pa vrednost koju ukucate u drugo polje dok baza računa odgovor ne prepisuje.
+Funkciju piše developer. Dugme **i** pored polja nosi kratko uputstvo, a celo, sa primerima, je u [SQL u formi](/sr/developers/form-sql#funkcija-iza-polja).
 
 ## Uslovi
 

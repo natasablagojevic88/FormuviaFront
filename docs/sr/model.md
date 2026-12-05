@@ -79,6 +79,8 @@ Ovaj deo se pojavljuje kad je tabela sačuvana. **Dodaj proceduru** traži tri s
 - **Ikona** — sličica koja stoji uz taj naziv u meniju, bira se isto kao ikona tabele. Ako se ostavi prazna, procedura dobija zupčanike.
 - **Procedura baze** — bira se među procedurama koje baza ima. Ovde može da stoji samo procedura koja prima **jedan parametar, identifikator zapisa**; naziv koji baza ne poznaje Formuvia odbija.
 
+Kako se takva procedura piše, sa primerima, piše u [Procedure i trigeri](/sr/developers/procedures-triggers#procedure-tabele).
+
 Klik na proceduru u spisku je otvara za izmenu, a korpa je skida sa tabele. Skidanjem se briše samo stavka u Formuvia-i — sama procedura ostaje u bazi.
 
 Ko sme da je pokrene prati tabelu: ista uloga koja sme da **menja** zapis sme i da pokrene proceduru nad njim, jer to procedura i radi. Nudi se na dva mesta: u ⋯ meniju liste i u ježičku pored dugmeta *Sačuvaj* u dijalogu za unos. Kako se pokreće piše u [Rad sa tabelama](/sr/tables#sta-jos-red-moze).
@@ -94,6 +96,8 @@ Ovaj deo se pojavljuje kad je tabela sačuvana. **Dodaj triger** traži naziv, t
 - **Na** — šta ga okida: unos, izmena, oboje, brisanje ili bilo šta od toga troje.
 - **Funkcija baze** — bira se među funkcijama koje baza ima i koje **vraćaju `trigger`**. Takva funkcija ne prima parametre i radi nad `NEW` i `OLD`. Naziv koji baza ne poznaje Formuvia odbija.
 - **Uslov** — nije obavezan, piše se nad `NEW` i `OLD` bez `WHEN`, na primer `NEW.iznos <> OLD.iznos`. Ako se ostavi prazan, triger radi nad svakim redom.
+
+Kako se piše funkcija trigera, sa primerima (numeracija, zbir iz podtabele, odbijanje izmene), piše u [Procedure i trigeri](/sr/developers/procedures-triggers#trigeri).
 
 Klik na triger u spisku ga otvara za izmenu, a korpa ga skida sa tabele. Skidanje trigera **briše ga i iz baze** — to je razlika od procedure, gde se briše samo stavka u Formuvia-i. Sama funkcija u bazi ostaje u oba slučaja.
 

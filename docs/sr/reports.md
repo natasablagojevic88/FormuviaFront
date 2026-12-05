@@ -67,7 +67,7 @@ Spisak prikazuje redosled, tip podatka, šifru, naziv i da li je vrednost obavez
 
 - **Šifra** — ono pod čim parametar stoji u upitu, bez dvotačke. Za upitni izveštaj su dozvoljena mala slova, cifre i donja crta, a šifra počinje slovom — isto pravilo kao za šifru kolone u Modelu; i šifra mora stvarno da stoji u upitu, jer parametar koji se u upitu ne pojavljuje nikad ne bi bio popunjen. Za Jasper izveštaj je šifra naziv parametra iz `.jasper` fajla, napisan tačno kako tamo stoji, pa i velikim slovima; parametar koji preveden izveštaj ne nosi se odbija. Dva parametra istog izveštaja ne mogu nositi istu šifru.
 - **Naziv** — ono što čita onaj ko pokreće izveštaj, nad poljem za unos.
-- **Tip podatka** — koja se vrednost traži: tekst, broj, datum, da/ne. Fajl ne može da se traži, a ne može ni veza na zapis: takva vrednost se ne predaje kao identifikator. Parametar koji bira zapis iz šifarnika se zato traži kao tekst — njegova lista vrednosti i daje identifikator kakav je — a u upitu se kaže šta je: `komitent = cast(:komitent as uuid)`.
+- **Tip podatka** — koja se vrednost traži: tekst, broj, datum, da/ne. Fajl ne može da se traži, a ne može ni veza na zapis: takva vrednost se ne predaje kao identifikator. Parametar koji bira zapis iz šifarnika se zato traži kao tekst, a upit kaže šta je (vidi [Upiti izveštaja](/sr/developers/report-sql#zapis-iz-sifarnika-kao-parametar)).
 - **Redosled** — kojim redom se parametri traže. Nudi se prvi slobodan broj, a dva parametra istog izveštaja ne mogu imati isti.
 - **Nije obavezno** — izveštaj može da se pokrene i bez te vrednosti.
 - **Podrazumevana vrednost (SQL)** — `SELECT` upit sa tačno jednom kolonom; njegova vrednost se nudi u polju kad se izveštaj zatraži, na primer `select now()`. Može ostati prazno.
@@ -75,16 +75,7 @@ Spisak prikazuje redosled, tip podatka, šifru, naziv i da li je vrednost obavez
 
 Oba upita se čitaju pri snimanju, po istom pravilu kao kod kolone u Modelu: moraju biti `SELECT`, bez `*`, sa tačno jednom odnosno tačno dve kolone.
 
-Parametar koji korisnik sme da ostavi prazan mora u upitu da stoji sa izrečenim tipom, jer prazna vrednost sama po sebi bazi ne kaže šta je:
-
-```sql
-select * from racun
-where (cast(:datum_od as date) is null or datum >= :datum_od)
-```
-
-Tako napisan izveštaj radi i sa datumom i bez njega. Bez `cast`-a baza odbija upit u trenutku kad polje ostane prazno.
-
-Jasper izveštaj nema upit, pa se njegov parametar traži u samom `.jasper` fajlu: parametar koji preveden izveštaj ne nosi se odbija, a parametri koje JasperReports postavlja sam se ne računaju. Podrazumevana vrednost i lista vrednosti za njega rade isto kao za upitni izveštaj. U fajlu se parametar koji nosi identifikator postavlja kao `Object` i u upitu izveštaja se kaže šta je, isto kao i svuda drugde: `cast($P{komitent} as uuid)`.
+Parametar koji korisnik sme da ostavi prazan, parametar koji bira zapis iz šifarnika, redosled redova koji bira korisnik i parametri Jasper izveštaja traže malo pažnje u upitu. Sve to, sa primerima, piše u [Upiti izveštaja](/sr/developers/report-sql#parametri).
 
 ## Poslovi: izveštaj koji ide sam
 

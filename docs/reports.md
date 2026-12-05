@@ -67,7 +67,7 @@ The list shows the order, the data type, the code, the name and whether the valu
 
 - **Code** — what the parameter stands under in the query, without the colon. For a query report only small letters, digits and underscore are allowed, and it must begin with a letter — the same rule as for the code of a column in the Model; and the code has to really stand in the query, because a parameter that does not appear in it could never be filled in. For a Jasper report the code is the name of a parameter of the `.jasper` file instead, written exactly as it stands there, capital letters included; a parameter the compiled report does not declare is refused. Two parameters of one report cannot carry the same code.
 - **Name** — what the person running the report reads above the field.
-- **Data type** — what kind of value is asked for: text, number, date, yes/no. A file cannot be asked for, and neither can a link to a record: such a value is not handed over as an identifier. A parameter that picks a record out of a codebook is therefore asked for as text — its list of values gives the identifier as it is — and in the query it is said what it is: `customer = cast(:customer as uuid)`.
+- **Data type** — what kind of value is asked for: text, number, date, yes/no. A file cannot be asked for, and neither can a link to a record: such a value is not handed over as an identifier. A parameter that picks a record out of a codebook is therefore asked for as text, and the query says what it is (see [Report queries](/developers/report-sql#a-record-of-a-codebook-as-a-parameter)).
 - **Order** — the order in which the parameters are asked for. The first free number is offered, and two parameters of one report cannot share it.
 - **Optional** — the report can be run without that value.
 - **Default value (SQL)** — a `SELECT` query with exactly one column; its value is offered in the field when the report is asked for, for example `select now()`. It can be left empty.
@@ -75,16 +75,7 @@ The list shows the order, the data type, the code, the name and whether the valu
 
 Both queries are read as they are saved, by the same rule as for a column in the Model: they have to be a `SELECT`, without `*`, with exactly one and exactly two columns.
 
-A parameter the user may leave empty has to be written into the query with its type said out loud, because an empty value on its own tells the database nothing about what it is:
-
-```sql
-select * from invoice
-where (cast(:date_from as date) is null or date >= :date_from)
-```
-
-Written that way the report runs both with a date and without one. Without the `cast` the database refuses the query the moment the field is left empty.
-
-A Jasper report has no query, so its parameter is looked for in the `.jasper` file itself: a parameter the compiled report does not declare is refused, and the parameters JasperReports sets by itself do not count. The default value and the list of values work the same way for it as for a query report. In the file, a parameter that carries an identifier is declared as `Object` and said out loud in the query of the report, the same way as everywhere else: `cast($P{customer} as uuid)`.
+A parameter the user may leave empty, a parameter that picks a record of a codebook, an order of the rows the user chooses, and the parameters of a Jasper report each need a little care in the query. All of it, with examples, is in [Report queries](/developers/report-sql#parameters).
 
 ## Jobs: a report that runs by itself
 
