@@ -1,0 +1,10 @@
+<app-list-dialog [title]="(modelName() ? modelName() + ' — ' : '') + ('ui.modelJobs.title' | t)"
+  [subtitle]="'ui.modelJobs.subtitle' | t" guide="modelJobs" (add)="add()" (closed)="close()">
+  <!-- what the user has to do, in order: without it a folder on the server says nothing -->
+  <app-page-guide key="modelJobs" title="ui.modelJobs.howTitle" [steps]="steps" note="ui.modelJobs.wholeFile"
+    noteKind="warning" [openByDefault]="guideOpen()" />
+
+  <app-data-table [url]="tableUrl" [newRowValues]="newRowValues" [rowActions]="rowActions"
+    (loaded)="onLoaded($event)" (edit)="edit($event)" (action)="rowAction($event)"
+    (remove)="remove($event)"></app-data-table>
+</app-list-dialog>

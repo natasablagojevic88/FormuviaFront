@@ -127,6 +127,11 @@ app-page-header {
   overflow-wrap: anywhere;
 }
 
+/* a stored file: its name, then the eye and the download, so the box is a little lower in padding */
+.value.file {
+  padding: 5px 6px 5px 14px;
+}
+
 .value.textarea {
   white-space: pre-wrap;
 }

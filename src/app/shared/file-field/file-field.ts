@@ -32,6 +32,11 @@ export class FileField implements ControlValueAccessor, OnDestroy {
   readonly versionUrl = input<((versionId: string) => string) | null>(null);
   /** false: the versions are only shown, without removing. */
   readonly canDeleteVersion = input(true);
+  /**
+   * Only shows the stored file, with what may be done with it (look at it, download it): no button to
+   * choose another and no cross to take it out. For a field that is read and not filled in, as on a task.
+   */
+  readonly readOnly = input(false);
 
   /** Identifier of the stored file; empty while only a newly chosen one is in the field. */
   readonly value = signal("");

@@ -1,0 +1,39 @@
+<div class="fd list-dialog">
+  <header class="fd-header">
+    <div class="fd-titles">
+      <h2 class="fd-title">{{ title() }}</h2>
+      @if (subtitle()) {
+        <p class="fd-subtitle">{{ subtitle() }}</p>
+      }
+      @if (guideHref(); as href) {
+        <a class="guide-link" [href]="href" target="_blank" rel="noopener">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>{{ 'ui.guide.read' | t }}</span>
+          <i class="fa-solid fa-arrow-up-right-from-square guide-external"></i>
+        </a>
+      }
+    </div>
+    <div class="head-actions">
+      @if (canAdd()) {
+        <button type="button" class="add-button" (click)="add.emit()">
+          <i class="fa-solid fa-plus"></i>
+          <span>{{ 'ui.add' | t }}</span>
+        </button>
+      }
+      <button type="button" class="fd-close" (click)="closed.emit()" [attr.aria-label]="'ui.close' | t">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="fd-body list-body">
+    <ng-content></ng-content>
+  </div>
+
+  <footer class="fd-footer">
+    <span class="fd-hint"></span>
+    <div class="fd-actions">
+      <button type="button" class="fd-button fd-button-secondary" (click)="closed.emit()">{{ 'ui.close' | t }}</button>
+    </div>
+  </footer>
+</div>

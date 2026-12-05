@@ -1,14 +1,16 @@
-<div class="ff" [class.ff-compact]="compact()" [class.ff-disabled]="disabled()">
-  <input #picker type="file" class="ff-picker" [disabled]="disabled()" (change)="choose(picker)"
-    [attr.aria-label]="ariaLabel()" />
+<div class="ff" [class.ff-compact]="compact()" [class.ff-disabled]="disabled() && !readOnly()" [class.ff-read]="readOnly()">
+  @if (!readOnly()) {
+    <input #picker type="file" class="ff-picker" [disabled]="disabled()" (change)="choose(picker)"
+      [attr.aria-label]="ariaLabel()" />
 
-  <button type="button" class="ff-button" [disabled]="disabled() || sending()" (click)="picker.click()"
-    [title]="compact() ? ('ui.preview.chooseFile' | t) : null">
-    <i class="fa-solid" [class.fa-paperclip]="!sending()" [class.fa-spinner]="sending()" [class.fa-spin]="sending()"></i>
-    @if (!compact()) {
-      <span>{{ 'ui.preview.chooseFile' | t }}</span>
-    }
-  </button>
+    <button type="button" class="ff-button" [disabled]="disabled() || sending()" (click)="picker.click()"
+      [title]="compact() ? ('ui.preview.chooseFile' | t) : null">
+      <i class="fa-solid" [class.fa-paperclip]="!sending()" [class.fa-spinner]="sending()" [class.fa-spin]="sending()"></i>
+      @if (!compact()) {
+        <span>{{ 'ui.preview.chooseFile' | t }}</span>
+      }
+    </button>
+  }
 
   @if (canSeeVersions) {
     <button type="button" class="ff-get" (click)="versions()"
@@ -39,7 +41,7 @@
     }
   </span>
 
-  @if (hasFile && !disabled()) {
+  @if (hasFile && !disabled() && !readOnly()) {
     <button type="button" class="ff-clear" (click)="clear()"
       [title]="'ui.preview.removeFile' | t" [attr.aria-label]="'ui.preview.removeFile' | t">
       <i class="fa-solid fa-xmark"></i>

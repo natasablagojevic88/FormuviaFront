@@ -155,7 +155,7 @@ Invoice #number# is waiting for your approval
 Invoice #number# of #date#, amount #amount#.
 ```
 
-A field is put in as it is stored, without formatting: a date as `2026-11-28`, a number as `184500.00`, a link to a codebook as the `id` of the record. A name that is not a column of the table stays in the text as written.
+A field is put in as it is stored, without formatting: a date as `2026-11-28`, a number as `184500.00`. A link to a codebook is put in as the description of the chosen record, the same text the drop-down list of the form shows (the columns of the codebook marked for its description); a record the codebook does not know gives its `id`. `#parent#` in a subtable stays the `id` of the record above. A name that is not a column of the table stays in the text as written.
 
 ## A process on a row of a subtable
 

@@ -10,6 +10,17 @@
   min-height: 48px;
 }
 
+/* only shown: the name leads, the buttons to look at it and download it follow it */
+.ff-read {
+  min-height: 0;
+}
+
+.ff-read .ff-name {
+  order: -1;
+  flex: 1;
+  color: var(--c-text);
+}
+
 /* The real field stays hidden; the file is chosen through the button. */
 .ff-picker {
   position: absolute;

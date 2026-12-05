@@ -1,0 +1,110 @@
+:host {
+  display: block;
+}
+
+/* as tall as the dialog may be, so the list has a fixed room and pages inside it */
+.list-dialog {
+  height: calc(100dvh - 32px);
+}
+
+.list-body {
+  gap: 0;
+  padding-top: 16px;
+}
+
+/* the table brings its own card, so the body of the dialog adds no shadow around it */
+.list-body ::ng-deep .table-card {
+  box-shadow: none;
+}
+
+/* the table takes what the guide above it leaves; with the guide open on a low screen the body scrolls */
+.list-body ::ng-deep app-data-table {
+  flex: 1;
+  min-height: 320px;
+}
+
+.list-body ::ng-deep app-page-guide {
+  flex-shrink: 0;
+}
+
+.guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 10px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--c-on-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.guide-link:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.guide-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+
+.guide-external {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.head-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* it sits on the blue head, so it is white with blue text, as Add in the head of a page */
+.add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--c-on-dark);
+  color: var(--c-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.add-button:hover {
+  transform: translateY(-1px);
+}
+
+.add-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 600px) {
+  /* the head takes more of a phone, so the list gets a room of its own and the body scrolls to it */
+  .list-body ::ng-deep app-data-table {
+    min-height: 480px;
+  }
+
+  /* only the icon on a phone, so the title keeps its room */
+  .add-button span {
+    display: none;
+  }
+
+  .add-button {
+    width: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+}
