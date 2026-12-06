@@ -106,6 +106,16 @@ curl -X POST --cert certificate.crt --key private-key.key -H "Authorization: Bea
 
 A certificate travels only with a call over `https`. Over plain `http`, curl sends no certificate at all.
 
+Which calls go through:
+
+| The key | The call | What happens |
+|---|---|---|
+| without a certificate | without a certificate, or with any | the job runs; a certificate sent along is not looked at |
+| with a certificate | with that certificate and its private key | the job runs |
+| with a certificate | without a certificate, with another one, or with one that is no longer valid | refused |
+
+A refused call gets the answer `401` with the message *The call is not allowed: the address, the key or the certificate of the webhook is not right*. The message is the same whatever was wrong, so the one who tries keys does not learn which part they got right. A refused call runs nothing and is not written down among the runs of the job.
+
 ![Making a key with its own certificate](/screenshots/en/webhook-keys.png)
 
 ![A key with a certificate, beside one without](/screenshots/en/webhook-key-certificate.png)

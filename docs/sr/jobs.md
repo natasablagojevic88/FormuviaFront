@@ -106,6 +106,16 @@ curl -X POST --cert sertifikat.crt --key privatni-kljuc.key -H "Authorization: B
 
 Sertifikat putuje samo uz poziv preko `https`. Preko običnog `http` curl sertifikat uopšte ne šalje.
 
+Koji pozivi prolaze:
+
+| Ključ | Poziv | Šta se dešava |
+|---|---|---|
+| bez sertifikata | bez sertifikata ili sa bilo kojim | posao se pokreće; poslat sertifikat se ne gleda |
+| sa sertifikatom | sa tim sertifikatom i njegovim privatnim ključem | posao se pokreće |
+| sa sertifikatom | bez sertifikata, sa drugim ili sa onim koji više ne važi | odbijen |
+
+Odbijen poziv dobija odgovor `401` sa porukom *Poziv nije dozvoljen: adresa, ključ ili sertifikat webhook-a nije ispravan*. Poruka je ista šta god da nije u redu, pa onaj ko pogađa ključeve ne saznaje šta je pogodio. Odbijen poziv ništa ne pokreće i ne upisuje se među pokretanja posla.
+
 ![Pravljenje ključa sa njegovim sertifikatom](/screenshots/sr/webhook-keys.png)
 
 ![Ključ sa sertifikatom, pored ključa bez njega](/screenshots/sr/webhook-key-certificate.png)
