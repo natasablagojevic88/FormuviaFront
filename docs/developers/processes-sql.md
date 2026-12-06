@@ -155,7 +155,7 @@ Invoice #number# is waiting for your approval
 Invoice #number# of #date#, amount #amount#.
 ```
 
-A field is put in as it is stored, without formatting: a date as `2026-11-28`, a number as `184500.00`. A link to a codebook is put in as the description of the chosen record, the same text the drop-down list of the form shows (the columns of the codebook marked for its description); a record the codebook does not know gives its `id`. `#parent#` in a subtable stays the `id` of the record above. A name that is not a column of the table stays in the text as written.
+A field is put in as it is stored, without formatting: a date as `2026-11-28`, a number as `184500.00`. A link to a codebook is put in as the description of the chosen record, the same text the drop-down list of the form shows (the columns of the codebook marked for its description); a record the codebook does not know gives its `id`. `#parent#` in a subtable stays the `id` of the record above. A name that is not a column of the table stays in the text as written. In the text of the notification, which goes out as HTML, a value is put in escaped: `<`, `>`, `&` and quotes show as written and are never read as HTML, and a new line of a longer text becomes a line break. The title is plain text, so the value goes into it as it is.
 
 ## A process on a row of a subtable
 

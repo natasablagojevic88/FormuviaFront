@@ -154,7 +154,7 @@ Faktura #broj# čeka vaše odobrenje
 Faktura #broj# od #datum#, iznos #iznos#.
 ```
 
-Polje se ubacuje kako je sačuvano, bez formatiranja: datum kao `2026-11-28`, broj kao `184500.00`. Veza na šifarnik se ubacuje kao opis izabranog zapisa, isti tekst koji prikazuje padajuća lista u formi (kolone šifarnika označene za opis); zapis koji šifarnik ne poznaje daje svoj `id`. `#parent#` u podtabeli ostaje `id` zapisa iznad. Naziv koji nije kolona tabele ostaje u tekstu kako je napisan.
+Polje se ubacuje kako je sačuvano, bez formatiranja: datum kao `2026-11-28`, broj kao `184500.00`. Veza na šifarnik se ubacuje kao opis izabranog zapisa, isti tekst koji prikazuje padajuća lista u formi (kolone šifarnika označene za opis); zapis koji šifarnik ne poznaje daje svoj `id`. `#parent#` u podtabeli ostaje `id` zapisa iznad. Naziv koji nije kolona tabele ostaje u tekstu kako je napisan. U tekst obaveštenja, koji se šalje kao HTML, vrednost se ubacuje escape-ovana: `<`, `>`, `&` i navodnici se vide kako su upisani i nikad se ne čitaju kao HTML, a novi red dužeg teksta postaje prelom reda. Naslov je običan tekst, pa u njega vrednost ide kakva jeste.
 
 ## Proces nad redom podtabele
 
