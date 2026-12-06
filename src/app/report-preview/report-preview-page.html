@@ -70,6 +70,15 @@
           <p>{{ 'ui.reportRun.jasperHint' | t }}</p>
         </div>
       }
+    } @else if (isJson()) {
+      @if (shown()) {
+        <app-json-viewer class="json" [text]="json()" [fileName]="title()" />
+      } @else {
+        <div class="card message">
+          <i class="fa-solid fa-code"></i>
+          <p>{{ 'ui.reportRun.jsonHint' | t }}</p>
+        </div>
+      }
     } @else if (isExecute()) {
       <div class="card message">
         <i class="fa-solid" [class.fa-circle-check]="shown()" [class.fa-gears]="!shown()"></i>

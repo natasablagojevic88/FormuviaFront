@@ -350,6 +350,11 @@
         return `/api/report/preview/${reportId}/jasper`;
     }
 
+    /** Runs a report of the JSON kind and gives back the JSON its query made, as it came. */
+    static reportPreviewJson(reportId: string): string {
+        return `/api/report/preview/${reportId}/json`;
+    }
+
     static modelId(id: string): string {
         return `/api/model/${id}`;
     }

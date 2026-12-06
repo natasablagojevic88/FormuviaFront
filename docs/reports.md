@@ -37,21 +37,24 @@ The **type** decides what the report does, and the form follows it:
 | | |
 |---|---|
 | **SELECT query** | one `SELECT`; the report shows the rows it returns |
+| **SELECT query that returns JSON** | one `SELECT` that returns one JSON value; the report shows it as a tree |
 | **UPDATE query or procedure** | one `CALL`, `UPDATE`, `INSERT` or `DELETE`; the report does the job and reports how it went |
 | **Jasper report** | a report compiled in Jaspersoft Studio (`.jasper`), handed over as a PDF |
 
 ### Adding a report
 
 - **Name** — what people read in the list of the group. Two reports of the same group cannot carry the same name.
-- **Type** — one of the three above, and it is chosen here, as the report is added. A saved report only shows its type: it keeps either a query or a file, and the one is not swapped for the other afterwards.
+- **Type** — one of the four above, and it is chosen here, as the report is added. A saved report only shows its type: it keeps either a query or a file, and the one is not swapped for the other afterwards.
 - **Icon** — the picture that stands beside the report in the menu, picked from the same searchable list as the icon of a group. It can be left empty.
 - **Description** — optional, a line about what the report is for.
-- **Query** — asked for only by the first two types. It is read as it is saved: it has to be a single statement, of the kind the type allows, and nothing may stand after the semicolon. A query that cannot be read at all, one of the wrong kind, or a second statement smuggled in after the first — each is refused with an explanation.
+- **Query** — asked for by every type but the Jasper report. It is read as it is saved: it has to be a single statement, of the kind the type allows, and nothing may stand after the semicolon. A query that cannot be read at all, one of the wrong kind, or a second statement smuggled in after the first — each is refused with an explanation.
 - **File of the report** — asked for only by a Jasper report, and required for a new one: the report compiled in Jaspersoft Studio, with the `.jasper` extension. A file of another extension is said to be wrong on the spot; the one that is taken goes to the server the moment it is chosen and is read as the report is saved, so a file that is not a compiled report is refused then.
 
-A Jasper report has no query, and the first two types keep no file. Editing a Jasper report without choosing a file keeps the one it holds — the form says so — and a new file takes the place of the old one.
+A Jasper report has no query, and the other types keep no file. Editing a Jasper report without choosing a file keeps the one it holds — the form says so — and a new file takes the place of the old one.
 
 ![The New report dialog](/screenshots/en/report-dialog.png)
+
+How to write the query of a JSON report — gathering the rows with `json_agg`, nested objects, and what to do when there is no data — is in [Report queries](/developers/report-sql#a-json-report).
 
 ## Parameters of a report
 
@@ -79,7 +82,7 @@ A parameter the user may leave empty, a parameter that picks a record of a codeb
 
 ## Jobs: a report that runs by itself
 
-A report does not have to wait for somebody to ask for it. In the row menu of a report stands *Jobs*, and it opens the jobs of that report in a window over the list of reports: every job says when the report runs and what happens to it when it does. *Close* leaves you on the reports of the group. How those jobs have been faring — every one of them, over every report — is read on the [Jobs](/jobs) page, and a job can be run by hand from there.
+A report does not have to wait for somebody to ask for it. In the row menu of a report stands *Jobs* (not for a JSON report, which a job cannot run yet), and it opens the jobs of that report in a window over the list of reports: every job says when the report runs and what happens to it when it does. *Close* leaves you on the reports of the group. How those jobs have been faring — every one of them, over every report — is read on the [Jobs](/jobs) page, and a job can be run by hand from there.
 
 ![The jobs of a report, in a window over the reports of the group](/screenshots/en/report-jobs.png)
 
@@ -141,11 +144,14 @@ On the left stand the parameters, in the order they were given. A parameter with
 
 - **SELECT query** — the rows the query returns appear on the right. They all come at once: there are no pages, and the order is the one the query itself gives. Under a column of decimal numbers stands its sum, over all the rows that came back. *Export to Excel* gives the same rows as an `.xlsx` file; the file is made on the server, out of the same values of the parameters.
 - **UPDATE query or procedure** — the button says *Run*, and the report does its work over the data. There is nothing to show, so the right side only says that the report has been run.
+- **SELECT query that returns JSON** — the JSON appears on the right as a tree. An object or array opens and closes with a click on the arrow before it; a closed one says how much it holds (*3 items*, *5 fields*), an open array keeps the number of its items beside its bracket, and at first the top and the level under it are open. *Open all* and *Close all* (the two double arrows, when the space is narrow) do it everywhere at once. *Text* shows the same JSON as indented text with numbered lines. The keys stand in the order the query wrote them and every number as the database wrote it, so `184500.00` stays `184500.00`. *Copy* puts the indented JSON on the clipboard and *Download* saves it as a `.json` file named after the report. A very long array shows its first 200 items and *Show more* adds the next ones; a JSON larger than 2 MB is shown only as text.
 - **Jasper report** — the server fills the compiled `.jasper` file with the values entered and makes a PDF out of it; the document opens on the right in the same reader as everywhere in Formuvia, with paging, zoom, printing and saving of its own. *Show* again makes the report over the new values, and the document that comes back takes the place of the one on the right.
 
-On a phone the two sides go one under another: first what the report asks for, then what came back, and every row of the answer is a card with the name of the column beside each value. A PDF stands under the parameters the same way, as tall as the screen allows.
+On a phone the two sides go one under another: first what the report asks for, then what came back, and every row of the answer is a card with the name of the column beside each value. A PDF and a JSON stand under the parameters the same way, as tall as the screen allows, and the buttons above the JSON keep only their icons.
 
 ![The page of a report: the parameters on the left, the answer on the right](/screenshots/en/report-run.png)
+
+![A JSON report: the invoices of a period as a tree](/screenshots/en/report-json.png)
 
 ## A report over one record is something else
 

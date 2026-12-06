@@ -37,21 +37,24 @@ Spisak prikazuje vrstu, naziv i opis svakog izveštaja grupe. *Dodaj* i *Izmeni*
 | | |
 |---|---|
 | **SELECT upit** | jedan `SELECT`; izveštaj prikazuje redove koje upit vrati |
+| **SELECT upit koji vraća JSON** | jedan `SELECT` koji vraća jednu JSON vrednost; izveštaj je prikazuje kao stablo |
 | **UPDATE upit ili procedura** | jedan `CALL`, `UPDATE`, `INSERT` ili `DELETE`; izveštaj odradi posao i kaže kako je prošlo |
 | **Jasper izveštaj** | izveštaj preveden u Jaspersoft Studiju (`.jasper`), predaje se kao PDF |
 
 ### Dodavanje izveštaja
 
 - **Naziv** — ono što ljudi čitaju u spisku grupe. Dva izveštaja iste grupe ne mogu nositi isti naziv.
-- **Vrsta** — jedna od tri gore, i bira se ovde, pri dodavanju izveštaja. Sačuvan izveštaj svoju vrstu samo prikazuje: nosi ili upit ili fajl, a jedno se posle ne menja za drugo.
+- **Vrsta** — jedna od četiri gore, i bira se ovde, pri dodavanju izveštaja. Sačuvan izveštaj svoju vrstu samo prikazuje: nosi ili upit ili fajl, a jedno se posle ne menja za drugo.
 - **Ikona** — sličica koja stoji uz izveštaj u meniju, bira se iz istog spiska sa pretragom kao i ikona grupe. Može da ostane prazna.
 - **Opis** — nije obavezan, red o tome čemu izveštaj služi.
-- **Upit** — traže ga samo prve dve vrste. Čita se u trenutku snimanja: mora biti jedna naredba, one vrste koju vrsta dozvoljava, i posle tačke i zapeta ne sme da stoji ništa. Upit koji se ne može pročitati, upit pogrešne vrste i druga naredba podmetnuta posle prve — svaki se odbija, sa objašnjenjem.
+- **Upit** — traže ga sve vrste osim Jasper izveštaja. Čita se u trenutku snimanja: mora biti jedna naredba, one vrste koju vrsta dozvoljava, i posle tačke i zapeta ne sme da stoji ništa. Upit koji se ne može pročitati, upit pogrešne vrste i druga naredba podmetnuta posle prve — svaki se odbija, sa objašnjenjem.
 - **Fajl izveštaja** — traži ga samo Jasper izveštaj, i za nov izveštaj je obavezan: izveštaj preveden u Jaspersoft Studiju, sa ekstenzijom `.jasper`. Fajl druge ekstenzije se odmah prijavi kao pogrešan; onaj koji se primi odlazi na server u trenutku izbora, a čita se pri snimanju izveštaja, pa se fajl koji nije preveden izveštaj tada odbija.
 
-Jasper izveštaj nema upit, a prve dve vrste ne čuvaju fajl. Izmena Jasper izveštaja bez izbora fajla zadržava postojeći — forma to i kaže — a nov fajl dolazi na mesto starog.
+Jasper izveštaj nema upit, a ostale vrste ne čuvaju fajl. Izmena Jasper izveštaja bez izbora fajla zadržava postojeći — forma to i kaže — a nov fajl dolazi na mesto starog.
 
 ![Dijalog Nov izveštaj](/screenshots/sr/report-dialog.png)
+
+Kako se piše upit JSON izveštaja — skupljanje redova sa `json_agg`, ugnežđeni objekti i šta raditi kad nema podataka — stoji u [Upitima izveštaja](/sr/developers/report-sql#json-izvestaj).
 
 ## Parametri izveštaja
 
@@ -79,7 +82,7 @@ Parametar koji korisnik sme da ostavi prazan, parametar koji bira zapis iz šifa
 
 ## Poslovi: izveštaj koji ide sam
 
-Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *Poslovi* i otvara poslove tog izveštaja u prozoru preko spiska izveštaja: svaki posao kaže kada se izveštaj pokreće i šta se tada s njim radi. *Zatvori* vas ostavlja na izveštajima grupe. Kako ti poslovi prolaze — svi oni, preko svih izveštaja — čita se na strani [Poslovi](/sr/jobs), odakle se posao može i pokrenuti rukom.
+Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *Poslovi* (ne i za JSON izveštaj, koji posao još ne može da pokrene) i otvara poslove tog izveštaja u prozoru preko spiska izveštaja: svaki posao kaže kada se izveštaj pokreće i šta se tada s njim radi. *Zatvori* vas ostavlja na izveštajima grupe. Kako ti poslovi prolaze — svi oni, preko svih izveštaja — čita se na strani [Poslovi](/sr/jobs), odakle se posao može i pokrenuti rukom.
 
 ![Poslovi izveštaja, u prozoru preko izveštaja grupe](/screenshots/sr/report-jobs.png)
 
@@ -141,11 +144,14 @@ Levo stoje parametri, onim redom kojim su uneti. Parametar sa podrazumevanom vre
 
 - **SELECT upit** — redovi koje upit vrati se prikažu desno. Dolaze svi odjednom: nema strana, a redosled je onaj koji daje sam upit. Pod kolonom decimalnih brojeva stoji njen zbir, po svim redovima koji su došli. *Izvoz u Excel* daje iste redove kao `.xlsx` fajl; fajl se pravi na serveru, od istih vrednosti parametara.
 - **UPDATE upit ili procedura** — dugme piše *Pokreni*, i izveštaj odradi posao nad podacima. Nema šta da se prikaže, pa desna strana samo kaže da je izveštaj pokrenut.
+- **SELECT upit koji vraća JSON** — JSON se pojavi desno kao stablo. Objekat ili niz se otvara i zatvara klikom na strelicu ispred njega; zatvoren kaže koliko u sebi ima (*stavki: 3*, *polja: 5*), otvoren niz zadrži broj stavki pored zagrade, a na početku su otvoreni vrh i nivo ispod njega. *Otvori sve* i *Zatvori sve* (dve dvostruke strelice, kad je mesta malo) to rade svuda odjednom. *Tekst* prikazuje isti JSON kao uvučen tekst sa brojevima redova. Ključevi stoje redom kojim ih je upit napisao, a svaki broj onako kako ga je baza napisala, pa `184500.00` ostaje `184500.00`. *Kopiraj* stavlja uvučen JSON u clipboard, a *Preuzmi* ga snima kao `.json` fajl sa nazivom izveštaja. Veoma dug niz prikazuje prvih 200 stavki, a *Prikaži još* dodaje sledeće; JSON veći od 2 MB prikazuje se samo kao tekst.
 - **Jasper izveštaj** — server popuni prevedeni `.jasper` fajl unetim vrednostima i od njega napravi PDF; dokument se prikaže desno, u istom čitaču kao svuda u Formuvia-i, sa svojim listanjem, uvećanjem, štampom i snimanjem. Ponovno *Prikaži* pravi izveštaj nad novim vrednostima, a dokument koji dođe dolazi na mesto onog desno.
 
-Na telefonu dve strane idu jedna pod drugu: prvo ono što izveštaj traži, pa ono što je vratio, a svaki red odgovora je kartica sa nazivom kolone uz svaku vrednost. PDF stoji ispod parametara na isti način, visok koliko ekran dozvoljava.
+Na telefonu dve strane idu jedna pod drugu: prvo ono što izveštaj traži, pa ono što je vratio, a svaki red odgovora je kartica sa nazivom kolone uz svaku vrednost. PDF i JSON stoje ispod parametara na isti način, visoki koliko ekran dozvoljava, a dugmad iznad JSON-a zadrže samo ikone.
 
 ![Strana izveštaja: levo parametri, desno odgovor](/screenshots/sr/report-run.png)
+
+![JSON izveštaj: fakture jednog perioda kao stablo](/screenshots/sr/report-json.png)
 
 ## Izveštaj nad jednim zapisom je druga stvar
 

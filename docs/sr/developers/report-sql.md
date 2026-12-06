@@ -90,6 +90,67 @@ Podrazumevana vrednost popunjava polje kad se izveštaj otvori:
 select date_trunc('month', current_date)::date
 ```
 
+## JSON izveštaj
+
+Upit je **jedan** `SELECT` koji vraća **jedan red sa jednom vrednošću**: sam JSON. Vrednost može biti tipa `json` ili `jsonb`, ili tekst u kome je JSON. Oblik JSON-a određuje upit. Formuvia od redova ništa ne pravi: proveri da je vrednost JSON i prikaže je kakva je stigla, sa ključevima redom kojim ih je upit napisao i sa svakim brojem onako kako ga je baza napisala.
+
+Redovi se skupljaju u jednu vrednost sa `json_agg`, a svaki red postaje objekat sa `json_build_object`:
+
+```sql
+select coalesce(json_agg(json_build_object(
+         'broj',    f.broj,
+         'datum',   f.datum,
+         'partner', p.naziv,
+         'iznos',   f.iznos) order by f.datum, f.broj), '[]'::json)
+from faktura f
+left join partner p on p.id = f.partner
+where f.datum between :datum_od and :datum_do
+```
+
+**`coalesce(..., '[]')` nije ukras.** Nad nijednim redom `json_agg` daje `NULL`, a ne prazan niz, a izveštaj koji da `NULL` staje sa porukom *Izveštaj nije vratio nijedan red*. Sa `coalesce` isti izveštaj daje `[]`.
+
+**Ugnežđen JSON** se pravi tako što se `json_build_object` ili podupit stavi unutar drugog. Faktura sa partnerom kao objektom i stavkama kao nizom:
+
+```sql
+select coalesce(json_agg(json_build_object(
+         'broj',    f.broj,
+         'partner', json_build_object('sifra', p.sifra, 'naziv', p.naziv),
+         'stavke',  (select coalesce(json_agg(json_build_object(
+                              'proizvod', s.proizvod,
+                              'kolicina', s.kolicina,
+                              'iznos',    s.iznos) order by s.proizvod), '[]'::json)
+                     from faktura_stavka s
+                     where s.parent = f.id)) order by f.broj), '[]'::json)
+from faktura f
+left join partner p on p.id = f.partner
+where f.partner = cast(:partner as uuid)
+```
+
+JSON ne mora biti niz. Jedan objekat sa zbirom je sam po sebi jedan red, jer `count` i `sum` sami skupljaju redove:
+
+```sql
+select json_build_object(
+         'od',     cast(:datum_od as date),
+         'broj',   count(*),
+         'ukupno', coalesce(sum(f.iznos), 0))
+from faktura f
+where f.datum >= :datum_od
+```
+
+Parametri rade kao u [SELECT izveštaju](#parametri).
+
+**Kada izveštaj stane:**
+
+| Šta je upit vratio | Šta korisnik vidi |
+|---|---|
+| nijedan red, ili `NULL` | *Izveštaj nije vratio nijedan red* |
+| više od jednog reda, npr. `select row_to_json(f) from faktura f` | *JSON izveštaj mora da vrati jedan red: skupite redove u jednu vrednost sa json_agg* |
+| tekst koji nije JSON, ili tekst sa nečim posle vrednosti | *Izveštaj nije vratio ispravan JSON (red:kolona)*, sa redom i kolonom gde je čitanje stalo |
+
+Druga kolona se ne čita: JSON je samo prva kolona reda. `jsonb_pretty` nije potreban, jer strana sama složi JSON; on menja samo razmake.
+
+JSON izveštaj još ne može da pokrene [posao](/sr/reports#poslovi-izvestaj-koji-ide-sam).
+
 ## Izveštaj koji menja podatke
 
 Izveštaj tipa **UPDATE upit ili procedura** drži jedan `CALL`, `UPDATE`, `INSERT` ili `DELETE`. Parametre prima na isti način i izvršava se u jednoj transakciji. Kao [posao](/sr/reports#poslovi-izvestaj-koji-ide-sam) ide po rasporedu, pa je to mesto za zatvaranje perioda, čišćenje ili noćno preračunavanje:

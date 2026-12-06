@@ -29,7 +29,7 @@ export interface ReportInfoParameter {
 export interface ReportInfo {
   title: string;
   description?: string;
-  reportType: "SQL" | "EXECUTE" | "JASPER";
+  reportType: "SQL" | "EXECUTE" | "JASPER" | "JSON";
   parameters: ReportInfoParameter[];
 }
 
@@ -51,7 +51,7 @@ interface ReportResult {
 /**
  * Running one report, reached from the menu (the server puts every report of a group the user may
  * read into it). What the report asks for stands on the left, what came back on the right: the rows
- * of a SELECT query, the PDF of a Jasper report, or a word that a report which works over the data
+ * of a SELECT query, the PDF of a Jasper report, the JSON of a JSON report as a tree, or a word that a report which works over the data
  * has been run.
  */
 @Component({
@@ -73,6 +73,8 @@ export class ReportPreviewPage implements OnDestroy {
   readonly rows = signal<Record<string, any>[]>([]);
   /** The PDF of the last run of a Jasper report; empty until it has been run. */
   readonly pdfViews = signal<PdfView[]>([]);
+  /** The JSON of the last run of a JSON report, as the server sent it; empty until it has been run. */
+  readonly json = signal("");
   /** true once the report has been run, so the right side shows the answer instead of the invitation. */
   readonly shown = signal(false);
 
@@ -85,6 +87,7 @@ export class ReportPreviewPage implements OnDestroy {
   readonly isSelect = computed(() => this.info()?.reportType === "SQL");
   readonly isExecute = computed(() => this.info()?.reportType === "EXECUTE");
   readonly isJasper = computed(() => this.info()?.reportType === "JASPER");
+  readonly isJson = computed(() => this.info()?.reportType === "JSON");
   /** The group the report sits under in the menu, then the report itself. */
   readonly breadcrumb = computed(() =>
     [...this.session.menuPathOf(this.router.url), this.title()].filter((step) => !!step).join(" / "),
@@ -115,6 +118,7 @@ export class ReportPreviewPage implements OnDestroy {
     this.values = {};
     this.columns.set([]);
     this.rows.set([]);
+    this.json.set("");
     this.clearPdf();
     this.shown.set(false);
     if (!reportId) {
@@ -216,6 +220,20 @@ export class ReportPreviewPage implements OnDestroy {
         .then((content: Blob) => {
           if (current()) {
             this.showPdf(content);
+          }
+        })
+        .finally(() => this.running.set(false));
+      return;
+    }
+    if (this.isJson()) {
+      // read as text, not as an object: JSON.parse would round long numbers and reorder number-like keys
+      this.sendRequest
+        .blob(ApiRoute.reportPreviewJson(reportId), this.body())
+        .then((content: Blob) => content.text())
+        .then((text: string) => {
+          if (current()) {
+            this.json.set(text);
+            this.shown.set(true);
           }
         })
         .finally(() => this.running.set(false));

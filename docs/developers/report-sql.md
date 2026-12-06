@@ -90,6 +90,67 @@ A default fills the field when the report is opened:
 select date_trunc('month', current_date)::date
 ```
 
+## A JSON report
+
+The query is **one** `SELECT` that returns **one row with one value**: the JSON itself. The value may be of the type `json` or `jsonb`, or text that holds JSON. The shape of the JSON is up to the query. Formuvia does not build anything out of the rows: it checks that the value is JSON and shows it as it came, with the keys in the order the query wrote them and every number as the database wrote it.
+
+Rows are gathered into one value with `json_agg`, and each row is made into an object with `json_build_object`:
+
+```sql
+select coalesce(json_agg(json_build_object(
+         'number',  i.number,
+         'date',    i.date,
+         'partner', p.name,
+         'amount',  i.amount) order by i.date, i.number), '[]'::json)
+from invoice i
+left join partner p on p.id = i.partner
+where i.date between :date_from and :date_to
+```
+
+**`coalesce(..., '[]')` is not optional.** Over no rows `json_agg` gives `NULL`, not an empty array, and a report that gives `NULL` stops with *The report returned no row*. With `coalesce` the same report gives `[]`.
+
+**Nested JSON** is made by putting a `json_build_object` or a subquery inside another one. An invoice with its partner as an object and its items as an array:
+
+```sql
+select coalesce(json_agg(json_build_object(
+         'number',  i.number,
+         'partner', json_build_object('code', p.code, 'name', p.name),
+         'items',   (select coalesce(json_agg(json_build_object(
+                              'product',  s.product,
+                              'quantity', s.quantity,
+                              'amount',   s.amount) order by s.product), '[]'::json)
+                     from invoice_item s
+                     where s.parent = i.id)) order by i.number), '[]'::json)
+from invoice i
+left join partner p on p.id = i.partner
+where i.partner = cast(:partner as uuid)
+```
+
+The JSON does not have to be an array. One object with a summary is a single row on its own, because `count` and `sum` gather the rows themselves:
+
+```sql
+select json_build_object(
+         'from',   cast(:date_from as date),
+         'count',  count(*),
+         'total',  coalesce(sum(i.amount), 0))
+from invoice i
+where i.date >= :date_from
+```
+
+Parameters work as in a [SELECT report](#parameters).
+
+**When the report stops:**
+
+| What the query returned | What the user sees |
+|---|---|
+| no row, or `NULL` | *The report returned no row* |
+| more than one row, e.g. `select row_to_json(i) from invoice i` | *The JSON report must return one row: gather the rows into one value with json_agg* |
+| text that is not JSON, or text with something after the value | *The report did not return valid JSON (line:column)*, with the line and column where reading stopped |
+
+A second column is not read: only the first column of the row is the JSON. `jsonb_pretty` is not needed, because the page lays the JSON out itself; it changes nothing but the spaces.
+
+A JSON report cannot be run by a [job](/reports#jobs-a-report-that-runs-by-itself) yet.
+
 ## A report that changes data
 
 A report of the type **UPDATE query or procedure** holds one `CALL`, `UPDATE`, `INSERT` or `DELETE`. It takes parameters the same way, and it runs in one transaction. As a [job](/reports#jobs-a-report-that-runs-by-itself) it runs on a schedule, which makes it the place for closing a period, cleaning up or recalculating at night:

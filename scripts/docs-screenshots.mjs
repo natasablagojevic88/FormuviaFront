@@ -214,7 +214,7 @@ function data(lang) {
     reportGroupTable: table("ReportGroupDTO", [["id", "UUID", "h"], ["name", "STRING"], ["roleId", "UUID", "h"], ["roleCode", "STRING"], ["icon", "STRING"]], reportGroups),
     reportTable: (() => {
       const t = table("ReportDTO", [["id", "UUID", "h"], ["reportGroupId", "UUID", "h"], ["type", "STRING", "r"], ["name", "STRING"], ["description", "STRING"]], reports);
-      t.column.concat(t.allColumns).filter((one) => one.fieldName === "type").forEach((one) => (one.listOfValues = ["SQL", "EXECUTE", "JASPER"].map(reportType)));
+      t.column.concat(t.allColumns).filter((one) => one.fieldName === "type").forEach((one) => (one.listOfValues = ["SQL", "JSON", "EXECUTE", "JASPER"].map(reportType)));
       return t;
     })(),
     // twenty notifications of Ana, enough for the list to need its own scroll
@@ -278,6 +278,30 @@ function data(lang) {
       ],
     },
     session: { id: "user0", username: "admin", name: "Ana", surname: "Petrović", menu },
+    // a report of the JSON kind: the invoices of a period with their partner and items, as its query would build them
+    jsonSession: { id: "user0", username: "admin", name: "Ana", surname: "Petrović", menu: menu.map((item) => item.children?.some((one) => one.url === "/report/preview/r1")
+      ? { ...item, children: [...item.children, { icon: "fa-solid fa-code", name: tr("Invoices as JSON", "Fakture kao JSON"), url: "/report/preview/r4", children: [] }] }
+      : item) },
+    jsonInfo: {
+      title: tr("Invoices as JSON", "Fakture kao JSON"), description: tr("Invoices of a period with their partner and items", "Fakture perioda sa partnerom i stavkama"), reportType: "JSON", parameters: [
+        { code: "date_from", name: tr("From", "Od"), type: "LOCALDATE", nullable: false, defaultValue: "2026-11-01" },
+        { code: "date_to", name: tr("To", "Do"), type: "LOCALDATE", nullable: false, defaultValue: "2026-11-30" },
+      ],
+    },
+    // written out by hand, so the amounts keep their two decimals as the database writes them
+    jsonResult: (() => {
+      const k = (en, sr) => JSON.stringify(tr(en, sr));
+      const products = [tr("Consulting", "Konsalting"), tr("License", "Licenca"), tr("Support", "Podrška")];
+      return "[" + [0, 1, 2].map((i) => "{"
+        + `${k("number", "broj")}:"2026-${100 + i}",`
+        + `${k("date", "datum")}:"2026-11-${String(28 - i * 3).padStart(2, "0")}",`
+        + `"partner":{${k("code", "sifra")}:"P-00${i + 1}",${k("name", "naziv")}:${JSON.stringify(partners[i])}},`
+        + `${k("amount", "iznos")}:${amounts[i].toFixed(2)},`
+        + `${k("paid", "placeno")}:${i === 1},`
+        + `${k("note", "napomena")}:null,`
+        + `${k("items", "stavke")}:[` + products.map((product, j) => `{${k("product", "proizvod")}:${JSON.stringify(product)},${k("quantity", "kolicina")}:${j + 1},${k("amount", "iznos")}:${(amounts[i] / 6 * (j + 1)).toFixed(2)}}`).join(",") + "]"
+        + "}").join(",") + "]";
+    })(),
     roles: table("RoleDTO", [["id", "UUID", "hr"], ["code", "STRING"], ["description", "STRING"]], roles, { className: "RoleDTO", saveUrl: "/role" }),
     users: table("AppUserDTO", [["id", "UUID", "hr"], ["username", "STRING"], ["name", "STRING"], ["surname", "STRING"], ["email", "STRING"], ["active", "BOOLEAN"]],
       users, { className: "AppUserDTO" }),
@@ -332,6 +356,10 @@ const SHOTS = [
     act: [["click", ".more-button"], ["click", ".row-menu button:has(.fa-clock-rotate-left)"],
       ["click", "app-list-dialog .add-button"], ["js", "document.querySelector('app-cron-picker')?.scrollIntoView({ block: 'center' })"]] },
   { name: "report-run", route: "/report/preview/r1", act: [["click", ".run-button, button.primary, .params button[type=submit]"]] },
+  // the first invoice opened down to its partner and items, the other two as they open at first
+  { name: "report-json", route: "/report/preview/r4", height: 900,
+    routes: (d) => ({ "GET /api/session": d.jsonSession, "GET /api/report/preview/r4": d.jsonInfo, "POST /api/report/preview/r4/json": { raw: d.jsonResult } }),
+    act: [["click", ".run-button"], ["click", "app-json-viewer .jv-count"], ["click", "app-json-viewer .jv-count"]] },
   { name: "jobs", route: "/job/list" },
 ];
 
@@ -418,7 +446,9 @@ ws.addEventListener("message", (event) => {
       ["Access-Control-Allow-Headers", "Content-Type, X-Language"], ["Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS"],
       ["Content-Type", "application/json"]].map(([name, value]) => ({ name, value }));
     const path = new URL(request.url).pathname.replace(/^\/Formuvia/, "");
-    const body = request.method === "OPTIONS" ? "" : JSON.stringify(answer(request.method, path, request.postData));
+    const answered = request.method === "OPTIONS" ? "" : answer(request.method, path, request.postData);
+    // { raw } is sent as it is written: JSON.stringify would drop the decimals of 184500.00
+    const body = request.method === "OPTIONS" ? "" : typeof answered?.raw === "string" ? answered.raw : JSON.stringify(answered);
     send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: headers, body: Buffer.from(body).toString("base64") });
   }
   if (message.method === "Runtime.exceptionThrown") {

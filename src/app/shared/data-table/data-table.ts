@@ -63,6 +63,8 @@ export interface RowAction {
   label: string;
   /** Font Awesome class; without it the item gets an arrow. */
   icon?: string;
+  /** Whether the item is offered on this row; without it, on every row. */
+  shownFor?: (row: any) => boolean;
 }
 
 /** One step in the parent -> child trail; route is the address it came from. */

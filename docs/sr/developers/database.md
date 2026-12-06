@@ -93,6 +93,7 @@ Izbornici prikazuju i samo rutine prave vrste: proceduru za *Proceduru*, funkcij
 | Proces: *Uslov za ulazak (SQL)* | `SELECT` sa jednim `boolean` | `:kolona` zapisa | uđi ili preskoči | [Procesi u SQL-u](/sr/developers/processes-sql#uslov-za-ulazak) |
 | Proces: naslov i tekst obaveštenja | tekst sa `#kolona#` | zapis | – | [Procesi u SQL-u](/sr/developers/processes-sql#polja-zapisa-u-obavestenju) |
 | Izveštaj: *SELECT upit* | `SELECT` sa `:parametrima` | vrednosti parametara | redovi | [Upiti izveštaja](/sr/developers/report-sql) |
+| Izveštaj: *SELECT upit koji vraća JSON* | `SELECT` sa `:parametrima` koji daje jedan red sa jednom JSON vrednošću | vrednosti parametara | JSON | [Upiti izveštaja](/sr/developers/report-sql#json-izvestaj) |
 | Izveštaj: *UPDATE upit ili procedura* | jedan `CALL`, `UPDATE`, `INSERT` ili `DELETE` sa `:parametrima` | vrednosti parametara | – | [Upiti izveštaja](/sr/developers/report-sql#izvestaj-koji-menja-podatke) |
 | Izveštaj: *Jasper izveštaj* | upit unutar `.jasper` | `$P{sifra}` parametara | PDF | [Upiti izveštaja](/sr/developers/report-sql#jasper-izvestaji) |
 | Parametar izveštaja: podrazumevana vrednost, lista vrednosti | kao u Dizajnu forme | ništa | – | [Upiti izveštaja](/sr/developers/report-sql#podrazumevana-vrednost-i-lista-vrednosti-parametra) |

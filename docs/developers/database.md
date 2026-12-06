@@ -92,6 +92,7 @@ The pickers also show only routines of the right kind: a procedure for *Procedur
 | Process: *Entry condition (SQL)* | `SELECT` with one `boolean` | `:column` of the record | enter or skip | [Processes in SQL](/developers/processes-sql#entry-condition) |
 | Process: subject and text of a notification | text with `#column#` | the record | – | [Processes in SQL](/developers/processes-sql#fields-of-the-record-in-a-notification) |
 | Report: *SELECT query* | `SELECT` with `:parameters` | values of the parameters | the rows | [Report queries](/developers/report-sql) |
+| Report: *SELECT query that returns JSON* | `SELECT` with `:parameters` giving one row with one JSON value | values of the parameters | the JSON | [Report queries](/developers/report-sql#a-json-report) |
 | Report: *UPDATE query or procedure* | one `CALL`, `UPDATE`, `INSERT` or `DELETE` with `:parameters` | values of the parameters | – | [Report queries](/developers/report-sql#a-report-that-changes-data) |
 | Model: *Reports* (Jasper over a record) | query inside the `.jasper` | `$P{id}`, the `id` of the record | the PDF | [Report queries](/developers/report-sql#a-jasper-report-over-one-record) |
 | Report: *Jasper report* | query inside the `.jasper` | `$P{code}` of the parameters | the PDF | [Report queries](/developers/report-sql#jasper-reports) |

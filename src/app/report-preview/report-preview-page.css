@@ -116,7 +116,8 @@ app-page-header {
   min-height: 0;
 }
 
-app-query-table {
+app-query-table,
+app-json-viewer {
   flex: 1;
   min-height: 0;
 }
@@ -173,7 +174,8 @@ app-query-table {
   }
 
   /* the right side is no longer as tall as the screen, so the viewer is given a height of its own */
-  .pdf {
+  .pdf,
+  app-json-viewer {
     flex: none;
     height: 70vh;
     min-height: 360px;

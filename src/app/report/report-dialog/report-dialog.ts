@@ -14,8 +14,8 @@ export interface ReportDialogData {
   columns: DatabaseColumn[];
 }
 
-/** SQL shows data, EXECUTE does something over it, JASPER is a document of its own. */
-export type ReportType = "SQL" | "EXECUTE" | "JASPER";
+/** SQL shows data, JSON gives one JSON value, EXECUTE does something over it, JASPER is a document of its own. */
+export type ReportType = "SQL" | "EXECUTE" | "JASPER" | "JSON";
 
 interface Report {
   id?: string;
@@ -53,7 +53,7 @@ export class ReportDialog implements OnInit {
     (this.column("type")?.listOfValues ?? []).map((value) => ({ value: value.value, label: value.option })));
 
   /** Only a query report and an action report carry a query; a Jasper document does not. */
-  readonly needsQuery = computed(() => this.type() === "SQL" || this.type() === "EXECUTE");
+  readonly needsQuery = computed(() => this.type() === "SQL" || this.type() === "EXECUTE" || this.type() === "JSON");
 
   /** A Jasper document is the compiled file itself, so the form asks for the file instead of a query. */
   readonly isJasper = computed(() => this.type() === "JASPER");
@@ -87,6 +87,7 @@ export class ReportDialog implements OnInit {
   /** What the query has to look like for the chosen type; the server checks the same thing. */
   queryHint(): string {
     return this.type() === "EXECUTE" ? this.translate.get("ui.reports.executeHint")
+      : this.type() === "JSON" ? this.translate.get("ui.reports.jsonHint")
       : this.translate.get("ui.reports.sqlHint");
   }
 

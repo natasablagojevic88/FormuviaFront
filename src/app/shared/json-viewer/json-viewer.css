@@ -1,0 +1,291 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.jv {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--c-surface);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  /* the toolbar follows the width of the viewer itself, not of the screen */
+  container-type: inline-size;
+}
+
+.jv-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-border-soft);
+  background: var(--c-surface-2);
+}
+
+.jv-modes {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-3);
+}
+
+.jv-mode,
+.jv-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jv-mode.active {
+  background: var(--c-surface);
+  color: var(--c-primary);
+  box-shadow: 0 1px 3px var(--c-shadow);
+}
+
+.jv-tool:hover,
+.jv-mode:hover:not(.active) {
+  background: var(--c-primary-softer);
+  color: var(--c-primary-strong);
+}
+
+.jv-spacer {
+  flex: 1;
+}
+
+.jv-note {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--c-border-soft);
+  background: var(--c-warning-soft);
+  color: var(--c-text);
+  font-size: 13px;
+}
+
+.jv-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 8px 12px 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.jv-tree,
+.jv-children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* every level steps in under the caret of the one above */
+.jv-children {
+  margin-left: 9px;
+  padding-left: 12px;
+  border-left: 1px dashed var(--c-border);
+}
+
+.jv-row {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+.jv-row:hover {
+  background: var(--c-surface-2);
+}
+
+.jv-toggle,
+.jv-toggle-space {
+  flex-shrink: 0;
+  width: 18px;
+  margin-right: 6px;
+}
+
+.jv-toggle {
+  align-self: center;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--c-text-muted);
+  cursor: pointer;
+}
+
+.jv-toggle:hover {
+  color: var(--c-primary);
+}
+
+.jv-key {
+  color: var(--c-primary-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.jv-index {
+  color: var(--c-text-faint);
+}
+
+.jv-colon,
+.jv-comma,
+.jv-brace {
+  color: var(--c-text-muted);
+}
+
+/* "key": value, - the colon and the comma sit against what they follow */
+.jv-colon {
+  margin-right: 8px;
+}
+
+/* a long text breaks inside the box instead of pushing the page sideways */
+.jv-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.jv-string {
+  color: var(--c-success);
+}
+
+.jv-number {
+  color: var(--c-warning);
+}
+
+.jv-boolean {
+  color: var(--c-proc);
+  font-weight: 600;
+}
+
+.jv-null {
+  color: var(--c-text-faint);
+  font-style: italic;
+}
+
+.jv-count {
+  margin: 0 6px;
+  padding: 0 8px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+  font: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* the number of items beside the bracket of an open array */
+.jv-size {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-strong);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.jv-count:hover {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+
+.jv-more {
+  padding: 4px 0 4px 30px;
+}
+
+/* the text view: one numbered line each */
+.jv-lines {
+  margin: 0;
+  padding: 0 0 0 4ch;
+  color: var(--c-text-faint);
+  counter-reset: none;
+}
+
+.jv-lines li {
+  padding-left: 12px;
+}
+
+.jv-lines li::marker {
+  color: var(--c-text-faint);
+  font-size: 12px;
+}
+
+.jv-lines code {
+  color: var(--c-text);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.jv-foot {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--c-border-soft);
+  background: var(--c-surface-2);
+  color: var(--c-text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* a narrow viewer keeps the toolbar on one line: opening and closing all keep only their icons */
+@container (max-width: 760px) {
+  .jv-fold .jv-label {
+    display: none;
+  }
+
+  .jv-fold {
+    min-width: 40px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .jv {
+    border-radius: 18px;
+  }
+
+  /* only the icons stay in the toolbar; their names are in title and aria-label */
+  .jv-label {
+    display: none;
+  }
+
+  .jv-mode,
+  .jv-tool {
+    min-width: 40px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .jv-body {
+    font-size: 12px;
+  }
+
+  .jv-children {
+    margin-left: 6px;
+    padding-left: 8px;
+  }
+}

@@ -1,0 +1,116 @@
+<div class="jv">
+  <div class="jv-toolbar">
+    @if (root() && !tooBig()) {
+      <div class="jv-modes" role="group" [attr.aria-label]="'ui.jsonViewer.view' | t">
+        <button type="button" class="jv-mode" [class.active]="mode() === 'tree'" [attr.aria-pressed]="mode() === 'tree'"
+          (click)="mode.set('tree')">
+          <i class="fa-solid fa-sitemap"></i><span class="jv-label">{{ 'ui.jsonViewer.tree' | t }}</span>
+        </button>
+        <button type="button" class="jv-mode" [class.active]="mode() === 'text'" [attr.aria-pressed]="mode() === 'text'"
+          (click)="mode.set('text')">
+          <i class="fa-solid fa-align-left"></i><span class="jv-label">{{ 'ui.jsonViewer.text' | t }}</span>
+        </button>
+      </div>
+    }
+    @if (showTree()) {
+      <button type="button" class="jv-tool jv-fold" (click)="openAll()" [title]="'ui.jsonViewer.openAll' | t"
+        [attr.aria-label]="'ui.jsonViewer.openAll' | t">
+        <i class="fa-solid fa-angles-down"></i><span class="jv-label">{{ 'ui.jsonViewer.openAll' | t }}</span>
+      </button>
+      <button type="button" class="jv-tool jv-fold" (click)="closeAll()" [title]="'ui.jsonViewer.closeAll' | t"
+        [attr.aria-label]="'ui.jsonViewer.closeAll' | t">
+        <i class="fa-solid fa-angles-up"></i><span class="jv-label">{{ 'ui.jsonViewer.closeAll' | t }}</span>
+      </button>
+    }
+    <span class="jv-spacer"></span>
+    <button type="button" class="jv-tool" (click)="copy()" [title]="'ui.jsonViewer.copy' | t"
+      [attr.aria-label]="'ui.jsonViewer.copy' | t">
+      <i class="fa-regular fa-copy"></i><span class="jv-label">{{ 'ui.jsonViewer.copy' | t }}</span>
+    </button>
+    <button type="button" class="jv-tool" (click)="download()" [title]="'ui.jsonViewer.download' | t"
+      [attr.aria-label]="'ui.jsonViewer.download' | t">
+      <i class="fa-solid fa-download"></i><span class="jv-label">{{ 'ui.jsonViewer.download' | t }}</span>
+    </button>
+  </div>
+
+  @if (tooBig() && root()) {
+    <p class="jv-note">{{ 'ui.jsonViewer.tooBig' | t }}</p>
+  }
+
+  <div class="jv-body">
+    @if (showTree()) {
+      <ul class="jv-tree" role="tree">
+        <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: root(), last: true }" />
+      </ul>
+    } @else {
+      <ol class="jv-lines">
+        @for (line of lines(); track $index) {
+          <li><code>{{ line }}</code></li>
+        }
+      </ol>
+    }
+  </div>
+
+  <div class="jv-foot">{{ summary() }}</div>
+</div>
+
+<ng-template #nodeTemplate let-node let-last="last">
+  <li class="jv-node" role="treeitem" [attr.aria-expanded]="isContainer(node) ? isOpen(node) : null">
+    <div class="jv-row">
+      @if (isContainer(node) && node.children.length) {
+        <button type="button" class="jv-toggle" (click)="toggle(node)"
+          [attr.aria-label]="(isOpen(node) ? 'ui.jsonViewer.close' : 'ui.jsonViewer.open') | t">
+          <i class="fa-solid" [class.fa-caret-down]="isOpen(node)" [class.fa-caret-right]="!isOpen(node)"></i>
+        </button>
+      } @else {
+        <span class="jv-toggle-space"></span>
+      }
+      @if (node.key !== null) {
+        @if (node.inArray) {
+          <span class="jv-index">{{ node.key }}</span>
+        } @else {
+          <span class="jv-key">"{{ node.key }}"</span>
+        }
+        <span class="jv-colon">:</span>
+      }
+      @if (isContainer(node)) {
+        <span class="jv-brace">{{ node.kind === 'object' ? '{' : '[' }}</span>
+        @if (!node.children.length) {
+          <span class="jv-brace">{{ node.kind === 'object' ? '}' : ']' }}</span>
+        } @else if (isOpen(node) && node.kind === 'array') {
+          <!-- an open array still says how many items it holds -->
+          <span class="jv-size" [title]="countText(node)">{{ node.children.length }}</span>
+        } @else if (!isOpen(node)) {
+          <button type="button" class="jv-count" (click)="toggle(node)">{{ countText(node) }}</button>
+          <span class="jv-brace">{{ node.kind === 'object' ? '}' : ']' }}</span>
+        }
+      } @else {
+        <span [class]="'jv-value jv-' + node.kind">{{ literal(node) }}</span>
+      }
+      @if (!last && (!isContainer(node) || !isOpen(node) || !node.children.length)) {
+        <span class="jv-comma">,</span>
+      }
+    </div>
+    @if (isContainer(node) && node.children.length && isOpen(node)) {
+      <ul class="jv-children" role="group">
+        @for (child of visibleChildren(node); track child.path; let lastChild = $last) {
+          <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: child, last: lastChild && !hiddenCount(node) }" />
+        }
+        @if (hiddenCount(node)) {
+          <li class="jv-more">
+            <button type="button" class="jv-count" (click)="showMore(node)">
+              {{ 'ui.jsonViewer.showMore' | t }} ({{ hiddenCount(node) }})
+            </button>
+          </li>
+        }
+      </ul>
+      <div class="jv-row jv-close">
+        <span class="jv-toggle-space"></span>
+        <span class="jv-brace">{{ node.kind === 'object' ? '}' : ']' }}</span>
+        @if (!last) {
+          <span class="jv-comma">,</span>
+        }
+      </div>
+    }
+  </li>
+</ng-template>
