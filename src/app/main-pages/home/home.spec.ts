@@ -173,7 +173,8 @@ describe("Home", () => {
   it("opens a changed record in its form, locked, with its history", async () => {
     await show(HOME);
     rows(2)[0].click();
-    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    // the form comes from a module loaded on demand, which takes longer than a second when every spec runs at once
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1), { timeout: 5000 });
     const data = open.mock.calls[0][1].data;
     expect(data).toMatchObject({
       modelId: "model-1",

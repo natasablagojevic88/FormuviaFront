@@ -23,17 +23,46 @@
       </dl>
     </section>
 
-    <section class="new-key">
-      <div class="fd-field new-field">
+    <!-- a new key, with everything that belongs to that one key: its note and its own certificate -->
+    <section class="new-key" [attr.aria-label]="'ui.webhook.newTitle' | t">
+      <h3 class="new-title">{{ 'ui.webhook.newTitle' | t }}</h3>
+
+      <div class="fd-field">
         <span class="fd-label">{{ 'ui.webhook.description' | t }}</span>
         <input type="text" class="fd-input" [(ngModel)]="description" [disabled]="saving()"
           [placeholder]="'ui.webhook.descriptionPlaceholder' | t" (keydown.enter)="add()" />
         <span class="fd-help">{{ 'ui.webhook.descriptionHint' | t }}</span>
       </div>
-      <button type="button" class="fd-button fd-button-primary new-button" (click)="add()" [disabled]="saving()">
-        <i class="fa-solid fa-plus"></i>
-        {{ 'ui.webhook.add' | t }}
-      </button>
+
+      <div class="fd-field">
+        <label class="switch">
+          <input type="checkbox" [ngModel]="useCertificate()" (ngModelChange)="useCertificate.set($event)"
+            [disabled]="saving()" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-text">{{ 'ui.webhook.useCertificate' | t }}</span>
+        </label>
+        @if (useCertificate()) {
+          <div class="cert-file">
+            <label class="fd-button fd-button-secondary cert-choose" [class.cert-busy]="saving()">
+              <i class="fa-solid fa-upload"></i>
+              {{ 'ui.webhook.chooseCertificate' | t }}
+              <input type="file" class="cert-input" accept=".pem,.crt,.cer,.der" [disabled]="saving()"
+                (change)="chooseCertificate($any($event.target))" />
+            </label>
+            @if (certificateFile(); as file) {
+              <span class="cert-name" [title]="file.name">{{ file.name }}</span>
+            }
+          </div>
+        }
+        <span class="fd-help">{{ 'ui.webhook.certificateHint' | t }}</span>
+      </div>
+
+      <div class="new-actions">
+        <button type="button" class="fd-button fd-button-primary" (click)="add()" [disabled]="!canAdd()">
+          <i class="fa-solid fa-plus"></i>
+          {{ 'ui.webhook.create' | t }}
+        </button>
+      </div>
     </section>
 
     @if (loading()) {
@@ -48,6 +77,9 @@
               <span class="key-name" [class.key-noname]="!row.description">
                 {{ row.description || ('ui.webhook.noDescription' | t) }}
               </span>
+              @if (row.useCertificate) {
+                <span class="key-badge"><i class="fa-solid fa-certificate"></i>{{ 'ui.webhook.certificate' | t }}</span>
+              }
               <button type="button" class="icon-button key-remove" (click)="remove(row)" [disabled]="saving()"
                 [title]="'ui.delete' | t" [attr.aria-label]="'ui.delete' | t">
                 <i class="fa-solid fa-trash"></i>
@@ -74,10 +106,38 @@
               </button>
             </div>
 
-            <button type="button" class="fd-button fd-button-secondary key-curl" (click)="copy(callCurl(row))">
-              <i class="fa-solid fa-terminal"></i>
-              {{ 'ui.webhook.copyCurl' | t }}
-            </button>
+            @if (row.useCertificate) {
+              <div class="key-line">
+                <span class="key-label">{{ 'ui.webhook.certificate' | t }}</span>
+                <input type="text" class="fd-input key-value" readonly [value]="fingerprints()[row.id] ?? ''"
+                  (focus)="$any($event.target).select()" [title]="'ui.webhook.fingerprint' | t"
+                  [attr.aria-label]="'ui.webhook.fingerprint' | t" />
+                <button type="button" class="icon-button" (click)="copy(fingerprints()[row.id] ?? '')"
+                  [disabled]="!fingerprints()[row.id]" [title]="'ui.copy' | t" [attr.aria-label]="'ui.copy' | t">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+            }
+
+            <div class="key-actions">
+              <button type="button" class="fd-button fd-button-secondary" (click)="copy(callCurl(row))">
+                <i class="fa-solid fa-terminal"></i>
+                {{ 'ui.webhook.copyCurl' | t }}
+              </button>
+              <label class="fd-button fd-button-secondary cert-choose" [class.cert-busy]="saving()">
+                <i class="fa-solid fa-certificate"></i>
+                {{ (row.useCertificate ? 'ui.webhook.replaceCertificate' : 'ui.webhook.addCertificate') | t }}
+                <input type="file" class="cert-input" accept=".pem,.crt,.cer,.der" [disabled]="saving()"
+                  (change)="replaceCertificate(row, $any($event.target))" />
+              </label>
+              @if (row.useCertificate) {
+                <button type="button" class="fd-button fd-button-secondary" (click)="removeCertificate(row)"
+                  [disabled]="saving()">
+                  <i class="fa-solid fa-xmark"></i>
+                  {{ 'ui.webhook.removeCertificate' | t }}
+                </button>
+              }
+            </div>
           </li>
         }
       </ul>

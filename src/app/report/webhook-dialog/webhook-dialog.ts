@@ -7,6 +7,7 @@ import { Translate } from "../../services/translate";
 import { ApiRoute } from "../../shared/ApiRoute";
 import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/confirm-dialog";
 import { DatabaseParameter, DatabaseTable } from "../../shared/database-table";
+import { CERTIFICATE_MAX_BYTES, certificateFingerprint, readCertificateFile } from "./certificate-file";
 
 export interface WebhookDialogData {
   /** Identifier of the job the keys belong to. */
@@ -15,11 +16,14 @@ export interface WebhookDialogData {
   jobName: string;
 }
 
-/** One webhook key of the job, as the server keeps it (JobItemWebhookDTO). */
+/** One webhook key of the job, as the server keeps it (WebhookDTO). */
 export interface WebhookRow {
   id: string;
   bearerToken: string;
   description?: string | null;
+  useCertificate?: boolean | null;
+  /** Base64 of the DER bytes of the certificate, as the server keeps it after reading it. */
+  certificate?: string | null;
 }
 
 /** As many keys as fit on one screen; a job never has many, so there is no paging here. */
@@ -42,6 +46,11 @@ export class WebhookDialog {
   readonly saving = signal(false);
   /** Description of the key being made; it is only a note for the one who reads the list later. */
   description = "";
+  /** Whether the key being made carries a certificate, and the file chosen for it. */
+  readonly useCertificate = signal(false);
+  readonly certificateFile = signal<File | null>(null);
+  /** SHA-256 of the certificate of each key, by the id of the key; it is worked out in the browser. */
+  readonly fingerprints = signal<Record<string, string | undefined>>({});
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: WebhookDialogData,
@@ -63,9 +72,16 @@ export class WebhookDialog {
     return environment.apiUrl + ApiRoute.webhookExecute(row.id);
   }
 
-  /** The call as a line for the terminal, so it can be tried out before it is handed over. */
+  /**
+   * The call as a line for the terminal, so it can be tried out before it is handed over. A key with a
+   * certificate also names the files the caller sends it with: its certificate and its private key,
+   * which only the caller has, so they stand as names for the caller to put their own paths in.
+   */
   callCurl(row: WebhookRow): string {
-    return `curl -X POST -H "Authorization: Bearer ${row.bearerToken}" ${this.callUrl(row)}`;
+    const certificate = row.useCertificate
+      ? ` --cert ${this.translate.get("ui.webhook.certFile")} --key ${this.translate.get("ui.webhook.keyFile")}`
+      : "";
+    return `curl -X POST${certificate} -H "Authorization: Bearer ${row.bearerToken}" ${this.callUrl(row)}`;
   }
 
   copy(text: string): void {
@@ -76,21 +92,114 @@ export class WebhookDialog {
       .catch(() => this.notify.error(this.translate.get("ui.copyFailed")));
   }
 
+  /** A key that is to carry a certificate is not made until the file is chosen. */
+  canAdd(): boolean {
+    return !this.saving() && (!this.useCertificate() || !!this.certificateFile());
+  }
+
+  /** The file of the certificate for the key being made; a file far too big is not taken at all. */
+  chooseCertificate(input: HTMLInputElement): void {
+    const file = this.takeFile(input);
+    if (file) {
+      this.certificateFile.set(file);
+    }
+  }
+
   /** A new key: the server makes it and sends it back, and it stays readable as long as it exists. */
-  add(): void {
-    if (this.saving()) {
+  async add(): Promise<void> {
+    if (!this.canAdd()) {
       return;
     }
     const text = this.description.trim();
+    const file = this.useCertificate() ? this.certificateFile() : null;
     this.saving.set(true);
-    this.sendRequest
-      .post(ApiRoute.webhook, { jobId: this.data.jobId, description: text === "" ? null : text })
-      .then((saved: WebhookRow) => {
-        this.notify.success(this.translate.get("ui.webhook.added"));
-        this.description = "";
-        this.rows.set([saved, ...this.rows()]);
-      })
+    try {
+      const certificate = file ? await readCertificateFile(file) : null;
+      const saved: WebhookRow = await this.sendRequest.post(ApiRoute.webhookJob, {
+        jobId: this.data.jobId,
+        description: text === "" ? null : text,
+        useCertificate: !!file,
+        certificate,
+      });
+      this.notify.success(this.translate.get("ui.webhook.added"));
+      this.description = "";
+      this.useCertificate.set(false);
+      this.certificateFile.set(null);
+      this.rows.set([saved, ...this.rows()]);
+      this.workOutFingerprints([saved]);
+    } catch {
+      // the server has said what was wrong with the certificate; the form stays as it was
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  /** A certificate given to a key that has none, or put in place of the one it has. */
+  async replaceCertificate(row: WebhookRow, input: HTMLInputElement): Promise<void> {
+    const file = this.takeFile(input);
+    if (!file || this.saving()) {
+      return;
+    }
+    this.saving.set(true);
+    try {
+      const certificate = await readCertificateFile(file);
+      await this.saveKey(row, true, certificate, "ui.webhook.certificateSaved");
+    } catch {
+      // the server has said what was wrong with the certificate; the key keeps the one it had
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  /** The key goes on without a certificate; the one it had is not kept. */
+  removeCertificate(row: WebhookRow): void {
+    if (this.saving()) {
+      return;
+    }
+    this.saving.set(true);
+    this.saveKey(row, false, null, "ui.webhook.certificateRemoved")
+      .catch(() => undefined)
       .finally(() => this.saving.set(false));
+  }
+
+  /**
+   * The whole key goes back, with its job: the server copies every field onto the stored key, so a
+   * missing jobId would cut it loose from the job. The key itself stays as it was made.
+   */
+  private async saveKey(row: WebhookRow, useCertificate: boolean, certificate: string | null, message: string): Promise<void> {
+    const saved: WebhookRow = await this.sendRequest.post(ApiRoute.webhookJob, {
+      id: row.id,
+      jobId: this.data.jobId,
+      description: row.description ?? null,
+      useCertificate,
+      certificate,
+    });
+    this.notify.success(this.translate.get(message));
+    this.rows.set(this.rows().map((item) => (item.id === row.id ? saved : item)));
+    this.workOutFingerprints([saved]);
+  }
+
+  /** The chosen file, after the picker is emptied so the same file can be chosen again. */
+  private takeFile(input: HTMLInputElement): File | null {
+    const file = input.files?.[0] ?? null;
+    input.value = "";
+    if (file && file.size > CERTIFICATE_MAX_BYTES) {
+      this.notify.error(this.translate.get("ui.webhook.certificateTooBig"));
+      return null;
+    }
+    return file;
+  }
+
+  private workOutFingerprints(rows: WebhookRow[]): void {
+    for (const row of rows) {
+      if (!row.useCertificate || !row.certificate) {
+        continue;
+      }
+      certificateFingerprint(row.certificate)
+        .then((fingerprint) => this.fingerprints.update((all) => ({ ...all, [row.id]: fingerprint })))
+        // a certificate the browser cannot read is still shown as carried, only without its fingerprint
+        .catch(() => undefined);
+    }
   }
 
   /** The key stops working as soon as it is taken away, so it is asked for first. */
@@ -127,8 +236,11 @@ export class WebhookDialog {
     const parameter: DatabaseParameter = { pageIndex: 0, pageSize: PAGE_SIZE, filters: [], orders: [] };
     this.loading.set(true);
     this.sendRequest
-      .post(ApiRoute.webhookTable(this.data.jobId), parameter)
-      .then((table: DatabaseTable<WebhookRow>) => this.rows.set(table.list ?? []))
+      .post(ApiRoute.webhookTableJobs(this.data.jobId), parameter)
+      .then((table: DatabaseTable<WebhookRow>) => {
+        this.rows.set(table.list ?? []);
+        this.workOutFingerprints(this.rows());
+      })
       .finally(() => this.loading.set(false));
   }
 }

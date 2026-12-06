@@ -74,7 +74,7 @@ How the call is made is written in the dialog, and it is the same for every key 
 | **Header** | `Authorization: Bearer <key>` |
 | **Body** | none; the job needs nothing from the caller |
 
-*New key* makes one, and every key gets an **address of its own**: taking one key away leaves the others working. Beside the key stands a note of what it is for — who it was given to — and that note is only written down here, the caller never sees it. The address and the key are copied with the button beside them, and *Copy the whole call* gives the line for the terminal:
+*Create the key*, in the frame *Making a key*, makes one, and every key gets an **address of its own**: taking one key away leaves the others working. Beside the key stands a note of what it is for — who it was given to — and that note is only written down here, the caller never sees it. The address and the key are copied with the button beside them, and *Copy the whole call* gives the line for the terminal:
 
 ```
 curl -X POST -H "Authorization: Bearer <key>" https://your-server/api/execute/webhook/<address of the key>
@@ -87,3 +87,25 @@ A key runs the job even when the job is switched **off**: *On* holds only for th
 :::
 
 A key is kept as it was made and is read here at any time, so hand it over only to the one it was made for. *Delete* takes it away, and from that moment a call with it does nothing.
+
+### A certificate with the key
+
+A key can carry the **certificate of the server that calls** with it. The certificate belongs to that one key, not to the job: every key of a job has its own certificate or none. While the key is being made, turn on *Uses a certificate* in the frame *Making a key* and choose the file of the certificate: `.crt`, `.cer` or `.pem`, as text (with the `BEGIN CERTIFICATE` line) or binary. The key is not made until the file is chosen. The server reads the certificate as it is uploaded and refuses:
+
+- a file that is not one certificate, or holds more than one;
+- a certificate that is not valid today, because it has expired or is not valid yet;
+- a **private key** sent by mistake. Only the certificate is uploaded: the private key never leaves the server it belongs to.
+
+A key with a certificate is marked *Certificate*, and under its key stands the **SHA-256 fingerprint** of the certificate, written the way browsers and `openssl x509 -fingerprint -sha256` show it, so the one who holds the certificate can check that it is theirs. *Replace the certificate* puts another one in its place, *Add a certificate* gives one to a key that has none, and *Stop using the certificate* leaves the key without it. The key itself and its address stay the same in all three.
+
+For a key with a certificate, *Copy the whole call* also names the two files the caller sends the request with: its certificate and its private key. Formuvia does not have the private key, so both stand as names, and the caller puts the paths of their own files in their place:
+
+```
+curl -X POST --cert certificate.crt --key private-key.key -H "Authorization: Bearer <key>" https://your-server/api/execute/webhook/<address of the key>
+```
+
+A certificate travels only with a call over `https`. Over plain `http`, curl sends no certificate at all.
+
+![Making a key with its own certificate](/screenshots/en/webhook-keys.png)
+
+![A key with a certificate, beside one without](/screenshots/en/webhook-key-certificate.png)

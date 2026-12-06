@@ -74,7 +74,7 @@ Kako se poziv šalje, piše u dijalogu, i isto je za svaki ključ tog posla:
 | **Zaglavlje** | `Authorization: Bearer <ključ>` |
 | **Telo** | nema ga; poslu ne treba ništa od onoga ko ga poziva |
 
-*Nov ključ* pravi jedan, a svaki ključ dobija **svoju adresu**: ukidanje jednog ključa ostavlja ostale da rade. Pored ključa stoji napomena čemu služi — kome je dat — i ta napomena se zapisuje samo ovde, onaj ko poziva je ne vidi. Adresa i ključ se kopiraju dugmetom pored njih, a *Kopiraj ceo poziv* daje liniju za terminal:
+*Napravi ključ*, u okviru *Pravljenje ključa*, pravi jedan, a svaki ključ dobija **svoju adresu**: ukidanje jednog ključa ostavlja ostale da rade. Pored ključa stoji napomena čemu služi — kome je dat — i ta napomena se zapisuje samo ovde, onaj ko poziva je ne vidi. Adresa i ključ se kopiraju dugmetom pored njih, a *Kopiraj ceo poziv* daje liniju za terminal:
 
 ```
 curl -X POST -H "Authorization: Bearer <ključ>" https://vas-server/api/execute/webhook/<adresa ključa>
@@ -87,3 +87,25 @@ Ključ pokreće posao i kad je posao **isključen**: *Uključen* važi samo za v
 :::
 
 Ključ ostaje kakav je napravljen i ovde se u svakom trenutku čita, pa ga dajte samo onome za koga je napravljen. *Obriši* ga ukida, i od tog trenutka poziv sa njim ne radi ništa.
+
+### Sertifikat uz ključ
+
+Ključ može da nosi **sertifikat servera koji poziva** sa njim. Sertifikat pripada tom jednom ključu, a ne poslu: svaki ključ posla ima svoj sertifikat ili nijedan. Dok se ključ pravi, uključite *Koristi sertifikat* u okviru *Pravljenje ključa* i izaberite fajl sertifikata: `.crt`, `.cer` ili `.pem`, kao tekst (sa redom `BEGIN CERTIFICATE`) ili binarno. Ključ se ne pravi dok fajl nije izabran. Server čita sertifikat pri otpremanju i odbija:
+
+- fajl koji nije jedan sertifikat ili ih ima više;
+- sertifikat koji danas ne važi, jer je istekao ili još ne važi;
+- **privatni ključ** poslat greškom. Otprema se samo sertifikat: privatni ključ nikad ne napušta server kome pripada.
+
+Ključ sa sertifikatom označen je sa *Sertifikat*, a ispod ključa stoji **SHA-256 otisak** sertifikata, napisan kako ga pokazuju pregledači i `openssl x509 -fingerprint -sha256`, da bi onaj ko ima sertifikat mogao da proveri da je njegov. *Zameni sertifikat* stavlja drugi na njegovo mesto, *Dodaj sertifikat* daje sertifikat ključu koji ga nema, a *Ne koristi sertifikat* ostavlja ključ bez njega. Sam ključ i njegova adresa ostaju isti u sva tri slučaja.
+
+Za ključ sa sertifikatom *Kopiraj ceo poziv* navodi i dva fajla sa kojima onaj ko poziva šalje zahtev: svoj sertifikat i svoj privatni ključ. Formuvia privatni ključ nema, pa oba stoje kao nazivi, a onaj ko poziva na njihovo mesto stavlja putanje svojih fajlova:
+
+```
+curl -X POST --cert sertifikat.crt --key privatni-kljuc.key -H "Authorization: Bearer <ključ>" https://vas-server/api/execute/webhook/<adresa ključa>
+```
+
+Sertifikat putuje samo uz poziv preko `https`. Preko običnog `http` curl sertifikat uopšte ne šalje.
+
+![Pravljenje ključa sa njegovim sertifikatom](/screenshots/sr/webhook-keys.png)
+
+![Ključ sa sertifikatom, pored ključa bez njega](/screenshots/sr/webhook-key-certificate.png)

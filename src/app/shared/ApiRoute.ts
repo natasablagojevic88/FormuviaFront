@@ -378,12 +378,12 @@
     }
 
     /** Webhook keys of one job, as a table; the server adds the filter by that job. */
-    static webhookTable(jobId: string): string {
-        return `/api/webhook/table/${jobId}`;
+    static webhookTableJobs(jobId: string): string {
+        return `/api/webhook/table/jobs/${jobId}`;
     }
 
-    /** A webhook key: without an id a new key is made, with one its description is changed. */
-    static readonly webhook='/api/webhook';
+    /** A webhook key of a job: without an id a new key is made, with one its description is changed. */
+    static readonly webhookJob='/api/webhook/job';
 
     static webhookId(id: string): string {
         return `/api/webhook/${id}`;

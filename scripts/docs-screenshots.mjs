@@ -257,6 +257,15 @@ function data(lang) {
       { name: tr("Unpaid invoices to accounting", "Neplaćene fakture knjigovodstvu"), active: false, previousFire: "2026-11-28T09:00:00", nextFire: null,
         status: "SUCCESS", lastEndDate: "2026-11-28T09:00:03", jobId: "jb4", reportId: "r1" },
     ],
+    // the keys of the first job: one handed to the invoicing system with its own (made-up) certificate, one without
+    webhooks: {
+      list: [
+        { id: "wk1", bearerToken: "Zq8xT3vNw1LmR6pYc2HdK9sFa4JbE7uG0iVoXy5WtQe", description: tr("Invoicing system", "Sistem za fakturisanje"),
+          useCertificate: true, certificate: "MIIBfDCCASGgAwIBAgIIMGupHLJd9TkwCgYIKoZIzj0EAwMwMTEQMA4GA1UEChMHRXhhbXBsZTEdMBsGA1UEAxMURm9ybXV2aWEgVGVzdCBDYWxsZXIwIBcNMjYxMjA2MTUxNDQzWhgPMjEyNjExMTIxNTE0NDNaMDExEDAOBgNVBAoTB0V4YW1wbGUxHTAbBgNVBAMTFEZvcm11dmlhIFRlc3QgQ2FsbGVyMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2OwDUKu7qR873niESRo7w0BO/AvqFBFYwx8i1VOV4hPfL3+jl6TcWFCGn3U3hm0ig2ehxnQCmNTI76ZDe1TiXaMhMB8wHQYDVR0OBBYEFN175Q1acFgFSlSuijEjenQWgxtyMAoGCCqGSM49BAMDA0kAMEYCIQCNRPgMnajFTr3duu5YgJsPExqS2VSvkRRccxgHItAdWAIhALXxlgWNv6Ci+SguQzwqF1ojU4VUcGpI1eHl6mwEFT+p" },
+        { id: "wk2", bearerToken: "Lm4Pq9sTz2XcV7bN1kRw6HyJd3FgA8uE0oIi5WeQtYr", description: tr("Night check", "Noćna provera"),
+          useCertificate: false, certificate: null },
+      ],
+    },
     // the start page: what waits for Ana, the jobs she sees, and the records she changed lately
     home: {
       tasks: [
@@ -361,6 +370,14 @@ const SHOTS = [
     routes: (d) => ({ "GET /api/session": d.jsonSession, "GET /api/report/preview/r4": d.jsonInfo, "POST /api/report/preview/r4/json": { raw: d.jsonResult } }),
     act: [["click", ".run-button"], ["click", "app-json-viewer .jv-count"], ["click", "app-json-viewer .jv-count"]] },
   { name: "jobs", route: "/job/list" },
+  // the keys of a job, with the frame of a new key and its own certificate switched on
+  { name: "webhook-keys", route: "/job/list", clip: "dialog", tall: true,
+    routes: (d) => ({ "POST /api/webhook/table/jobs/jb1": d.webhooks }),
+    act: [["click", "button:has(.fa-link)"], ["click", ".new-key .switch"]] },
+  // a key that carries its own certificate: the mark, the fingerprint and what is done with it
+  { name: "webhook-key-certificate", route: "/job/list", clip: "dialog", tall: true,
+    routes: (d) => ({ "POST /api/webhook/table/jobs/jb1": d.webhooks }),
+    act: [["click", "button:has(.fa-link)"], ["js", "document.querySelector('.key')?.scrollIntoView({ block: 'start' })"]] },
 ];
 
 /* ------------------------------------------------------------------ chrome */
