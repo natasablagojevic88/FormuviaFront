@@ -90,6 +90,35 @@ Podrazumevana vrednost popunjava polje kad se izveštaj otvori:
 select date_trunc('month', current_date)::date
 ```
 
+## Izveštaj iz funkcije
+
+Posao izveštaja može da stoji u funkciji baze koja vraća redove (`returns table (...)`). Izveštaj onda čita funkciju u `from`, isto kao tabelu, a parametri su njeni argumenti:
+
+```sql
+create function promet_po_partneru(datum_od date, datum_do date)
+returns table (partner text, broj_faktura bigint, promet numeric)
+language sql stable as $$
+  select p.naziv, count(*), sum(f.iznos)
+  from faktura f
+  join partner p on p.id = f.partner
+  where f.datum between datum_od and datum_do
+  group by p.naziv
+$$;
+```
+
+```sql
+select * from promet_po_partneru(:datum_od, :datum_do)
+order by promet desc
+```
+
+Funkcija ide u `from`, a ne u listu `select`-a. Napisana kao `select promet_po_partneru(...)`, vraća jednu kolonu u kojoj je svaki red jedna vrednost, npr. `(Alfa,6,184500.00)`. Lista `select`-a je mesto za funkciju koja vraća **jednu** vrednost, kao što je JSON [JSON izveštaja](#json-izvestaj).
+
+Parametar se vezuje sa svojim tipom: ceo broj kao `integer` ili `bigint`, decimalni broj kao `numeric`, datum kao `date`. PostgreSQL funkciju traži po tipovima njenih argumenata. Ako tip parametra nije tip argumenta, PostgreSQL ne nađe funkciju, pa upit pretvara vrednost:
+
+```sql
+select * from fakture_godine(cast(:godina as integer))
+```
+
 ## JSON izveštaj
 
 Upit je **jedan** `SELECT` koji vraća **jedan red sa jednom vrednošću**: sam JSON. Vrednost može biti tipa `json` ili `jsonb`, ili tekst u kome je JSON. Oblik JSON-a određuje upit. Formuvia od redova ništa ne pravi: proveri da je vrednost JSON i prikaže je kakva je stigla, sa ključevima redom kojim ih je upit napisao i sa svakim brojem onako kako ga je baza napisala.
@@ -147,9 +176,7 @@ Parametri rade kao u [SELECT izveštaju](#parametri).
 | više od jednog reda, npr. `select row_to_json(f) from faktura f` | *JSON izveštaj mora da vrati jedan red: skupite redove u jednu vrednost sa json_agg* |
 | tekst koji nije JSON, ili tekst sa nečim posle vrednosti | *Izveštaj nije vratio ispravan JSON (red:kolona)*, sa redom i kolonom gde je čitanje stalo |
 
-Druga kolona se ne čita: JSON je samo prva kolona reda. `jsonb_pretty` nije potreban, jer strana sama složi JSON; on menja samo razmake.
-
-JSON izveštaj još ne može da pokrene [posao](/sr/reports#poslovi-izvestaj-koji-ide-sam).
+Druga kolona se ne čita: JSON je samo prva kolona reda. Na strani `jsonb_pretty` nije potreban, jer strana sama složi JSON; on menja samo razmake. [Posao](/sr/reports#poslovi-izvestaj-koji-ide-sam) upisuje JSON u fajl ili poruku tačno kakav ga je upit dao, pa za fajl koji čita čovek `jsonb_pretty(...)` oko vrednosti daje redove i uvlačenje. On, doduše, prima `jsonb`, a `jsonb` drži ključeve objekta svojim redom (kraći ključevi prvo), ne redom kojim ih je upit napisao.
 
 ## Izveštaj koji menja podatke
 

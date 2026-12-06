@@ -24,7 +24,7 @@ export class ReportsPage {
   /** A row added straight in the list belongs to the group the page is showing. */
   readonly newRowValues: Record<string, string>;
   readonly groupName = signal("");
-  /** The row menu of a report leads to the parameters and to the jobs of that report (no jobs for JSON). */
+  /** The row menu of a report leads to the parameters and to the jobs of that report. */
   readonly rowActions: RowAction[] = [];
   readonly title = signal("");
   private allColumns: DatabaseColumn[] = [];
@@ -51,8 +51,6 @@ export class ReportsPage {
       key: "jobs",
       label: this.translate.get("ui.reports.jobs"),
       icon: "fa-solid fa-clock-rotate-left",
-      // a job cannot run a JSON report yet, so it is not offered there
-      shownFor: (row: { type?: string }) => row.type !== "JSON",
     });
     this.loadGroup();
   }

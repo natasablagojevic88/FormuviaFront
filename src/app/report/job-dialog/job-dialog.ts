@@ -203,9 +203,12 @@ export class JobDialog implements OnInit {
   /** A file is made in both cases: as the attachment of a mail and as the file itself. */
   readonly hasFile = computed(() => this.isFile() || (this.isMail() && this.outputType() === "ATTACHMENT"));
 
-  /** A Jasper document is drawn as a PDF, so there is nothing to choose: every other report is
-   * written into the kind of file that is chosen here. */
-  readonly needsExportType = computed(() => this.hasFile() && this.data.reportType !== "JASPER");
+  /**
+   * A Jasper document is drawn as a PDF and a JSON report is its JSON, so there is nothing to choose
+   * for them: only the rows of a SELECT report are written into the kind of file chosen here.
+   */
+  readonly needsExportType = computed(() =>
+    this.hasFile() && this.data.reportType !== "JASPER" && this.data.reportType !== "JSON");
 
   /** A delimiter is only asked for when the file is a CSV. */
   readonly isCsv = computed(() => this.needsExportType() && this.exportType() === "CSV");
@@ -336,7 +339,7 @@ export class JobDialog implements OnInit {
     if (this.hasFile() && !this.job.fileName?.trim()) {
       return false;
     }
-    // a file is made out of a report that is not a Jasper one: the server asks for its kind
+    // a file is made out of the rows of a SELECT report: the server asks for its kind
     if (this.needsExportType() && !this.job.exportType) {
       return false;
     }
@@ -362,10 +365,6 @@ export class JobDialog implements OnInit {
       jobCronId: this.data.job?.jobCronId ?? null,
       ...cronToDto(this.cron),
     };
-    // a Jasper document is always a file; the server reads the kind of output for it either way
-    if (this.data.reportType === "JASPER" && !job["jobOutputType"]) {
-      job["jobOutputType"] = "ATTACHMENT";
-    }
     if (!this.hasFile()) {
       // a job that makes no file carries no name of one either
       job["fileName"] = null;

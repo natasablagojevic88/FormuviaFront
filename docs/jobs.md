@@ -12,12 +12,12 @@ One row is one job of the scheduler, with everything about it read at the moment
 |---|---|
 | **Name** | the name the job stands under in the scheduler |
 | **On** | *Yes* while the job has its place in the timetable; *No* for a job that was switched off |
-| **Last run** | when the timetable last started the job; a run by hand does not count here |
+| **Last run** | when the last run of the job started: by the timetable, by hand or through a webhook |
 | **Next run** | when it takes it over again, by the timetable of the job |
-| **Outcome** | how the last run ended: *Went through*, *Failed*, or *Running* while it is still working |
+| **Outcome** | how that run ended: *Went through*, *Failed*, or *Running* while it is still working |
 | **Finished** | when that last run was over |
 
-A job that has never run yet says so instead of an outcome. A job that was switched off keeps the outcome of its last run and when it finished, but *Last run* and *Next run* are both empty: switching a job off takes it out of the timetable, and those two times are read from the timetable, not from what was written down.
+*Last run*, *Outcome* and *Finished* are read from the runs written down for the job, so they stay after the job is saved again and after the server is restarted. A job that has never run yet says so instead of an outcome. A job that was switched off keeps its last run, its outcome and when it finished, and only *Next run* is empty: switching a job off takes it out of the timetable, and the next run is read from the timetable.
 
 The whole list comes at once, without pages: the jobs of an application are counted in tens, not in thousands. *Refresh* in the header reads them all again, which is the way to see how a job that has just been running ended.
 
@@ -29,7 +29,7 @@ The field above the list searches by **name**, and it searches while it is typed
 
 ## Running a job now
 
-The ▶ button on the row asks first — a job is run for real, and a mail that has gone out cannot be called back — and then hands the job over to the scheduler right away. It is the same run as the one the timetable would have started — the same mail, the same file, the same work over the data — only it does not wait for its time. An import job takes the files that are waiting in its folder at that moment. The timetable itself is not moved: *Last run* and *Next run* stay where they were, and the run by hand shows in *Outcome* and *Finished*.
+The ▶ button on the row asks first — a job is run for real, and a mail that has gone out cannot be called back — and then hands the job over to the scheduler right away. It is the same run as the one the timetable would have started — the same mail, the same file, the same work over the data — only it does not wait for its time. An import job takes the files that are waiting in its folder at that moment. The timetable itself is not moved: *Next run* stays where it was, and the run by hand shows in *Last run*, *Outcome* and *Finished* like any other.
 
 The button only says that the job was taken over, not that it is done: the run goes on by itself, and it can take as long as the report takes. The row is read again the moment the job is handed over, so a run that has not finished yet stands there as *Running*; ⟳ on the row, or *Refresh* in the header, shows how it ended.
 

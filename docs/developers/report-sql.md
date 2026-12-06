@@ -90,6 +90,35 @@ A default fills the field when the report is opened:
 select date_trunc('month', current_date)::date
 ```
 
+## A report from a function
+
+The work of a report can live in a function of the database that returns rows (`returns table (...)`). The report then reads the function in `from`, the same as a table, and the parameters are its arguments:
+
+```sql
+create function turnover_by_partner(date_from date, date_to date)
+returns table (partner text, invoices bigint, turnover numeric)
+language sql stable as $$
+  select p.name, count(*), sum(i.amount)
+  from invoice i
+  join partner p on p.id = i.partner
+  where i.date between date_from and date_to
+  group by p.name
+$$;
+```
+
+```sql
+select * from turnover_by_partner(:date_from, :date_to)
+order by turnover desc
+```
+
+The function goes in `from`, not in the list of the `select`. Written as `select turnover_by_partner(...)`, it returns one column that holds every row as a single value, such as `(Alfa,6,184500.00)`. The `select` list is the place for a function that returns **one** value, such as the JSON of a [JSON report](#a-json-report).
+
+A parameter is bound with its own type: a whole number as `integer` or `bigint`, a decimal number as `numeric`, a date as `date`. PostgreSQL looks a function up by the types of its arguments. If the type of a parameter is not the type of the argument, PostgreSQL does not find the function, so the query casts the value:
+
+```sql
+select * from invoices_of_year(cast(:year as integer))
+```
+
 ## A JSON report
 
 The query is **one** `SELECT` that returns **one row with one value**: the JSON itself. The value may be of the type `json` or `jsonb`, or text that holds JSON. The shape of the JSON is up to the query. Formuvia does not build anything out of the rows: it checks that the value is JSON and shows it as it came, with the keys in the order the query wrote them and every number as the database wrote it.
@@ -147,9 +176,7 @@ Parameters work as in a [SELECT report](#parameters).
 | more than one row, e.g. `select row_to_json(i) from invoice i` | *The JSON report must return one row: gather the rows into one value with json_agg* |
 | text that is not JSON, or text with something after the value | *The report did not return valid JSON (line:column)*, with the line and column where reading stopped |
 
-A second column is not read: only the first column of the row is the JSON. `jsonb_pretty` is not needed, because the page lays the JSON out itself; it changes nothing but the spaces.
-
-A JSON report cannot be run by a [job](/reports#jobs-a-report-that-runs-by-itself) yet.
+A second column is not read: only the first column of the row is the JSON. On the page `jsonb_pretty` is not needed, because the page lays the JSON out itself; it changes nothing but the spaces. A [job](/reports#jobs-a-report-that-runs-by-itself) writes the JSON into the file or the mail exactly as the query gave it, so for a file that a person reads, `jsonb_pretty(...)` around the value gives it lines and indentation. It takes `jsonb`, though, and `jsonb` keeps the keys of an object in an order of its own (shorter keys first), not in the order the query wrote them.
 
 ## A report that changes data
 

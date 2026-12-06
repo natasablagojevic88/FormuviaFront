@@ -82,17 +82,19 @@ A parameter the user may leave empty, a parameter that picks a record of a codeb
 
 ## Jobs: a report that runs by itself
 
-A report does not have to wait for somebody to ask for it. In the row menu of a report stands *Jobs* (not for a JSON report, which a job cannot run yet), and it opens the jobs of that report in a window over the list of reports: every job says when the report runs and what happens to it when it does. *Close* leaves you on the reports of the group. How those jobs have been faring — every one of them, over every report — is read on the [Jobs](/jobs) page, and a job can be run by hand from there.
+A report does not have to wait for somebody to ask for it. In the row menu of a report stands *Jobs*, and it opens the jobs of that report in a window over the list of reports: every job says when the report runs and what happens to it when it does. *Close* leaves you on the reports of the group. How those jobs have been faring — every one of them, over every report — is read on the [Jobs](/jobs) page, and a job can be run by hand from there.
 
 ![The jobs of a report, in a window over the reports of the group](/screenshots/en/report-jobs.png)
 
 *Add* in the head of the window opens the form of a job. The first thing chosen is what the job does, and the form then asks only for what that kind of job needs:
 
-- **Send by mail** — the report goes to one or more addresses. It asks for the address it goes to, the subject, the body, and whether the report stands **in the mail itself** or goes along with it **as a file**. A Jasper report cannot stand in the mail itself, so for it only the file is offered.
+- **Send by mail** — the report goes to one or more addresses. It asks for the address it goes to, the subject, the body, and whether the report stands **in the mail itself** or goes along with it **as a file**. A Jasper report cannot stand in the mail itself, so for it only the file is offered. A JSON report in the mail itself is its JSON, as the query gave it.
 - **Write into a file** — the report is written into a file on the server. It asks for the folder and the name of the file; the folder has to be one the server may write into.
+
+The **name of the file** is written with its extension (`invoices.xlsx`, `invoices.json`): the file gets exactly that name, as the file itself and as the attachment of a mail.
 - **Only run** — the report does its work over the data and nothing comes back. Only a report of the *UPDATE query or procedure* kind can be run that way, and a report of that kind cannot do anything else.
 
-Whenever a file is made — as the file itself or as the attachment of a mail — the **kind of file** is chosen: *Excel*, or *CSV* where the sign between two columns is given as the **separator**. It is only asked for then, and only for a report that is not a Jasper one: a Jasper document is always drawn as a PDF, a report that stands in the mail itself goes out as HTML, and a job that only runs the report makes nothing, so in all three there is no kind of file to choose.
+Whenever a file is made — as the file itself or as the attachment of a mail — the **kind of file** is chosen: *Excel*, or *CSV* where the sign between two columns is given as the **separator**. It is only asked for then, and only for a report of the *SELECT query* kind: a Jasper document is always drawn as a PDF, a JSON report is written as its JSON, a report that stands in the mail itself goes out in the body, and a job that only runs the report makes nothing, so in all of them there is no kind of file to choose.
 
 The rest is the same for every job:
 

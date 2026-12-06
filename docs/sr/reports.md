@@ -82,17 +82,19 @@ Parametar koji korisnik sme da ostavi prazan, parametar koji bira zapis iz šifa
 
 ## Poslovi: izveštaj koji ide sam
 
-Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *Poslovi* (ne i za JSON izveštaj, koji posao još ne može da pokrene) i otvara poslove tog izveštaja u prozoru preko spiska izveštaja: svaki posao kaže kada se izveštaj pokreće i šta se tada s njim radi. *Zatvori* vas ostavlja na izveštajima grupe. Kako ti poslovi prolaze — svi oni, preko svih izveštaja — čita se na strani [Poslovi](/sr/jobs), odakle se posao može i pokrenuti rukom.
+Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *Poslovi* i otvara poslove tog izveštaja u prozoru preko spiska izveštaja: svaki posao kaže kada se izveštaj pokreće i šta se tada s njim radi. *Zatvori* vas ostavlja na izveštajima grupe. Kako ti poslovi prolaze — svi oni, preko svih izveštaja — čita se na strani [Poslovi](/sr/jobs), odakle se posao može i pokrenuti rukom.
 
 ![Poslovi izveštaja, u prozoru preko izveštaja grupe](/screenshots/sr/report-jobs.png)
 
 *Dodaj* u zaglavlju prozora otvara formu posla. Prvo se bira šta posao radi, a forma onda traži samo ono što ta vrsta posla zahteva:
 
-- **Poslati poštom** — izveštaj ide na jednu ili više adresa. Traži adresu na koju ide, naslov, telo poruke i da li izveštaj stoji **u samoj poruci** ili ide uz nju **kao fajl**. Jasper izveštaj ne može da stoji u samoj poruci, pa se za njega nudi samo fajl.
+- **Poslati poštom** — izveštaj ide na jednu ili više adresa. Traži adresu na koju ide, naslov, telo poruke i da li izveštaj stoji **u samoj poruci** ili ide uz nju **kao fajl**. Jasper izveštaj ne može da stoji u samoj poruci, pa se za njega nudi samo fajl. JSON izveštaj u samoj poruci je njegov JSON, kakav ga je upit dao.
 - **Upisati u fajl** — izveštaj se upisuje u fajl na serveru. Traži folder i naziv fajla; folder mora biti onaj u koji server ima pravo da piše.
+
+**Naziv fajla** se piše sa ekstenzijom (`fakture.xlsx`, `fakture.json`): fajl dobija tačno taj naziv, i kao sam fajl i kao prilog poruke.
 - **Samo izvršiti** — izveštaj odradi svoje nad podacima i ništa se ne vraća. Tako se može pokrenuti samo izveštaj vrste *UPDATE upit ili procedura*, a izveštaj te vrste ne može ništa drugo.
 
-Kad god se pravi fajl — i kao sam fajl i kao prilog poruke — bira se **vrsta fajla**: *Excel* ili *CSV*, gde se znak između dve kolone zadaje kao **razdvajač**. Pita se samo tada, i samo za izveštaj koji nije Jasper: Jasper dokument se uvek crta kao PDF, izveštaj koji stoji u samoj poruci ide kao HTML, a posao koji izveštaj samo pokrene ne pravi ništa — ni u jednom od ta tri nema vrste fajla da se bira.
+Kad god se pravi fajl — i kao sam fajl i kao prilog poruke — bira se **vrsta fajla**: *Excel* ili *CSV*, gde se znak između dve kolone zadaje kao **razdvajač**. Pita se samo tada, i samo za izveštaj vrste *SELECT upit*: Jasper dokument se uvek crta kao PDF, JSON izveštaj se upisuje kao svoj JSON, izveštaj koji stoji u samoj poruci ide u telo poruke, a posao koji izveštaj samo pokrene ne pravi ništa — ni u jednom od njih nema vrste fajla da se bira.
 
 Ostalo je isto za svaki posao:
 
