@@ -181,7 +181,7 @@ export class JobsPage {
     if (!row.jobId) {
       return;
     }
-    const data: WebhookDialogData = { jobId: row.jobId, jobName: row.name };
+    const data: WebhookDialogData = { kind: "job", targetId: row.jobId, name: row.name };
     this.dialog.open(WebhookDialog, { width: "720px", data, autoFocus: "first-heading" });
   }
 

@@ -72,7 +72,7 @@ export class ReportJobsDialog {
     if (event.action.key !== WEBHOOK_ACTION) {
       return;
     }
-    const data: WebhookDialogData = { jobId: event.row.id ?? "", jobName: event.row.name ?? "" };
+    const data: WebhookDialogData = { kind: "job", targetId: event.row.id ?? "", name: event.row.name ?? "" };
     this.dialog.open(WebhookDialog, { width: "720px", data, autoFocus: "first-heading" });
   }
 

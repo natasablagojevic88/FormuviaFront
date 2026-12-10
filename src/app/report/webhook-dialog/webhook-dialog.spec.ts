@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import { CERTIFICATE_MAX_BYTES } from "./certificate-file";
-import { WebhookDialog, WebhookRow } from "./webhook-dialog";
+import { WebhookDialog, WebhookDialogData, WebhookRow } from "./webhook-dialog";
 
 const PEM = "-----BEGIN CERTIFICATE-----\nMIIBfDCCASGg\n-----END CERTIFICATE-----\n";
 
 /** The dialog with the server answering every save with what was sent, and every list with no keys. */
-function dialog() {
+function dialog(data: WebhookDialogData = { kind: "job", targetId: "j1", name: "Invoices" }) {
   const post = vi.fn((url: string, body: any) =>
     Promise.resolve(url.includes("/table/") ? { list: [] } : { id: body.id ?? "k2", bearerToken: "secret", ...body }));
   const notify = { success: vi.fn(), error: vi.fn() };
   const view = new WebhookDialog(
-    { jobId: "j1", jobName: "Invoices" },
+    data,
     { close: vi.fn() } as any,
     { open: vi.fn() } as any,
     { post, delete: vi.fn() } as any,
@@ -77,5 +77,26 @@ describe("WebhookDialog certificate", () => {
     expect(plain).toMatch(/^curl -X POST -H "Authorization: Bearer secret" .*\/api\/execute\/webhook\/k1$/);
     expect(view.callCurl({ id: "k1", bearerToken: "secret", useCertificate: true }))
       .toBe(plain.replace("curl -X POST", "curl -X POST --cert ui.webhook.certFile --key ui.webhook.keyFile"));
+  });
+});
+
+describe("WebhookDialog of a process", () => {
+  const process: WebhookDialogData = { kind: "process", targetId: "p1", name: "Approval" };
+
+  it("reads and makes the keys of the process, never of a job", async () => {
+    const { view, post } = dialog(process);
+    expect(post.mock.calls[0][0]).toBe("/api/webhook/table/processes/p1");
+    view.description = "ERP";
+    await view.add();
+    expect(saved(post)[0]).toEqual(["/api/webhook/process",
+      { processId: "p1", description: "ERP", useCertificate: false, certificate: null }]);
+  });
+
+  it("the call ends with a mark where the caller puts the id of the record", () => {
+    const { view } = dialog(process);
+    expect(view.callUrl({ id: "k1", bearerToken: "secret" }))
+      .toMatch(/\/api\/execute\/webhook\/processes\/k1\/ui\.webhook\.recordMark$/);
+    expect(view.textKey("callText")).toBe("ui.webhook.processCallText");
+    expect(dialog().view.textKey("callText")).toBe("ui.webhook.callText");
   });
 });

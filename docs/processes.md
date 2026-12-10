@@ -10,7 +10,7 @@ Processes can be drawn, checked and saved, and a process can be [started on a re
 
 ## The list of processes
 
-The page lists the processes of the table by name, with their start and end procedure. *Add* opens the designer for a new process, *Edit* opens the designer for that one, and ⋯ → *Delete* deletes the process together with all its steps.
+The page lists the processes of the table by name, with their start and end procedure. *Add* opens the designer for a new process, *Edit* opens the designer for that one, and ⋯ → *Delete* deletes the process together with all its steps. ⋯ → *Webhook* holds the keys that start the process from outside the application ([Starting a process from the outside](#starting-a-process-from-the-outside)).
 
 ## The designer
 
@@ -75,6 +75,18 @@ Under the board the designer lists what the server would refuse, all at once: a 
 A process is started on one record, from the ⋯ menu of its row in the table. A process of a subtable is started the same way on one of its rows: open the subtable from the row above it, and the ⋯ menu of each item holds the processes of the subtable. In that menu every process of the table stands under its name. Starting one asks first, and is offered only to someone who may change the record. The start procedure runs, then the first steps; when they are done, the row is drawn again with what they left behind.
 
 While a process runs on a record, that record cannot be changed or deleted by hand, and its procedures cannot be run — the process alone changes it, through the fields its tasks may change. The same process cannot be started twice on the same record before the first run ends; another process of the table, or the same one on another record, can. A process that is running cannot be changed or deleted in the designer.
+
+### Starting a process from the outside
+
+Another program can start a process on a record without logging in, with a **webhook key** of that process. The keys are in the list of processes, ⋯ → *Webhook* on the row of the process, and they are made, described and taken away the same way as the keys of a job ([Running a job from the outside](/jobs#running-a-job-from-the-outside)), a certificate included ([A certificate with the key](/jobs#a-certificate-with-the-key)).
+
+The address of a process key ends with the **id of the record** the process is started on. The dialog writes `RECORD_ID` in its place, and the caller puts the id there; it is the program that calls which knows the record, because it wrote it or reads it:
+
+```
+curl -X POST -H "Authorization: Bearer <key>" https://your-server/api/execute/webhook/processes/<address of the key>/RECORD_ID
+```
+
+Started that way, the process goes exactly as when it is started from the row: the start procedure, the first steps, tasks, mails and notifications. The roles of the table are not asked for, because nobody is logged in: whoever holds the key may start the process, on any record of the table. The rules of the start still hold. A record on which the same process is running is refused, and so is an id that is not a record of the table. Changes the process makes are written into the history of the record without a user.
 
 ## Tasks
 

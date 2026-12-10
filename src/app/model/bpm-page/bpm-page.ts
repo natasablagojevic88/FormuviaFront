@@ -5,14 +5,18 @@ import { Notify } from "../../services/notify";
 import { SendRequest } from "../../services/send-request";
 import { Translate } from "../../services/translate";
 import { ApiRoute } from "../../shared/ApiRoute";
-import { DataTable } from "../../shared/data-table/data-table";
+import { DataTable, RowAction } from "../../shared/data-table/data-table";
 import { DatabaseTable } from "../../shared/database-table";
 import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/confirm-dialog";
 import { GuideStep } from "../../shared/page-guide/page-guide";
 import { ModelNode } from "../model";
+import { WebhookDialog, WebhookDialogData } from "../../report/webhook-dialog/webhook-dialog";
 
 /** From an empty list to a process a record can go through. */
 const STEPS: GuideStep[] = [1, 2, 3].map((n) => ({ title: `ui.bpm.step${n}Title`, text: `ui.bpm.step${n}` }));
+
+/** Key of the item of the row menu that opens the webhook keys of that process. */
+const WEBHOOK_ACTION = "webhook";
 
 /**
  * Processes of one table. The list only names them; a process is drawn and changed in the designer
@@ -31,6 +35,8 @@ export class BpmPage {
   readonly steps = STEPS;
   /** Open while the table has no process yet; unknown until the first page of the list comes. */
   readonly guideOpen = signal<boolean | null>(null);
+  /** The webhook keys belong to one process, so they are reached from the row of that process. */
+  readonly rowActions: RowAction[];
 
   private readonly table = viewChild.required(DataTable);
 
@@ -44,6 +50,7 @@ export class BpmPage {
   ) {
     this.modelId = route.snapshot.paramMap.get("modelId") ?? "";
     this.tableUrl = ApiRoute.bpmModelTable(this.modelId);
+    this.rowActions = [{ key: WEBHOOK_ACTION, label: translate.get("ui.webhook.title"), icon: "fa-solid fa-link" }];
     this.sendRequest.get(ApiRoute.modelId(this.modelId))
       .then((model: ModelNode) => this.modelName.set(model?.name ?? ""));
   }
@@ -63,6 +70,15 @@ export class BpmPage {
 
   edit(row: { id: string }): void {
     this.router.navigate(["/model/bpm", this.modelId, "design", row.id]);
+  }
+
+  /** An item of the row menu: so far only the webhook keys that start that process from the outside. */
+  rowAction(event: { action: RowAction; row: { id?: string; name?: string } }): void {
+    if (event.action.key !== WEBHOOK_ACTION) {
+      return;
+    }
+    const data: WebhookDialogData = { kind: "process", targetId: event.row.id ?? "", name: event.row.name ?? "" };
+    this.dialog.open(WebhookDialog, { width: "720px", data, autoFocus: "first-heading" });
   }
 
   remove(row: { id: string }): void {

@@ -10,7 +10,7 @@ Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene 
 
 ## Spisak procesa
 
-Strana prikazuje procese tabele po nazivu, sa početnom i završnom procedurom. *Dodaj* otvara dizajner za nov proces, *Izmeni* otvara dizajner za taj proces, a ⋯ → *Obriši* briše proces zajedno sa svim njegovim koracima.
+Strana prikazuje procese tabele po nazivu, sa početnom i završnom procedurom. *Dodaj* otvara dizajner za nov proces, *Izmeni* otvara dizajner za taj proces, a ⋯ → *Obriši* briše proces zajedno sa svim njegovim koracima. ⋯ → *Webhook* drži ključeve kojima se proces pokreće izvan aplikacije ([Pokretanje procesa izvan aplikacije](#pokretanje-procesa-izvan-aplikacije)).
 
 ## Dizajner
 
@@ -75,6 +75,18 @@ Ispod table dizajner odjednom nabraja sve što bi server odbio: proces bez serve
 Proces se pokreće nad jednim zapisom, iz ⋯ menija njegovog reda u tabeli. Proces podtabele se pokreće isto, nad jednim njenim redom: otvorite podtabelu iz reda iznad nje, i ⋯ meni svake stavke nosi procese podtabele. U tom meniju svaki proces tabele stoji pod svojim nazivom. Pre pokretanja Formuvia pita, a pokretanje se nudi samo onome ko sme da menja zapis. Izvrši se početna procedura, pa prvi koraci; kad završe, red se ponovo iscrta sa onim što su ostavili.
 
 Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i njegove procedure ne mogu da se pokrenu — menja ga samo proces, kroz polja koja njegovi zadaci smeju da menjaju. Isti proces ne može dvaput da se pokrene nad istim zapisom dok se prvo pokretanje ne završi; drugi proces tabele, ili isti nad drugim zapisom, može. Proces koji traje ne može da se menja ni briše u dizajneru.
+
+### Pokretanje procesa izvan aplikacije
+
+Drugi program može da pokrene proces nad zapisom bez prijave, **webhook ključem** tog procesa. Ključevi su na spisku procesa, ⋯ → *Webhook* u redu procesa, i prave se, opisuju i ukidaju isto kao ključevi posla ([Pokretanje posla izvan aplikacije](/sr/jobs#pokretanje-posla-izvan-aplikacije)), uključujući i sertifikat ([Sertifikat uz ključ](/sr/jobs#sertifikat-uz-kljuc)).
+
+Adresa ključa procesa završava se **id-jem zapisa** nad kojim se proces pokreće. Dijalog na tom mestu piše `ID_ZAPISA`, a onaj ko poziva tu stavlja id; zapis zna program koji poziva, jer ga je on upisao ili ga čita:
+
+```
+curl -X POST -H "Authorization: Bearer <ključ>" https://vas-server/api/execute/webhook/processes/<adresa ključa>/ID_ZAPISA
+```
+
+Tako pokrenut, proces ide isto kao kad se pokrene iz reda: početna procedura, prvi koraci, zadaci, mejlovi i obaveštenja. Uloge tabele se ne traže, jer niko nije prijavljen: ko ima ključ, sme da pokrene proces, nad bilo kojim zapisom tabele. Pravila pokretanja i dalje važe. Odbija se zapis nad kojim isti proces već traje, kao i id koji nije zapis te tabele. Izmene koje proces napravi upisuju se u istoriju zapisa bez korisnika.
 
 ## Zadaci
 

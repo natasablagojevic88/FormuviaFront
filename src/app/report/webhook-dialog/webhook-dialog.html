@@ -2,7 +2,7 @@
   <header class="fd-header">
     <div class="fd-titles">
       <h2 class="fd-title">{{ 'ui.webhook.title' | t }}</h2>
-      <p class="fd-subtitle">{{ data.jobName }}</p>
+      <p class="fd-subtitle">{{ data.name }}</p>
     </div>
     <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
       <i class="fa-solid fa-xmark"></i>
@@ -11,13 +11,17 @@
 
   <div class="fd-body">
     <section class="call">
-      <h3 class="call-title">{{ 'ui.webhook.callTitle' | t }}</h3>
-      <p class="call-text">{{ 'ui.webhook.callText' | t }}</p>
+      <h3 class="call-title">{{ textKey('callTitle') | t }}</h3>
+      <p class="call-text">{{ textKey('callText') | t }}</p>
       <dl class="call-list">
         <dt>{{ 'ui.webhook.method' | t }}</dt>
         <dd><code>POST</code></dd>
         <dt>{{ 'ui.webhook.headerName' | t }}</dt>
         <dd><code>Authorization: Bearer {{ 'ui.webhook.keyMark' | t }}</code></dd>
+        @if (forProcess) {
+          <dt>{{ 'ui.webhook.recordName' | t }}</dt>
+          <dd>{{ 'ui.webhook.recordText' | t }} <code>{{ 'ui.webhook.recordMark' | t }}</code></dd>
+        }
         <dt>{{ 'ui.webhook.bodyName' | t }}</dt>
         <dd>{{ 'ui.webhook.bodyText' | t }}</dd>
       </dl>
@@ -68,7 +72,7 @@
     @if (loading()) {
       <p class="empty">{{ 'ui.loading' | t }}</p>
     } @else if (rows().length === 0) {
-      <p class="empty">{{ 'ui.webhook.empty' | t }}</p>
+      <p class="empty">{{ textKey('empty') | t }}</p>
     } @else {
       <ul class="keys">
         @for (row of rows(); track row.id) {

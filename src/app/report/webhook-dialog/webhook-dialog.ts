@@ -9,14 +9,18 @@ import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/co
 import { DatabaseParameter, DatabaseTable } from "../../shared/database-table";
 import { CERTIFICATE_MAX_BYTES, certificateFingerprint, readCertificateFile } from "./certificate-file";
 
+/** What the keys of the dialog run: a job, or a process started on one record. */
+export type WebhookKind = "job" | "process";
+
 export interface WebhookDialogData {
-  /** Identifier of the job the keys belong to. */
-  jobId: string;
-  /** Name of the job, written in the head of the dialog. */
-  jobName: string;
+  kind: WebhookKind;
+  /** Identifier of the job or of the process the keys belong to. */
+  targetId: string;
+  /** Name of the job or of the process, written in the head of the dialog. */
+  name: string;
 }
 
-/** One webhook key of the job, as the server keeps it (WebhookDTO). */
+/** One webhook key, as the server keeps it (WebhookDTO). */
 export interface WebhookRow {
   id: string;
   bearerToken: string;
@@ -26,13 +30,13 @@ export interface WebhookRow {
   certificate?: string | null;
 }
 
-/** As many keys as fit on one screen; a job never has many, so there is no paging here. */
+/** As many keys as fit on one screen; a job or a process never has many, so there is no paging here. */
 const PAGE_SIZE = 100;
 
 /**
- * The keys that let the outside world run this job. The dialog is the place the user reads the
- * address and the header from, so both are written whole and can be copied; a key is made here and
- * taken away here, and it is only ever shown, never typed.
+ * The keys that let the outside world run this job, or start this process on a record. The dialog is
+ * the place the user reads the address and the header from, so both are written whole and can be
+ * copied; a key is made here and taken away here, and it is only ever shown, never typed.
  */
 @Component({
   selector: "app-webhook-dialog",
@@ -60,16 +64,31 @@ export class WebhookDialog {
     private notify: Notify,
     private translate: Translate
   ) {
+    this.forProcess = data.kind === "process";
     this.load();
+  }
+
+  /** A process key starts the process on a record, so its call says on which one. */
+  readonly forProcess: boolean;
+
+  /**
+   * The text for this kind of key: a few texts speak of the job or of the process, and the process
+   * one is the same key with "process" in front of its last part.
+   */
+  textKey(name: string): string {
+    return this.forProcess ? `ui.webhook.process${name[0].toUpperCase()}${name.slice(1)}` : `ui.webhook.${name}`;
   }
 
   /**
    * The whole address the caller sends the request to. In the build that goes into the WAR together
    * with the backend this is the address of the application itself; a client served from somewhere
-   * else has the address of the backend written in its environment.
+   * else has the address of the backend written in its environment. A process key ends with the id of
+   * the record, which only the caller knows, so a mark stands in its place.
    */
   callUrl(row: WebhookRow): string {
-    return environment.apiUrl + ApiRoute.webhookExecute(row.id);
+    return environment.apiUrl + (this.forProcess
+      ? ApiRoute.webhookExecuteProcess(row.id, this.translate.get("ui.webhook.recordMark"))
+      : ApiRoute.webhookExecute(row.id));
   }
 
   /**
@@ -115,8 +134,8 @@ export class WebhookDialog {
     this.saving.set(true);
     try {
       const certificate = file ? await readCertificateFile(file) : null;
-      const saved: WebhookRow = await this.sendRequest.post(ApiRoute.webhookJob, {
-        jobId: this.data.jobId,
+      const saved: WebhookRow = await this.sendRequest.post(this.saveUrl(), {
+        ...this.target(),
         description: text === "" ? null : text,
         useCertificate: !!file,
         certificate,
@@ -163,13 +182,13 @@ export class WebhookDialog {
   }
 
   /**
-   * The whole key goes back, with its job: the server copies every field onto the stored key, so a
-   * missing jobId would cut it loose from the job. The key itself stays as it was made.
+   * The whole key goes back, with its job or process: the server copies every field onto the stored
+   * key, so a missing jobId or processId would cut it loose. The key itself stays as it was made.
    */
   private async saveKey(row: WebhookRow, useCertificate: boolean, certificate: string | null, message: string): Promise<void> {
-    const saved: WebhookRow = await this.sendRequest.post(ApiRoute.webhookJob, {
+    const saved: WebhookRow = await this.sendRequest.post(this.saveUrl(), {
       id: row.id,
-      jobId: this.data.jobId,
+      ...this.target(),
       description: row.description ?? null,
       useCertificate,
       certificate,
@@ -177,6 +196,15 @@ export class WebhookDialog {
     this.notify.success(this.translate.get(message));
     this.rows.set(this.rows().map((item) => (item.id === row.id ? saved : item)));
     this.workOutFingerprints([saved]);
+  }
+
+  private saveUrl(): string {
+    return this.forProcess ? ApiRoute.webhookProcess : ApiRoute.webhookJob;
+  }
+
+  /** What the key belongs to, as the server takes it; a key has only one of the two. */
+  private target(): { jobId: string } | { processId: string } {
+    return this.forProcess ? { processId: this.data.targetId } : { jobId: this.data.targetId };
   }
 
   /** The chosen file, after the picker is emptied so the same file can be chosen again. */
@@ -206,7 +234,7 @@ export class WebhookDialog {
   remove(row: WebhookRow): void {
     const data: ConfirmDialogData = {
       title: this.translate.get("ui.webhook.deleteTitle"),
-      message: this.translate.get("ui.webhook.deleteConfirm"),
+      message: this.translate.get(this.textKey("deleteConfirm")),
       confirmText: this.translate.get("ui.delete"),
       danger: true,
     };
@@ -236,7 +264,7 @@ export class WebhookDialog {
     const parameter: DatabaseParameter = { pageIndex: 0, pageSize: PAGE_SIZE, filters: [], orders: [] };
     this.loading.set(true);
     this.sendRequest
-      .post(ApiRoute.webhookTableJobs(this.data.jobId), parameter)
+      .post(this.forProcess ? ApiRoute.webhookTableProcesses(this.data.targetId) : ApiRoute.webhookTableJobs(this.data.targetId), parameter)
       .then((table: DatabaseTable<WebhookRow>) => {
         this.rows.set(table.list ?? []);
         this.workOutFingerprints(this.rows());

@@ -385,6 +385,14 @@
     /** A webhook key of a job: without an id a new key is made, with one its description is changed. */
     static readonly webhookJob='/api/webhook/job';
 
+    /** Webhook keys of one process, as a table; the server adds the filter by that process. */
+    static webhookTableProcesses(processId: string): string {
+        return `/api/webhook/table/processes/${processId}`;
+    }
+
+    /** A webhook key of a process: without an id a new key is made, with one its description is changed. */
+    static readonly webhookProcess='/api/webhook/process';
+
     static webhookId(id: string): string {
         return `/api/webhook/${id}`;
     }
@@ -395,6 +403,11 @@
      */
     static webhookExecute(id: string): string {
         return `/api/execute/webhook/${id}`;
+    }
+
+    /** Address that starts a process from the outside on one record; written down for the user, like webhookExecute. */
+    static webhookExecuteProcess(id: string, dataId: string): string {
+        return `/api/execute/webhook/processes/${id}/${dataId}`;
     }
 
     static history(className: string, id: string): string {
