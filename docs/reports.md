@@ -28,7 +28,7 @@ The name and the role are required. Picking the role is the whole of the access 
 
 ⋯ → **Reports** on a group opens the reports of that group. *Back* in the header leads to the list of groups again, exactly as it was left — the same page, the same filters and sorting, with the group gone into still marked.
 
-The list shows the type, the name and the description of every report of the group. *Add* and *Edit* open its form, and ⋯ on the row holds *Parameters*, *History* and *Delete*. The name, the description and the query itself can also be changed straight in the list, the same way as in the groups; for a longer query the form is the more comfortable place.
+The list shows the type, the name and the description of every report of the group. *Add* and *Edit* open its form, and ⋯ on the row holds *Parameters*, *Jobs*, *History* and *Delete*, and for a report that returns JSON also *REST API* ([below](#reading-a-json-report-from-the-outside-rest-api)). The name, the description and the query itself can also be changed straight in the list, the same way as in the groups; for a longer query the form is the more comfortable place.
 
 ### What a report can be
 
@@ -154,6 +154,27 @@ On a phone the two sides go one under another: first what the report asks for, t
 ![The page of a report: the parameters on the left, the answer on the right](/screenshots/en/report-run.png)
 
 ![A JSON report: the invoices of a period as a tree](/screenshots/en/report-json.png)
+
+## Reading a JSON report from the outside (REST API)
+
+A report of the **SELECT query that returns JSON** type can also be read by another system — a web shop, a portal, a program of a partner — without logging in. ⋯ → *REST API* on the row of such a report opens its **keys**; the other types of report do not have this item.
+
+The dialog says how the call is made, and it holds for every key of that report:
+
+| | |
+|---|---|
+| **Request** | `POST` to the address of the key |
+| **Header** | `Authorization: Bearer <key>` |
+| **Body** | a JSON object with the code of each parameter and its value, written as text, e.g. `{"date_from":"2026-01-01"}`; a parameter that is not sent stays empty |
+| **Answer** | the JSON the report makes, the same one its page shows |
+
+*Copy the whole call* gives the call ready for the terminal, with every parameter of the report in the body and `VALUE` in place of each value:
+
+```bash
+curl -X POST -H "Authorization: Bearer <key>" -H "Content-Type: application/json" -d '{"date_from":"VALUE"}' https://your-server/api/execute/rest-api/<address of the key>
+```
+
+The roles of the report are not asked for: no user is logged in, so the key itself is the permission. That is why a key is given only to the system that needs that report, and taken away as soon as it no longer does — from that moment its calls are refused, while the other keys keep working. A key can also carry the certificate of the server that calls with it, the same way as the key of a job (see [A certificate with the key](/jobs#a-certificate-with-the-key)); such a key is let through only when the call comes with that certificate. Every refused call — a wrong address, a wrong key, a missing or another certificate — gets the same answer, so it does not tell which of them was wrong.
 
 ## A report over one record is something else
 

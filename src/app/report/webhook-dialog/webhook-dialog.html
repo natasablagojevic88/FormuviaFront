@@ -1,7 +1,7 @@
 <div class="fd">
   <header class="fd-header">
     <div class="fd-titles">
-      <h2 class="fd-title">{{ 'ui.webhook.title' | t }}</h2>
+      <h2 class="fd-title">{{ (forReport ? 'ui.webhook.reportTitle' : 'ui.webhook.title') | t }}</h2>
       <p class="fd-subtitle">{{ data.name }}</p>
     </div>
     <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
@@ -23,7 +23,13 @@
           <dd>{{ 'ui.webhook.recordText' | t }} <code>{{ 'ui.webhook.recordMark' | t }}</code></dd>
         }
         <dt>{{ 'ui.webhook.bodyName' | t }}</dt>
-        <dd>{{ 'ui.webhook.bodyText' | t }}</dd>
+        @if (forReport) {
+          <dd>{{ 'ui.webhook.reportBodyText' | t }} <code>{{ callBody() }}</code></dd>
+          <dt>{{ 'ui.webhook.answerName' | t }}</dt>
+          <dd>{{ 'ui.webhook.reportAnswerText' | t }}</dd>
+        } @else {
+          <dd>{{ 'ui.webhook.bodyText' | t }}</dd>
+        }
       </dl>
     </section>
 

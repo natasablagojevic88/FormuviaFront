@@ -28,7 +28,7 @@ Naziv i uloga su obavezni. Izborom uloge je pravilo pristupa završeno: ko ima t
 
 ⋯ → **Izveštaji** na grupi otvara izveštaje te grupe. *Nazad* u zaglavlju vodi ponovo na spisak grupa, tačno onakav kakav je ostavljen — ista strana, isti filteri i sortiranje, i grupa u koju se ušlo i dalje označena.
 
-Spisak prikazuje vrstu, naziv i opis svakog izveštaja grupe. *Dodaj* i *Izmeni* otvaraju njegovu formu, a ⋯ na redu nosi *Parametre*, *Istoriju* i *Obriši*. Naziv, opis i sam upit mogu i da se menjaju pravo u spisku, isto kao u grupama; za duži upit je forma udobnija.
+Spisak prikazuje vrstu, naziv i opis svakog izveštaja grupe. *Dodaj* i *Izmeni* otvaraju njegovu formu, a ⋯ na redu nosi *Parametre*, *Poslove*, *Istoriju* i *Obriši*, a za izveštaj koji vraća JSON i *REST API* ([niže](#citanje-json-izvestaja-izvan-aplikacije-rest-api)). Naziv, opis i sam upit mogu i da se menjaju pravo u spisku, isto kao u grupama; za duži upit je forma udobnija.
 
 ### Šta izveštaj može da bude
 
@@ -154,6 +154,27 @@ Na telefonu dve strane idu jedna pod drugu: prvo ono što izveštaj traži, pa o
 ![Strana izveštaja: levo parametri, desno odgovor](/screenshots/sr/report-run.png)
 
 ![JSON izveštaj: fakture jednog perioda kao stablo](/screenshots/sr/report-json.png)
+
+## Čitanje JSON izveštaja izvan aplikacije (REST API)
+
+Izveštaj vrste **SELECT upit koji vraća JSON** može da čita i drugi sistem — veb prodavnica, portal, program partnera — bez prijave. ⋯ → *REST API* na redu takvog izveštaja otvara njegove **ključeve**; ostale vrste izveštaja ovu stavku nemaju.
+
+Dijalog kaže kako se šalje poziv, i to važi za svaki ključ tog izveštaja:
+
+| | |
+|---|---|
+| **Poziv** | `POST` na adresu ključa |
+| **Zaglavlje** | `Authorization: Bearer <ključ>` |
+| **Telo** | JSON objekat sa šifrom svakog parametra i njegovom vrednošću, napisanom kao tekst, npr. `{"datum_od":"2026-01-01"}`; parametar koji se ne pošalje ostaje prazan |
+| **Odgovor** | JSON koji izveštaj napravi, isti koji pokazuje njegova strana |
+
+*Kopiraj ceo poziv* daje poziv spreman za terminal, sa svim parametrima izveštaja u telu i `VREDNOST` umesto svake vrednosti:
+
+```bash
+curl -X POST -H "Authorization: Bearer <ključ>" -H "Content-Type: application/json" -d '{"datum_od":"VREDNOST"}' https://vas-server/api/execute/rest-api/<adresa ključa>
+```
+
+Uloge izveštaja se ne traže: niko nije prijavljen, pa je sam ključ dozvola. Zato se ključ daje samo sistemu kome taj izveštaj treba, i ukida čim mu više ne treba — od tog trenutka njegovi pozivi se odbijaju, a ostali ključevi rade i dalje. Ključ može da nosi i sertifikat servera koji ga koristi, isto kao ključ posla (vidi [Sertifikat uz ključ](/sr/jobs#sertifikat-uz-kljuc)); takav ključ prolazi samo kad poziv dođe sa tim sertifikatom. Svaki odbijen poziv — pogrešna adresa, pogrešan ključ, sertifikat koji nedostaje ili je drugi — dobija isti odgovor, pa ne otkriva šta od toga nije valjalo.
 
 ## Izveštaj nad jednim zapisom je druga stvar
 

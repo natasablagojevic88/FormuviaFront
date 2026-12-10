@@ -377,17 +377,17 @@
         return `/api/job/logs/${id}`;
     }
 
-    /** Webhook keys of one job, as a table; the server adds the filter by that job. */
-    static webhookTableJobs(jobId: string): string {
-        return `/api/webhook/table/jobs/${jobId}`;
+    /** All webhook keys of one job, as a plain list (GET, no paging). */
+    static webhookListJobs(jobId: string): string {
+        return `/api/webhook/list/jobs/${jobId}`;
     }
 
     /** A webhook key of a job: without an id a new key is made, with one its description is changed. */
     static readonly webhookJob='/api/webhook/job';
 
-    /** Webhook keys of one process, as a table; the server adds the filter by that process. */
-    static webhookTableProcesses(processId: string): string {
-        return `/api/webhook/table/processes/${processId}`;
+    /** All webhook keys of one process, as a plain list (GET, no paging). */
+    static webhookListProcesses(processId: string): string {
+        return `/api/webhook/list/processes/${processId}`;
     }
 
     /** A webhook key of a process: without an id a new key is made, with one its description is changed. */
@@ -403,6 +403,23 @@
      */
     static webhookExecute(id: string): string {
         return `/api/execute/webhook/${id}`;
+    }
+
+    /** All REST API keys of one report, as a plain list (GET, no paging). */
+    static restApiListReports(reportId: string): string {
+        return `/api/rest-api/list/reports/${reportId}`;
+    }
+
+    /** A REST API key of a JSON report: without an id a new key is made, with one its description and certificate are changed. */
+    static readonly restApiReport='/api/rest-api/report';
+
+    static restApiId(id: string): string {
+        return `/api/rest-api/${id}`;
+    }
+
+    /** Address another system reads a JSON report from with its key; written down for the user, never called from here. */
+    static executeRestApi(id: string): string {
+        return `/api/execute/rest-api/${id}`;
     }
 
     /** Address that starts a process from the outside on one record; written down for the user, like webhookExecute. */

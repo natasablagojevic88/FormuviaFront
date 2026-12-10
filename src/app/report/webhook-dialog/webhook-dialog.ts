@@ -6,21 +6,23 @@ import { SendRequest } from "../../services/send-request";
 import { Translate } from "../../services/translate";
 import { ApiRoute } from "../../shared/ApiRoute";
 import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/confirm-dialog";
-import { DatabaseParameter, DatabaseTable } from "../../shared/database-table";
 import { CERTIFICATE_MAX_BYTES, certificateFingerprint, readCertificateFile } from "./certificate-file";
 
-/** What the keys of the dialog run: a job, or a process started on one record. */
-export type WebhookKind = "job" | "process";
+/**
+ * What the keys of the dialog are for: running a job, starting a process on one record, or reading
+ * the answer of a JSON report (the REST API of that report).
+ */
+export type WebhookKind = "job" | "process" | "report";
 
 export interface WebhookDialogData {
   kind: WebhookKind;
-  /** Identifier of the job or of the process the keys belong to. */
+  /** Identifier of the job, the process or the report the keys belong to. */
   targetId: string;
-  /** Name of the job or of the process, written in the head of the dialog. */
+  /** Name of the job, the process or the report, written in the head of the dialog. */
   name: string;
 }
 
-/** One webhook key, as the server keeps it (WebhookDTO). */
+/** One key, as the server keeps it (WebhookDTO, or RestApiDTO for a report). */
 export interface WebhookRow {
   id: string;
   bearerToken: string;
@@ -29,9 +31,6 @@ export interface WebhookRow {
   /** Base64 of the DER bytes of the certificate, as the server keeps it after reading it. */
   certificate?: string | null;
 }
-
-/** As many keys as fit on one screen; a job or a process never has many, so there is no paging here. */
-const PAGE_SIZE = 100;
 
 /**
  * The keys that let the outside world run this job, or start this process on a record. The dialog is
@@ -55,6 +54,8 @@ export class WebhookDialog {
   readonly certificateFile = signal<File | null>(null);
   /** SHA-256 of the certificate of each key, by the id of the key; it is worked out in the browser. */
   readonly fingerprints = signal<Record<string, string | undefined>>({});
+  /** Codes of the parameters of the report, so the body of the call can be written out for the caller. */
+  readonly parameterCodes = signal<string[]>([]);
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: WebhookDialogData,
@@ -65,18 +66,22 @@ export class WebhookDialog {
     private translate: Translate
   ) {
     this.forProcess = data.kind === "process";
+    this.forReport = data.kind === "report";
     this.load();
   }
 
   /** A process key starts the process on a record, so its call says on which one. */
   readonly forProcess: boolean;
+  /** A report key reads the answer of the report, so its call carries the parameters and gets JSON back. */
+  readonly forReport: boolean;
 
   /**
-   * The text for this kind of key: a few texts speak of the job or of the process, and the process
-   * one is the same key with "process" in front of its last part.
+   * The text for this kind of key: a few texts speak of the job, the process or the report, and the
+   * process and report ones are the same key with the kind in front of its last part.
    */
   textKey(name: string): string {
-    return this.forProcess ? `ui.webhook.process${name[0].toUpperCase()}${name.slice(1)}` : `ui.webhook.${name}`;
+    const kind = this.data.kind === "job" ? "" : this.data.kind;
+    return kind ? `ui.webhook.${kind}${name[0].toUpperCase()}${name.slice(1)}` : `ui.webhook.${name}`;
   }
 
   /**
@@ -86,9 +91,21 @@ export class WebhookDialog {
    * the record, which only the caller knows, so a mark stands in its place.
    */
   callUrl(row: WebhookRow): string {
+    if (this.forReport) {
+      return environment.apiUrl + ApiRoute.executeRestApi(row.id);
+    }
     return environment.apiUrl + (this.forProcess
       ? ApiRoute.webhookExecuteProcess(row.id, this.translate.get("ui.webhook.recordMark"))
       : ApiRoute.webhookExecute(row.id));
+  }
+
+  /**
+   * The body of the call of a report: every parameter of the report with a mark in place of its value,
+   * which the caller fills in. A report without parameters gets an empty object.
+   */
+  callBody(): string {
+    const mark = this.translate.get("ui.webhook.valueMark");
+    return JSON.stringify(Object.fromEntries(this.parameterCodes().map((code) => [code, mark])));
   }
 
   /**
@@ -100,7 +117,8 @@ export class WebhookDialog {
     const certificate = row.useCertificate
       ? ` --cert ${this.translate.get("ui.webhook.certFile")} --key ${this.translate.get("ui.webhook.keyFile")}`
       : "";
-    return `curl -X POST${certificate} -H "Authorization: Bearer ${row.bearerToken}" ${this.callUrl(row)}`;
+    const body = this.forReport ? ` -H "Content-Type: application/json" -d '${this.callBody()}'` : "";
+    return `curl -X POST${certificate} -H "Authorization: Bearer ${row.bearerToken}"${body} ${this.callUrl(row)}`;
   }
 
   copy(text: string): void {
@@ -182,8 +200,9 @@ export class WebhookDialog {
   }
 
   /**
-   * The whole key goes back, with its job or process: the server copies every field onto the stored
-   * key, so a missing jobId or processId would cut it loose. The key itself stays as it was made.
+   * The whole key goes back, with its job, process or report: the server copies every field onto the
+   * stored key, so a missing jobId, processId or reportId would cut it loose. The key itself stays as
+   * it was made.
    */
   private async saveKey(row: WebhookRow, useCertificate: boolean, certificate: string | null, message: string): Promise<void> {
     const saved: WebhookRow = await this.sendRequest.post(this.saveUrl(), {
@@ -199,12 +218,26 @@ export class WebhookDialog {
   }
 
   private saveUrl(): string {
-    return this.forProcess ? ApiRoute.webhookProcess : ApiRoute.webhookJob;
+    switch (this.data.kind) {
+      case "report":
+        return ApiRoute.restApiReport;
+      case "process":
+        return ApiRoute.webhookProcess;
+      default:
+        return ApiRoute.webhookJob;
+    }
   }
 
-  /** What the key belongs to, as the server takes it; a key has only one of the two. */
-  private target(): { jobId: string } | { processId: string } {
-    return this.forProcess ? { processId: this.data.targetId } : { jobId: this.data.targetId };
+  /** What the key belongs to, as the server takes it; a key belongs to one thing only. */
+  private target(): { jobId: string } | { processId: string } | { reportId: string } {
+    switch (this.data.kind) {
+      case "report":
+        return { reportId: this.data.targetId };
+      case "process":
+        return { processId: this.data.targetId };
+      default:
+        return { jobId: this.data.targetId };
+    }
   }
 
   /** The chosen file, after the picker is emptied so the same file can be chosen again. */
@@ -247,7 +280,7 @@ export class WebhookDialog {
         }
         this.saving.set(true);
         this.sendRequest
-          .delete(ApiRoute.webhookId(row.id))
+          .delete(this.forReport ? ApiRoute.restApiId(row.id) : ApiRoute.webhookId(row.id))
           .then(() => {
             this.notify.success(this.translate.get("ui.deleted"));
             this.rows.set(this.rows().filter((item) => item.id !== row.id));
@@ -261,14 +294,30 @@ export class WebhookDialog {
   }
 
   private load(): void {
-    const parameter: DatabaseParameter = { pageIndex: 0, pageSize: PAGE_SIZE, filters: [], orders: [] };
     this.loading.set(true);
+    if (this.forReport) {
+      this.sendRequest
+        .get(ApiRoute.reportPreview(this.data.targetId))
+        .then((info: { parameters?: { code: string }[] }) =>
+          this.parameterCodes.set((info?.parameters ?? []).map((parameter) => parameter.code)));
+    }
     this.sendRequest
-      .post(this.forProcess ? ApiRoute.webhookTableProcesses(this.data.targetId) : ApiRoute.webhookTableJobs(this.data.targetId), parameter)
-      .then((table: DatabaseTable<WebhookRow>) => {
-        this.rows.set(table.list ?? []);
+      .get(this.listUrl())
+      .then((list: WebhookRow[]) => {
+        this.rows.set(list ?? []);
         this.workOutFingerprints(this.rows());
       })
       .finally(() => this.loading.set(false));
+  }
+
+  private listUrl(): string {
+    switch (this.data.kind) {
+      case "report":
+        return ApiRoute.restApiListReports(this.data.targetId);
+      case "process":
+        return ApiRoute.webhookListProcesses(this.data.targetId);
+      default:
+        return ApiRoute.webhookListJobs(this.data.targetId);
+    }
   }
 }

@@ -11,6 +11,7 @@ import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/co
 import { DataTable, RowAction } from "../../shared/data-table/data-table";
 import { DatabaseColumn, DatabaseTable } from "../../shared/database-table";
 import { ReportDialog, ReportDialogData } from "../report-dialog/report-dialog";
+import { WebhookDialog, WebhookDialogData } from "../webhook-dialog/webhook-dialog";
 
 @Component({
   selector: "app-reports-page",
@@ -24,7 +25,10 @@ export class ReportsPage {
   /** A row added straight in the list belongs to the group the page is showing. */
   readonly newRowValues: Record<string, string>;
   readonly groupName = signal("");
-  /** The row menu of a report leads to the parameters and to the jobs of that report. */
+  /**
+   * The row menu of a report leads to the parameters and to the jobs of that report, and a JSON report
+   * also to the keys with which another system reads it (REST API).
+   */
   readonly rowActions: RowAction[] = [];
   readonly title = signal("");
   private allColumns: DatabaseColumn[] = [];
@@ -52,6 +56,13 @@ export class ReportsPage {
       label: this.translate.get("ui.reports.jobs"),
       icon: "fa-solid fa-clock-rotate-left",
     });
+    this.rowActions.push({
+      key: "restApi",
+      label: this.translate.get("ui.reports.restApi"),
+      icon: "fa-solid fa-plug",
+      // the server makes keys only for a report of the JSON kind, so the others do not offer it
+      shownFor: (row: { type?: string }) => row.type === "JSON",
+    });
     this.loadGroup();
   }
 
@@ -66,11 +77,16 @@ export class ReportsPage {
   }
 
   /**
-   * Which of the two the row menu asks for. Both open over the list (asked for: modals, not pages),
+   * Which item of the row menu was chosen. Both open over the list (asked for: modals, not pages),
    * so closing one leaves the list as it was, with the report marked.
    */
   openAction(action: RowAction, row: { id: string; name?: string }): void {
     this.table().selectRow(row);
+    if (action.key === "restApi") {
+      const keys: WebhookDialogData = { kind: "report", targetId: row.id, name: row.name ?? "" };
+      this.dialog.open(WebhookDialog, { width: "720px", data: keys, autoFocus: "first-heading" });
+      return;
+    }
     const data: ReportParametersDialogData & ReportJobsDialogData = { reportId: row.id, reportName: row.name };
     const options = { width: "1040px", data, autoFocus: "first-heading" as const };
     if (action.key === "jobs") {
