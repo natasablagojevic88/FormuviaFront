@@ -10,10 +10,11 @@ import { Role } from "../../administration/app-user-dialog/app-user-dialog";
 import { ReportType } from "../report-dialog/report-dialog";
 
 /**
- * What the job does when it runs: sends the report by mail, only runs it, or writes it to a file;
- * a job of a table reads filled-in templates from a folder and imports them (IMPORT_FILE).
+ * What the job does when it runs: sends the report by mail, only runs it, writes it to a file, or
+ * publishes a JSON report as one message to RabbitMQ; a job of a table reads filled-in templates from
+ * a folder and imports them (IMPORT_FILE).
  */
-export type JobType = "SEND_MAIL" | "EXECUTE" | "EXPORT_FILE" | "IMPORT_FILE";
+export type JobType = "SEND_MAIL" | "EXECUTE" | "EXPORT_FILE" | "IMPORT_FILE" | "RABBITMQ_SEND";
 
 /** Whether the report stands in the mail itself or goes along as a file. */
 export type JobOutputType = "INLINE" | "ATTACHMENT";
@@ -42,6 +43,10 @@ export interface JobItem {
   roleId?: string | null;
   smtpId?: string | null;
   errorReceive?: string | null;
+  /** Where a RABBITMQ_SEND job publishes: the server, its exchange and the routing key. */
+  rabbitServerId?: string | null;
+  rabbitExchange?: string | null;
+  rabbitRoute?: string | null;
   jobCronId?: string | null;
 }
 
@@ -82,8 +87,8 @@ export interface JobDialogData {
   job?: JobItemRow;
 }
 
-/** Mail servers offered without the column carrying a list of its own. */
-const SMTP_PAGE_SIZE = 200;
+/** Mail and RabbitMQ servers offered without the column carrying a list of its own. */
+const SERVER_PAGE_SIZE = 200;
 
 /** The cron of the row, under the names the server sends it with. */
 function cronFromRow(row?: JobItemRow): CronValue {
@@ -154,15 +159,19 @@ export class JobDialog implements OnInit {
 
   private readonly roles = signal<Role[]>([]);
   private readonly smtps = signal<SelectOption[]>([]);
+  private readonly rabbits = signal<SelectOption[]>([]);
 
   /**
    * What the job may do follows the kind of the report: a report that works over the data is only
-   * run, and one that shows data is sent by mail or written into a file (the server asks the same).
+   * run, one that shows data is sent by mail or written into a file, and only a JSON report can also
+   * go to RabbitMQ (the server asks the same).
    */
   readonly jobTypeOptions = computed<SelectOption[]>(() => {
-    const allowed: JobType[] = this.data.reportType === "EXECUTE"
+    const type = this.data.reportType;
+    const allowed: JobType[] = type === "EXECUTE"
       ? ["EXECUTE"]
-      : this.data.reportType ? ["SEND_MAIL", "EXPORT_FILE"] : ["SEND_MAIL", "EXECUTE", "EXPORT_FILE"];
+      : type === "JSON" ? ["SEND_MAIL", "EXPORT_FILE", "RABBITMQ_SEND"]
+        : type ? ["SEND_MAIL", "EXPORT_FILE"] : ["SEND_MAIL", "EXECUTE", "EXPORT_FILE"];
     return this.optionsOf("jobType").filter((option) => allowed.includes(option.value as JobType));
   });
 
@@ -181,6 +190,11 @@ export class JobDialog implements OnInit {
     return fromColumn.length ? fromColumn : this.smtps();
   });
 
+  readonly rabbitOptions = computed<SelectOption[]>(() => {
+    const fromColumn = this.optionsOf("rabbitServerId");
+    return fromColumn.length ? fromColumn : this.rabbits();
+  });
+
   /** A job of a table: it reads filled-in templates from a folder and imports them into that table. */
   get isImport(): boolean {
     return !!this.data.modelId;
@@ -191,6 +205,9 @@ export class JobDialog implements OnInit {
 
   /** The report is written into a file on the server. */
   readonly isFile = computed(() => this.jobType() === "EXPORT_FILE");
+
+  /** The JSON of the report goes to RabbitMQ as one message: it needs a server, an exchange and a routing key. */
+  readonly isRabbit = computed(() => this.jobType() === "RABBITMQ_SEND");
 
   /**
    * A job that sends nothing by itself still sends the word about an error, and that mail needs a
@@ -259,15 +276,25 @@ export class JobDialog implements OnInit {
     this.sendRequest.get(ApiRoute.appuserAllRoles)
       .then((roles: Role[]) => this.roles.set(roles ?? []));
 
-    if (this.optionsOf("smtpId").length) {
-      // the column already carries the mail servers (@ComboboxList on the server)
+    // the columns usually carry the servers already (@ComboboxList on the server); otherwise they are read
+    const loads: Promise<unknown>[] = [];
+    if (!this.optionsOf("smtpId").length) {
+      loads.push(this.servers(ApiRoute.smtpTable).then((options) => this.smtps.set(options)));
+    }
+    if (!this.isImport && this.data.reportType === "JSON" && !this.optionsOf("rabbitServerId").length) {
+      loads.push(this.servers(ApiRoute.rabbitmqServerTable).then((options) => this.rabbits.set(options)));
+    }
+    if (!loads.length) {
       return;
     }
     this.loading.set(true);
-    this.sendRequest.post(ApiRoute.smtpTable, { pageIndex: 0, pageSize: SMTP_PAGE_SIZE, filters: [], orders: [] })
+    Promise.all(loads).finally(() => this.loading.set(false));
+  }
+
+  private servers(url: string): Promise<SelectOption[]> {
+    return this.sendRequest.post(url, { pageIndex: 0, pageSize: SERVER_PAGE_SIZE, filters: [], orders: [] })
       .then((table: DatabaseTable<{ id: string; name: string }>) =>
-        this.smtps.set((table?.list ?? []).map((smtp) => ({ value: smtp.id, label: smtp.name }))))
-      .finally(() => this.loading.set(false));
+        (table?.list ?? []).map((server) => ({ value: server.id, label: server.name })));
   }
 
   jobTypeChanged(jobType: JobType | null): void {
@@ -284,8 +311,13 @@ export class JobDialog implements OnInit {
     if (jobType !== "EXPORT_FILE") {
       this.job.filePath = null;
     }
-    if (jobType === "EXECUTE") {
-      // the report only does its work over the data: nothing comes out of it, so no file is made
+    if (jobType !== "RABBITMQ_SEND") {
+      this.job.rabbitServerId = null;
+      this.job.rabbitExchange = null;
+      this.job.rabbitRoute = null;
+    }
+    if (jobType === "EXECUTE" || jobType === "RABBITMQ_SEND") {
+      // nothing is made into a file: the report only works over the data, or its JSON is the message
       this.clearFile();
     }
   }
@@ -330,6 +362,10 @@ export class JobDialog implements OnInit {
         return false;
       }
     }
+    if (this.isRabbit()
+      && (!this.job.rabbitServerId || !this.job.rabbitExchange?.trim() || !this.job.rabbitRoute?.trim())) {
+      return false;
+    }
     if (this.needsErrorSmtp() && !this.job.smtpId) {
       return false;
     }
@@ -369,6 +405,14 @@ export class JobDialog implements OnInit {
       // a job that makes no file carries no name of one either
       job["fileName"] = null;
     }
+    if (this.isRabbit()) {
+      job["rabbitExchange"] = this.job.rabbitExchange?.trim();
+      job["rabbitRoute"] = this.job.rabbitRoute?.trim();
+    } else {
+      job["rabbitServerId"] = null;
+      job["rabbitExchange"] = null;
+      job["rabbitRoute"] = null;
+    }
     if (!this.needsExportType()) {
       // no kind of file is chosen here, so neither it nor the separator goes along, even if an
       // older row of the job was saved with them
@@ -403,6 +447,9 @@ export class JobDialog implements OnInit {
       jobOutputType: null,
       exportType: null,
       csvDelimiter: null,
+      rabbitServerId: null,
+      rabbitExchange: null,
+      rabbitRoute: null,
       jobCronId: this.data.job?.jobCronId ?? null,
       ...cronToDto(this.cron),
     };

@@ -34,6 +34,14 @@
         return `/api/smtp/test-mail/${smtpId}`;
     }
 
+    /** RabbitMQ servers the application connects to: insert when the id is empty, otherwise update. */
+    static readonly rabbitmqServer='/api/rabbitmq-server';
+    static readonly rabbitmqServerTable='/api/rabbitmq-server/table';
+
+    static rabbitmqServerId(id: string): string {
+        return `/api/rabbitmq-server/${id}`;
+    }
+
     /** Groups of users for the steps of processes: insert when the id is empty, otherwise update. */
     static readonly bpmGroup='/api/bpm-group';
     static readonly bpmGroupTable='/api/bpm-group/table';

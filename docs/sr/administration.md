@@ -1,6 +1,6 @@
 # Administracija
 
-Ekrani pod *Administracijom* odlučuju ko ulazi u Formuviu i šta sme kad uđe — **Korisnici** i **Uloge** — i drže podešavanja same aplikacije, kao što su **serveri za poštu** preko kojih šalje.
+Ekrani pod *Administracijom* odlučuju ko ulazi u Formuviu i šta sme kad uđe — **Korisnici** i **Uloge** — i drže podešavanja same aplikacije, kao što su **serveri za poštu** preko kojih šalje i **RabbitMQ serveri** sa kojima se povezuje.
 
 Korisnici, uloge i grupe korisnika za procese su obični ekrani sa tabelom, pa sve iz [Rada sa tabelama](/sr/tables) — filtriranje, sortiranje, istorija, export u Excel — važi i za njih.
 
@@ -73,6 +73,23 @@ Lozinka se samo upisuje: sa servera nikad ne izlazi, pa je polje prazno svaki pu
 U ⋯ meniju reda stoji **Probna pošta**. Traži jednu adresu i aplikacija preko tog servera pošalje jednu jedinu poruku. Ako poruka stigne, podešavanja su dobra.
 
 Ako server ne primi poruku, crvena poruka nosi ono što je sam server rekao — najčešće se svede na pogrešan port, pogrešnu vrstu zaštite ili korisničko ime i lozinku koje server nije prihvatio. Svaka proba se upisuje na serveru, i uspela i neuspela, zajedno sa razlogom.
+
+## RabbitMQ serveri
+
+*Administracija / RabbitMQ serveri* čuva RabbitMQ servere sa kojima se Formuvia povezuje. RabbitMQ je posrednik za poruke: jedan sistem u njemu ostavi poruku, a drugi je preuzme kad je spreman. To je obična tabelarna strana, pa pretraga, sortiranje, strane, istorija i izvoz u Excel rade kao i svuda.
+
+*Dodaj* traži ono što da administrator RabbitMQ-a:
+
+- **Naziv** — kako se server zove unutar Formuvie. Dva servera ne mogu nositi isti naziv.
+- **Server** — adresa servera, na primer `rabbitmq.example.com`, ili `localhost` kad radi na istoj mašini.
+- **Šifrovana veza (TLS)** — uključuje se kad se do servera ide preko mreže, a server prima šifrovane veze. Bez nje korisnik, lozinka i svaka poruka putuju kao običan tekst.
+- **Port** — obično 5672, a 5671 uz šifrovanu vezu. Prekidač iznad sam menja uobičajeni port; port upisan rukom ostaje kakav jeste.
+- **Virtual host** — deo servera u kome korisnik radi; `/` kad server ima samo podrazumevani.
+- **Korisničko ime** i **Lozinka** — korisnik napravljen za Formuviju na RabbitMQ serveru.
+
+Lozinka se samo upisuje: sa servera nikad ne izlazi, pa je polje prazno svaki put kad se forma otvori. Ostavljena prazna pri izmeni, sačuvana lozinka ostaje kakva je; nov server mora da je ima.
+
+![Dijalog Nov RabbitMQ server](/screenshots/sr/rabbit-server-dialog.png)
 
 ## Promena sopstvene lozinke
 

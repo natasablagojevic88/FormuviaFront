@@ -95,6 +95,30 @@
           </div>
         }
 
+        @if (isRabbit()) {
+          <div class="fd-field fd-field-wide">
+            <span class="fd-label fd-required">{{ label('rabbitServerId') }}</span>
+            <app-search-select [options]="rabbitOptions()" [(ngModel)]="job.rabbitServerId"
+              [ngModelOptions]="{ standalone: true }" icon="fa-solid fa-right-left"
+              [placeholder]="label('rabbitServerId')" [ariaLabel]="label('rabbitServerId')" />
+            <span class="fd-help">{{ 'ui.reportJobs.rabbitServerIdHint' | t }}</span>
+          </div>
+
+          <div class="fd-field">
+            <label class="fd-label fd-required" for="rabbitExchange">{{ label('rabbitExchange') }}</label>
+            <input id="rabbitExchange" name="rabbitExchange" class="fd-input code" [(ngModel)]="job.rabbitExchange"
+              autocomplete="off" spellcheck="false" placeholder="accounting" required />
+            <span class="fd-help">{{ 'ui.reportJobs.rabbitExchangeHint' | t }}</span>
+          </div>
+
+          <div class="fd-field">
+            <label class="fd-label fd-required" for="rabbitRoute">{{ label('rabbitRoute') }}</label>
+            <input id="rabbitRoute" name="rabbitRoute" class="fd-input code" [(ngModel)]="job.rabbitRoute"
+              autocomplete="off" spellcheck="false" placeholder="invoice.created" required />
+            <span class="fd-help">{{ 'ui.reportJobs.rabbitRouteHint' | t }}</span>
+          </div>
+        }
+
         @if (isFile()) {
           <div class="fd-field fd-field-wide">
             <label class="fd-label fd-required" for="filePath">{{ label('filePath') }}</label>

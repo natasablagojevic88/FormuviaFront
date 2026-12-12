@@ -1,0 +1,80 @@
+<form class="fd" (ngSubmit)="save()">
+  <header class="fd-header">
+    <div class="fd-titles">
+      <h2 class="fd-title">{{ (isNew ? 'ui.rabbitServer.addTitle' : 'ui.rabbitServer.editTitle') | t }}</h2>
+      <p class="fd-subtitle">{{ 'ui.rabbitServer.formSubtitle' | t }}</p>
+    </div>
+    <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </header>
+
+  <div class="fd-body">
+    @if (loading()) {
+      <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+    } @else {
+      <div class="fd-grid">
+        <div class="fd-field">
+          <label class="fd-label fd-required" for="name">{{ label('name') }}</label>
+          <input id="name" name="name" class="fd-input" [(ngModel)]="server.name" autocomplete="off" required />
+          <span class="fd-help">{{ 'ui.rabbitServer.nameHint' | t }}</span>
+        </div>
+
+        <div class="fd-field">
+          <label class="fd-label fd-required" for="host">{{ label('host') }}</label>
+          <input id="host" name="host" class="fd-input" [(ngModel)]="server.host" autocomplete="off" required />
+          <span class="fd-help">{{ 'ui.rabbitServer.hostHint' | t }}</span>
+        </div>
+
+        <div class="fd-field">
+          <span class="fd-label">{{ label('useTls') }}</span>
+          <label class="switch">
+            <input type="checkbox" name="useTls" [ngModel]="server.useTls" (ngModelChange)="setTls($event)" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span class="switch-text">{{ (server.useTls ? 'ui.yes' : 'ui.no') | t }}</span>
+          </label>
+          <span class="fd-help">{{ 'ui.rabbitServer.tlsHint' | t }}</span>
+        </div>
+
+        <div class="fd-field">
+          <label class="fd-label fd-required" for="port">{{ label('port') }}</label>
+          <input id="port" name="port" type="number" min="1" max="65535" step="1" class="fd-input"
+            [(ngModel)]="server.port" autocomplete="off" required />
+          <span class="fd-help">{{ 'ui.rabbitServer.portHint' | t }}</span>
+        </div>
+
+        <div class="fd-field">
+          <label class="fd-label fd-required" for="virtualHost">{{ label('virtualHost') }}</label>
+          <input id="virtualHost" name="virtualHost" class="fd-input" [(ngModel)]="server.virtualHost"
+            autocomplete="off" required />
+          <span class="fd-help">{{ 'ui.rabbitServer.virtualHostHint' | t }}</span>
+        </div>
+
+        <div class="fd-field">
+          <label class="fd-label fd-required" for="username">{{ label('username') }}</label>
+          <input id="username" name="username" class="fd-input" [(ngModel)]="server.username"
+            autocomplete="off" required />
+          <span class="fd-help">{{ 'ui.rabbitServer.usernameHint' | t }}</span>
+        </div>
+
+        <div class="fd-field">
+          <label class="fd-label" [class.fd-required]="isNew" for="password">{{ label('password') }}</label>
+          <input id="password" name="password" type="password" class="fd-input" [(ngModel)]="server.password"
+            autocomplete="new-password" [required]="isNew" />
+          <span class="fd-help">{{ (isNew ? 'ui.rabbitServer.passwordHint' : 'ui.rabbitServer.passwordKept') | t }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <footer class="fd-footer">
+    <span class="fd-hint">{{ 'ui.requiredFieldsMarked' | t }}</span>
+    <div class="fd-actions">
+      <button type="button" class="fd-button fd-button-secondary" (click)="close()">{{ 'ui.cancel' | t }}</button>
+      <button type="submit" class="fd-button fd-button-primary" [disabled]="!canSave()">
+        <i class="fa-solid" [class.fa-floppy-disk]="!saving()" [class.fa-spinner]="saving()" [class.fa-spin]="saving()"></i>
+        {{ 'ui.save' | t }}
+      </button>
+    </div>
+  </footer>
+</form>

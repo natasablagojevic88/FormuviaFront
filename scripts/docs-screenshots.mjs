@@ -95,6 +95,7 @@ function data(lang) {
       { icon: "fa-solid fa-sitemap", name: text("menu.model"), url: "/model", children: [] },
       { icon: "fa-solid fa-file-invoice", name: text("menu.reports"), url: "/report-group", children: [] },
       { icon: "fa-solid fa-envelope", name: text("menu.smtp"), url: "/smtp", children: [] },
+      { icon: "fa-solid fa-right-left", name: text("menu.rabbitServer"), url: "/rabbitmq-server", children: [] },
     ] },
     { icon: "fa-solid fa-calculator", name: tr("Accounting", "Knjigovodstvo"), children: [
       { icon: "fa-solid fa-file-invoice-dollar", name: tr("Invoices", "Fakture"), url: "/preview/model/m1", children: [] },
@@ -226,11 +227,25 @@ function data(lang) {
         url: i % 3 ? "task/t" + i : "",
       })), { total: 20 }),
     // the jobs of the report Turnover by partner, the same two the Jobs page shows for it
-    jobTable: table("JobItemDTO", [["id", "UUID", "h"], ["name", "STRING"], ["active", "BOOLEAN"]], [
-      { id: "jb1", name: tr("Daily turnover to the management", "Dnevni promet upravi"), active: true },
-      { id: "jb4", name: tr("Unpaid invoices to accounting", "Neplaćene fakture knjigovodstvu"), active: false },
-    ]),
+    jobTable: (() => {
+      const t = table("JobItemDTO", [["id", "UUID", "h"], ["name", "STRING"], ["active", "BOOLEAN"]], [
+        { id: "jb1", name: tr("Daily turnover to the management", "Dnevni promet upravi"), active: true },
+        { id: "jb4", name: tr("Unpaid invoices to accounting", "Neplaćene fakture knjigovodstvu"), active: false },
+      ]);
+      t.allColumns.filter((one) => one.fieldName === "jobType").forEach((one) => (one.listOfValues =
+        ["SEND_MAIL", "EXECUTE", "EXPORT_FILE", "RABBITMQ_SEND"].map((value) => ({ value, option: text("JobType." + value) }))));
+      return t;
+    })(),
+    // the same reports with the first one a JSON report, for the job that sends it to RabbitMQ
+    jsonReportTable: (() => {
+      const t = table("ReportDTO", [["id", "UUID", "h"], ["reportGroupId", "UUID", "h"], ["type", "STRING", "r"], ["name", "STRING"], ["description", "STRING"]],
+        reports.map((one, i) => (i ? one : { ...one, type: "JSON", name: tr("Unsent invoices", "Neposlate fakture"), description: tr("Invoices not yet sent to accounting, as JSON", "Fakture koje još nisu poslate knjigovodstvu, kao JSON") })));
+      t.column.concat(t.allColumns).filter((one) => one.fieldName === "type").forEach((one) => (one.listOfValues = ["SQL", "JSON", "EXECUTE", "JASPER"].map(reportType)));
+      return t;
+    })(),
     groupTable: table("BpmGroupDTO", [["id", "UUID", "hr"], ["name", "STRING"]], groups, { className: "BpmGroupDTO" }),
+    rabbitServerTable: table("RabbitServerDTO", [["id", "UUID", "h"], ["name", "STRING"], ["host", "STRING"], ["port", "INTEGER"], ["virtualHost", "STRING"], ["username", "STRING"]],
+      [{ id: "q1", name: tr("Accounting", "Knjigovodstvo"), host: "rabbitmq.example.com", port: 5671, virtualHost: "/", username: "formuvia" }]),
     smtpTable: table("SmtpDTO", [["id", "UUID", "h"], ["name", "STRING"], ["sender", "STRING"], ["host", "STRING"], ["port", "INTEGER"], ["auth", "BOOLEAN"]], smtps, { className: "SmtpDTO" }),
     processTable: table("BpmModelDTO", [["id", "UUID", "h"], ["name", "STRING"]], [{ id: "p1", name: process.name }]),
     reportInfo: {
@@ -356,6 +371,7 @@ const SHOTS = [
   { name: "user-dialog", route: "/users", act: [["click", ".edit-button"]], clip: "dialog", tall: true },
   { name: "process-group-dialog", route: "/bpm-group", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   { name: "mail-server-dialog", route: "/smtp", act: [["click", ".add-button"]], clip: "dialog", tall: true },
+  { name: "rabbit-server-dialog", route: "/rabbitmq-server", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   { name: "model-tree", route: "/model", act: [EXPAND_TREE, ["click", ".node:has(.node-icon.table) .more-button"]] },
   { name: "model-add-menu", route: "/model", act: [["click", ".node:has(.node-icon.root) .add-child"]], clip: "dialog" },
   { name: "model-add-table", route: "/model", act: [EXPAND_TREE, ["click", ".node:has(.node-icon.menu) .add-child"]], clip: "dialog", height: 1300 },
@@ -371,6 +387,17 @@ const SHOTS = [
   { name: "job-schedule", route: "/report-group/g1", height: 1400, clip: "app-cron-picker", pad: 24,
     act: [["click", ".more-button"], ["click", ".row-menu button:has(.fa-clock-rotate-left)"],
       ["click", "app-list-dialog .add-button"], ["js", "document.querySelector('app-cron-picker')?.scrollIntoView({ block: 'center' })"]] },
+  // a job that sends a JSON report to RabbitMQ, filled in the way the receiver gave it
+  { name: "job-rabbit", route: "/report-group/g1", clip: "dialog", tall: true,
+    routes: (d) => ({ "POST /api/report/table/g1": d.jsonReportTable, "GET /api/report/r1": d.jsonReportTable.list[0] }),
+    act: [["click", ".more-button"], ["click", ".row-menu button:has(.fa-clock-rotate-left)"], ["click", "app-list-dialog .add-button"],
+      ["js", `const c = ng.getComponent(document.querySelector('app-job-dialog'));
+        const en = localStorage.getItem('formuvia.language') === 'en-US';
+        c.job.name = en ? 'Unsent invoices to accounting' : 'Neposlate fakture knjigovodstvu';
+        c.jobTypeChanged('RABBITMQ_SEND');
+        Object.assign(c.job, { jobType: 'RABBITMQ_SEND', rabbitServerId: 'q1',
+          rabbitExchange: en ? 'accounting' : 'knjigovodstvo', rabbitRoute: en ? 'invoice.created' : 'faktura.nova' });
+        ng.applyChanges(c)`]] },
   { name: "report-run", route: "/report/preview/r1", act: [["click", ".run-button, button.primary, .params button[type=submit]"]] },
   // the first invoice opened down to its partner and items, the other two as they open at first
   { name: "report-json", route: "/report/preview/r4", height: 900,
@@ -434,6 +461,7 @@ function answer(method, path, body) {
     "POST /api/bpm-group/table": d.groupTable,
     "GET /api/bpm-group/all-users": d.users.list,
     "POST /api/smtp/table": d.smtpTable,
+    "POST /api/rabbitmq-server/table": d.rabbitServerTable,
     "GET /api/model/tree": d.tree,
     "GET /api/model/m1": d.tree.children[0].children[0],
     "GET /api/model-column/list/m1": d.columns,

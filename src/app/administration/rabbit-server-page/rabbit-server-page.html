@@ -1,0 +1,15 @@
+<app-page-header
+  [title]="title() || ('ui.rabbitServer.title' | t)"
+  [subtitle]="'ui.rabbitServer.subtitle' | t"
+  [breadcrumb]="'ui.rabbitServer.breadcrumb' | t"
+  guide="rabbitServer">
+  <button type="button" class="add-button" (click)="add()">
+    <i class="fa-solid fa-plus"></i>
+    {{ 'ui.add' | t }}
+  </button>
+</app-page-header>
+
+<app-page-guide key="rabbitServer" title="ui.rabbitServer.guideTitle" [steps]="guide" [openByDefault]="guideOpen()" />
+
+<app-data-table [url]="tableUrl" (loaded)="onLoaded($event)" (edit)="edit($event)"
+  (remove)="remove($event)"></app-data-table>

@@ -57,6 +57,10 @@ const routes: Routes = [
     loadChildren: () => import('./administration/smtp-module').then(m => m.SmtpModule)
   },
   {
+    path: 'rabbitmq-server',
+    loadChildren: () => import('./administration/rabbit-server-module').then(m => m.RabbitServerModule)
+  },
+  {
     path: '',
     loadChildren: () => import('./main-pages/main-pages-module').then(m => m.MainPagesModule)
   }

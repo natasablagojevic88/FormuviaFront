@@ -1,6 +1,6 @@
 # Administration
 
-The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through.
+The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through and the **RabbitMQ servers** it connects to.
 
 Users, roles and process user groups are ordinary table screens, so everything in [Working with tables](/tables) — filtering, sorting, history, Excel export — applies to them as well.
 
@@ -73,6 +73,23 @@ The password is written only: it never comes back out of the server, so the fiel
 The ⋯ menu of a row holds **Test mail**. It asks for one address and the application sends a single mail through that server. If the mail arrives, the settings are right.
 
 If the server does not take it, the red message carries what the server itself said — most often it comes down to a wrong port, the wrong kind of protection, or a username and a password the server did not accept. Every try is written down on the server, the ones that worked as well as the ones that did not, together with the reason.
+
+## RabbitMQ servers
+
+*Administration / RabbitMQ servers* keeps the RabbitMQ servers Formuvia connects to. RabbitMQ is a message broker: one system leaves a message in it, and another one picks it up when it is ready. It is an ordinary table screen, so searching, sorting, pages, history and Excel export work on it as everywhere else.
+
+*Add* asks for what the administrator of RabbitMQ gives:
+
+- **Name** — what the server is called inside Formuvia. Two servers cannot carry the same name.
+- **Server** — the address of the server, for example `rabbitmq.example.com`, or `localhost` when it runs on the same machine.
+- **Encrypted connection (TLS)** — switch it on when the server is reached over the network and accepts encrypted connections. Without it, the user, the password and every message travel as plain text.
+- **Port** — usually 5672, and 5671 with an encrypted connection. The switch above changes the usual port by itself; a port written in by hand stays as it is.
+- **Virtual host** — the part of the server the user works in; `/` when the server has only the default one.
+- **Username** and **Password** — the user made for Formuvia on the RabbitMQ server.
+
+The password is written only: it never comes back out of the server, so the field is empty every time the form is opened. Left empty while editing, the stored password stays as it is; a new server needs one.
+
+![The New RabbitMQ server dialog](/screenshots/en/rabbit-server-dialog.png)
 
 ## Changing your own password
 

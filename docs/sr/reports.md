@@ -93,6 +93,7 @@ Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *
 
 **Naziv fajla** se piše sa ekstenzijom (`fakture.xlsx`, `fakture.json`): fajl dobija tačno taj naziv, i kao sam fajl i kao prilog poruke.
 - **Samo izvršiti** — izveštaj odradi svoje nad podacima i ništa se ne vraća. Tako se može pokrenuti samo izveštaj vrste *UPDATE upit ili procedura*, a izveštaj te vrste ne može ništa drugo.
+- **Poslati u RabbitMQ** — nudi se samo za JSON izveštaj: njegov JSON odlazi kao jedna poruka na RabbitMQ server, odakle ga drugi sistem preuzima. Traži server, exchange i routing key; vidi [Slanje u RabbitMQ](#slanje-u-rabbitmq) ispod.
 
 Kad god se pravi fajl — i kao sam fajl i kao prilog poruke — bira se **vrsta fajla**: *Excel* ili *CSV*, gde se znak između dve kolone zadaje kao **razdvajač**. Pita se samo tada, i samo za izveštaj vrste *SELECT upit*: Jasper dokument se uvek crta kao PDF, JSON izveštaj se upisuje kao svoj JSON, izveštaj koji stoji u samoj poruci ide u telo poruke, a posao koji izveštaj samo pokrene ne pravi ništa — ni u jednom od njih nema vrste fajla da se bira.
 
@@ -107,6 +108,34 @@ Ostalo je isto za svaki posao:
 - **Samo kad ima podataka** — posao se preskače kad upit izveštaja ne vrati ni jedan red. Nudi se samo za izveštaj vrste *SELECT upit*, jer samo takav izveštaj ima redove koje bi bilo šta izbrojalo.
 
 Posao koji privremeno ne treba isključuje se preko **Uključen** i ostaje kakav jeste; *Obriši* u meniju reda ga uklanja zauvek i u istom koraku ga vadi iz rasporeda.
+
+### Slanje u RabbitMQ
+
+Sistem koji želi podatke izveštaja kao poruke daje vam dva naziva: **exchange** u koji se poruka šalje i **routing key** po kome je taj exchange prosleđuje u red. Taj sistem pravi svoj exchange i svoj red i povezuje ih; Formuvia na RabbitMQ serveru ne pravi ništa, samo šalje. Sam server se unosi jednom, u [Administracija / RabbitMQ serveri](/sr/administration#rabbitmq-serveri), a svaki posao koji tamo šalje bira ga sa spiska.
+
+![Posao koji šalje JSON izveštaja u RabbitMQ](/screenshots/sr/job-rabbit.png)
+
+Svako pokretanje šalje **jednu poruku**: JSON izveštaja, tačno kakav ga je upit dao. Uz nju idu:
+
+| Šta | Vrednost |
+|---|---|
+| Vrsta sadržaja | `application/json`, kodiran kao UTF-8 |
+| Čuvanje | na disku: poruka preživi restart RabbitMQ-a |
+| Id poruke | id pokretanja, pa primalac može da prepozna kad mu ista poruka stigne dva puta |
+| Vreme | kada je poslata |
+| Pošiljalac (app id) | `formuvia` |
+
+Pokretanje je uspešno tek kad RabbitMQ potvrdi da je poruka **u redu**. Ne prolazi kad:
+
+- RabbitMQ server nije dostupan;
+- exchange ne postoji na serveru;
+- exchange postoji, ali nijedan red ne prima poruke sa tim routing key-em — bez ove provere RabbitMQ bi poruku bacio bez reči;
+- RabbitMQ ne potvrdi poruku za pet sekundi;
+- izveštaj ne vrati nijedan red, ili vrati `NULL`.
+
+Takvo pokretanje stoji među [pokretanjima posla](/sr/jobs#sva-pokretanja-posla) sa svojom greškom, a javljanje o njemu ide na *Adresu za greške*. Server za poštu ovog posla služi samo za to javljanje.
+
+Šta primalac posle radi sa porukom, njegova je stvar: deo Formuvije je gotov kad je poruka u njegovom redu.
 
 ### Kada se pokreće
 

@@ -93,6 +93,7 @@ A report does not have to wait for somebody to ask for it. In the row menu of a 
 
 The **name of the file** is written with its extension (`invoices.xlsx`, `invoices.json`): the file gets exactly that name, as the file itself and as the attachment of a mail.
 - **Only run** — the report does its work over the data and nothing comes back. Only a report of the *UPDATE query or procedure* kind can be run that way, and a report of that kind cannot do anything else.
+- **Send to RabbitMQ** — offered only for a JSON report: its JSON goes as one message to a RabbitMQ server, for another system to take it from there. It asks for the server, the exchange and the routing key; see [Sending to RabbitMQ](#sending-to-rabbitmq) below.
 
 Whenever a file is made — as the file itself or as the attachment of a mail — the **kind of file** is chosen: *Excel*, or *CSV* where the sign between two columns is given as the **separator**. It is only asked for then, and only for a report of the *SELECT query* kind: a Jasper document is always drawn as a PDF, a JSON report is written as its JSON, a report that stands in the mail itself goes out in the body, and a job that only runs the report makes nothing, so in all of them there is no kind of file to choose.
 
@@ -107,6 +108,34 @@ The rest is the same for every job:
 - **Only when there is data** — the job is left out when the query of the report gives no rows. It is offered only for a report of the *SELECT query* kind, because only such a report has rows to count.
 
 A job that is not wanted for a while is switched off by **On** and stays as it is; *Delete* in the row menu removes it for good and takes it out of the scheduler at the same time.
+
+### Sending to RabbitMQ
+
+A system that wants the data of a report as messages gives you two names: the **exchange** the message is sent to and the **routing key** by which that exchange passes it on into a queue. That system makes its exchange and its queue and ties them together; Formuvia makes nothing on the RabbitMQ server, it only sends. The server itself is entered once, under [Administration / RabbitMQ servers](/administration#rabbitmq-servers), and every job that sends there picks it from the list.
+
+![A job that sends the JSON of a report to RabbitMQ](/screenshots/en/job-rabbit.png)
+
+Every run sends **one message**: the JSON of the report, exactly as the query gave it. Along with it go:
+
+| What | Value |
+|---|---|
+| Content type | `application/json`, encoded as UTF-8 |
+| Kept | on disk: the message survives a restart of RabbitMQ |
+| Message id | the id of the run, so the receiver can tell when the same message has come twice |
+| Time | when it was sent |
+| Sender (app id) | `formuvia` |
+
+A run counts as done only when RabbitMQ has confirmed that the message **is in a queue**. It does not go through when:
+
+- the RabbitMQ server cannot be reached;
+- the exchange does not exist on the server;
+- the exchange exists, but no queue takes messages with that routing key — without this check RabbitMQ would drop the message without a word;
+- RabbitMQ does not confirm the message within five seconds;
+- the report returns no row, or returns `NULL`.
+
+Such a run stands among the [runs of the job](/jobs#every-run-of-a-job) with its error, and word of it goes to the *Address for errors*. The mail server of this job is there only for that word.
+
+What the receiver does with the message afterwards is up to it: Formuvia's part is over once the message is in its queue.
 
 ### When it runs
 

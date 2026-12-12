@@ -11,6 +11,7 @@ export const GUIDE_PAGES = {
   roles: { en: "administration.html#roles", sr: "administration.html#uloge" },
   bpmGroups: { en: "administration.html#process-user-groups", sr: "administration.html#grupe-korisnika-za-procese" },
   smtp: { en: "administration.html#mail-servers", sr: "administration.html#serveri-za-postu" },
+  rabbitServer: { en: "administration.html#rabbitmq-servers", sr: "administration.html#rabbitmq-serveri" },
   model: { en: "model.html", sr: "model.html" },
   formDesign: { en: "form-design.html", sr: "form-design.html" },
   modelJobs: { en: "model.html#import-from-a-folder", sr: "model.html#uvoz-iz-foldera" },
