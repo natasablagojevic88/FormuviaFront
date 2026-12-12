@@ -169,11 +169,28 @@ describe("WebhookDialog of a table (REST API)", () => {
 
   it("changing what a key may do sends the whole key with its table", async () => {
     const { view, post } = dialog(table);
+    await vi.waitFor(() => expect(view.columnCodes().length).toBe(2));
     view.rows.set([row]);
-    view.setPermission(row, "delete", true);
+    const input = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
+    view.setPermission(row, "delete", input);
     await vi.waitFor(() => expect(post.mock.calls.length).toBe(1));
     expect(post.mock.calls[0]).toEqual(["/api/rest-api/model",
       { id: "k1", modelId: "m1", canInsert: true, canUpdate: true, canDelete: true, description: null, useCertificate: false, certificate: null }]);
+    await vi.waitFor(() => expect(view.saving()).toBe(false));
+    expect(view.rows()[0].canDelete).toBe(true);
+    expect(input.checked).toBe(true);
+  });
+
+  it("a change the server refuses puts the switch back to what the key may do", async () => {
+    const { view, post } = dialog(table);
+    await vi.waitFor(() => expect(view.columnCodes().length).toBe(2));
+    view.rows.set([row]);
+    post.mockImplementationOnce(() => Promise.reject(new Error("400")));
+    const input = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
+    view.setPermission(row, "delete", input);
+    await vi.waitFor(() => expect(view.saving()).toBe(false));
+    expect(input.checked).toBe(false);
+    expect(view.rows()[0].canDelete).toBe(false);
   });
 
   it("each call the key may make is written whole, without the file column", async () => {

@@ -209,15 +209,22 @@ export class WebhookDialog {
     return this.allows(row, action) && RECORD_ACTIONS.filter((a) => !!permissions[PERMISSION_FIELD[a]]).length === 1;
   }
 
-  /** What a key of a table may do is changed on the key itself and saved at once. */
-  setPermission(row: WebhookRow, action: RecordAction, allowed: boolean): void {
+  /**
+   * What a key of a table may do is changed on the key itself and saved at once. A switch the server
+   * did not accept goes back to what the key really may do.
+   */
+  setPermission(row: WebhookRow, action: RecordAction, input: HTMLInputElement): void {
+    const allowed = input.checked;
     if (this.saving()) {
+      input.checked = !allowed;
       return;
     }
     this.saving.set(true);
     const permissions = { ...this.permissionsOf(row), [PERMISSION_FIELD[action]]: allowed };
     this.saveKey(row, !!row.useCertificate, null, "ui.webhook.permissionsSaved", permissions)
-      .catch(() => undefined)
+      .catch(() => {
+        input.checked = this.allows(row, action);
+      })
       .finally(() => this.saving.set(false));
   }
 

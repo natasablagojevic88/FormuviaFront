@@ -174,7 +174,7 @@
                 <div class="perms">
                   @for (action of actions; track action) {
                     <label class="switch perm">
-                      <input type="checkbox" [ngModel]="allows(row, action)" (ngModelChange)="setPermission(row, action, $event)"
+                      <input #permSwitch type="checkbox" [checked]="allows(row, action)" (change)="setPermission(row, action, permSwitch)"
                         [disabled]="saving() || isLastPermission(row, action)" />
                       <span class="switch-track"><span class="switch-thumb"></span></span>
                       <span class="switch-text">{{ 'ui.webhook.can.' + action | t }}</span>
