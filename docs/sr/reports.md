@@ -109,34 +109,6 @@ Ostalo je isto za svaki posao:
 
 Posao koji privremeno ne treba isključuje se preko **Uključen** i ostaje kakav jeste; *Obriši* u meniju reda ga uklanja zauvek i u istom koraku ga vadi iz rasporeda.
 
-### Slanje u RabbitMQ
-
-Sistem koji želi podatke izveštaja kao poruke daje vam dva naziva: **exchange** u koji se poruka šalje i **routing key** po kome je taj exchange prosleđuje u red. Taj sistem pravi svoj exchange i svoj red i povezuje ih; Formuvia na RabbitMQ serveru ne pravi ništa, samo šalje. Sam server se unosi jednom, u [Administracija / RabbitMQ serveri](/sr/administration#rabbitmq-serveri), a svaki posao koji tamo šalje bira ga sa spiska.
-
-![Posao koji šalje JSON izveštaja u RabbitMQ](/screenshots/sr/job-rabbit.png)
-
-Svako pokretanje šalje **jednu poruku**: JSON izveštaja, tačno kakav ga je upit dao. Uz nju idu:
-
-| Šta | Vrednost |
-|---|---|
-| Vrsta sadržaja | `application/json`, kodiran kao UTF-8 |
-| Čuvanje | na disku: poruka preživi restart RabbitMQ-a |
-| Id poruke | id pokretanja, pa primalac može da prepozna kad mu ista poruka stigne dva puta |
-| Vreme | kada je poslata |
-| Pošiljalac (app id) | `formuvia` |
-
-Pokretanje je uspešno tek kad RabbitMQ potvrdi da je poruka **u redu**. Ne prolazi kad:
-
-- RabbitMQ server nije dostupan;
-- exchange ne postoji na serveru;
-- exchange postoji, ali nijedan red ne prima poruke sa tim routing key-em — bez ove provere RabbitMQ bi poruku bacio bez reči;
-- RabbitMQ ne potvrdi poruku za pet sekundi;
-- izveštaj ne vrati nijedan red, ili vrati `NULL`.
-
-Takvo pokretanje stoji među [pokretanjima posla](/sr/jobs#sva-pokretanja-posla) sa svojom greškom, a javljanje o njemu ide na *Adresu za greške*. Server za poštu ovog posla služi samo za to javljanje.
-
-Šta primalac posle radi sa porukom, njegova je stvar: deo Formuvije je gotov kad je poruka u njegovom redu.
-
 ### Kada se pokreće
 
 Ispod polja posla stoji raspored i čita se od vrha nadole: minuti, sati, dan u mesecu, mesec, dan u nedelji, godina. Svaka od šest jedinica podešava se na jedan od tri načina:
@@ -164,6 +136,36 @@ Na dnu stoji izraz na koji se raspored svodi, onako kako ga raspored čita:
 Posao pokreće i onaj koga u aplikaciji nema. *Webhook* u meniju reda posla otvara njegove **ključeve**: sa ključem drugi program — onaj koji pravi podatke, sopstveni raspoređivač, dugme u trećoj aplikaciji — pokreće ovaj posao kad mu zatreba, bez prijave.
 
 U dijalogu piše kako se poziv šalje, i to važi za svaki ključ tog posla: `POST` na adresu ključa, sa ključem u zaglavlju kao `Authorization: Bearer <ključ>`, bez tela. Svaki ključ ima svoju adresu, pa se jedan ukida bez diranja ostalih, a pored svakog stoji napomena čemu služi. Sve o tome, i šta znači pokretanje izvan aplikacije, stoji na strani [Poslovi](/sr/jobs#pokretanje-posla-izvan-aplikacije).
+
+## Slanje u RabbitMQ
+
+Sistem koji želi podatke izveštaja kao poruke daje vam dva naziva: **exchange** u koji se poruka šalje i **routing key** po kome je taj exchange prosleđuje u red. Taj sistem pravi svoj exchange i svoj red i povezuje ih; Formuvia na RabbitMQ serveru ne pravi ništa, samo šalje. Sam server se unosi jednom, u [Administracija / RabbitMQ serveri](/sr/administration#rabbitmq-serveri), a svaki posao koji tamo šalje bira ga sa spiska.
+
+![Posao koji šalje JSON izveštaja u RabbitMQ](/screenshots/sr/job-rabbit.png)
+
+Svako pokretanje šalje **jednu poruku**: JSON izveštaja, tačno kakav ga je upit dao. Uz nju idu:
+
+| Šta | Vrednost |
+|---|---|
+| Vrsta sadržaja | `application/json`, kodiran kao UTF-8 |
+| Čuvanje | na disku: poruka preživi restart RabbitMQ-a |
+| Id poruke | id pokretanja, pa primalac može da prepozna kad mu ista poruka stigne dva puta |
+| Vreme | kada je poslata |
+| Pošiljalac (app id) | `formuvia` |
+
+Pokretanje je uspešno tek kad RabbitMQ potvrdi da je poruka **u redu**. Ne prolazi kad:
+
+- RabbitMQ server nije dostupan;
+- exchange ne postoji na serveru;
+- exchange postoji, ali nijedan red ne prima poruke sa tim routing key-em — bez ove provere RabbitMQ bi poruku bacio bez reči;
+- RabbitMQ ne potvrdi poruku za pet sekundi;
+- izveštaj ne prođe: JSON nije ispravan, vrati više redova ili upit pukne.
+
+Kad izveštaj ne vrati nijedan red, ili vrati `NULL`, **nema ničeg novog za slanje**: poruka ne ide, a pokretanje je uspešno. Na tome se pravi izveštaj koji šalje samo ono što još nije poslato; kako, piše za developere u [Slanje samo onoga što je novo](/sr/developers/report-sql#slanje-samo-onoga-sto-je-novo).
+
+Takvo pokretanje stoji među [pokretanjima posla](/sr/jobs#sva-pokretanja-posla) sa svojom greškom, a javljanje o njemu ide na *Adresu za greške*. Server za poštu ovog posla služi samo za to javljanje.
+
+Šta primalac posle radi sa porukom, njegova je stvar: deo Formuvije je gotov kad je poruka u njegovom redu.
 
 ## Pokretanje izveštaja
 

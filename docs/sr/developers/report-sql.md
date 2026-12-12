@@ -136,7 +136,7 @@ left join partner p on p.id = f.partner
 where f.datum between :datum_od and :datum_do
 ```
 
-**`coalesce(..., '[]')` nije ukras.** Nad nijednim redom `json_agg` daje `NULL`, a ne prazan niz, a izveštaj koji da `NULL` staje sa porukom *Izveštaj nije vratio nijedan red*. Sa `coalesce` isti izveštaj daje `[]`.
+**`coalesce(..., '[]')` nije ukras.** Nad nijednim redom `json_agg` daje `NULL`, a ne prazan niz, a izveštaj koji da `NULL` staje sa porukom *Izveštaj nije vratio nijedan red*. Sa `coalesce` isti izveštaj daje `[]`. Jedino mesto gde se izostavlja je izveštaj [koji šalje samo ono što je novo](#slanje-samo-onoga-sto-je-novo).
 
 **Ugnežđen JSON** se pravi tako što se `json_build_object` ili podupit stavi unutar drugog. Faktura sa partnerom kao objektom i stavkama kao nizom:
 
@@ -177,6 +177,54 @@ Parametri rade kao u [SELECT izveštaju](#parametri).
 | tekst koji nije JSON, ili tekst sa nečim posle vrednosti | *Izveštaj nije vratio ispravan JSON (red:kolona)*, sa redom i kolonom gde je čitanje stalo |
 
 Druga kolona se ne čita: JSON je samo prva kolona reda. Na strani `jsonb_pretty` nije potreban, jer strana sama složi JSON; on menja samo razmake. [Posao](/sr/reports#poslovi-izvestaj-koji-ide-sam) upisuje JSON u fajl ili poruku tačno kakav ga je upit dao, pa za fajl koji čita čovek `jsonb_pretty(...)` oko vrednosti daje redove i uvlačenje. On, doduše, prima `jsonb`, a `jsonb` drži ključeve objekta svojim redom (kraći ključevi prvo), ne redom kojim ih je upit napisao.
+
+## Slanje samo onoga što je novo
+
+[Posao koji šalje u RabbitMQ](/sr/reports#slanje-u-rabbitmq) može da šalje samo fakture koje još nisu otišle: funkcija izveštaja ih uzme, obeleži kao poslate i vrati kao JSON, sve u jednoj naredbi. Tabeli treba kolona koja kaže kada je red poslat, ovde `poslato` (datum i vreme), prazna za red koji još nije otišao.
+
+```sql
+create or replace function fakture_za_slanje()
+returns json
+language sql as $$
+  with poslate as (
+    update faktura
+       set poslato = now()
+     where poslato is null
+    returning id, broj, datum, partner, iznos
+  )
+  select json_agg(json_build_object(
+           'id',      f.id,
+           'broj',    f.broj,
+           'datum',   f.datum,
+           'partner', p.naziv,
+           'iznos',   f.iznos) order by f.datum, f.broj)
+  from poslate f
+  left join partner p on p.id = f.partner
+$$;
+```
+
+Upit JSON izveštaja je onda samo:
+
+```sql
+select fakture_za_slanje()
+```
+
+Zašto ovo radi:
+
+- **Ovde nema `coalesce`.** Kad nema ničeg novog, `json_agg` daje `NULL`, a za RabbitMQ posao to znači da nema šta da se pošalje: poruka ne ide, a pokretanje je uspešno. Sa `'[]'` bi primalac pri svakom pokretanju dobijao praznu poruku.
+- **Obeležavanje i poruka su jedna transakcija.** RabbitMQ posao izvrši izveštaj i pošalje poruku pre nego što se išta commit-uje. Kad poruka ne stigne u red, pokretanje ne prođe i `update` se poništi: `poslato` ostaje prazno, pa sledeće pokretanje šalje iste fakture.
+- **Funkcija nije `stable`.** Funkcija koja menja redove mora ostati `volatile`, a to je kad se ništa ne napiše.
+- **Dva pokretanja u isto vreme nikad ne uzmu istu fakturu.** Drugi `update` čeka redove koje je prvi zaključao, a onda vidi da `poslato` više nije prazno.
+
+::: warning Samo za RabbitMQ posao
+Svako pokretanje ovog izveštaja obeleži fakture koje vrati, ko god da ga pokrene:
+
+- **Pokretanje na strani izveštaja** ih obeleži, i one nikad ne odu u RabbitMQ. Takav izveštaj se ne pokreće rukom; dovoljno je da njegovu grupu ne dobije niko kome ne treba.
+- **Posao koji šalje poštom ili upisuje u fajl** commit-uje izveštaj pre nego što se napravi poruka ili fajl, pa poruka koja ne ode ostavlja fakture obeležene, a neposlate. Samo RabbitMQ posao drži obeležavanje i poruku zajedno.
+- **REST API izveštaja** ih takođe obeleži, za onoga ko ga pozove.
+:::
+
+**Ostaje jedan redak slučaj:** RabbitMQ potvrdi poruku, a commit posle toga ne uspe — baza padne baš u tom trenutku. Poruka je tada otišla, obeležavanje se poništilo, pa sledeće pokretanje ponovo šalje iste fakture, u novoj poruci sa novim id-jem. Primalac koji ne sme dva puta da proknjiži fakturu prepoznaje je po njenom `id`.
 
 ## Izveštaj koji menja podatke
 

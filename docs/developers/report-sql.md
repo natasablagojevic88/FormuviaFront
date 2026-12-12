@@ -136,7 +136,7 @@ left join partner p on p.id = i.partner
 where i.date between :date_from and :date_to
 ```
 
-**`coalesce(..., '[]')` is not optional.** Over no rows `json_agg` gives `NULL`, not an empty array, and a report that gives `NULL` stops with *The report returned no row*. With `coalesce` the same report gives `[]`.
+**`coalesce(..., '[]')` is not optional.** Over no rows `json_agg` gives `NULL`, not an empty array, and a report that gives `NULL` stops with *The report returned no row*. With `coalesce` the same report gives `[]`. The one place to leave it out is a report [that sends only what is new](#sending-only-what-is-new).
 
 **Nested JSON** is made by putting a `json_build_object` or a subquery inside another one. An invoice with its partner as an object and its items as an array:
 
@@ -177,6 +177,54 @@ Parameters work as in a [SELECT report](#parameters).
 | text that is not JSON, or text with something after the value | *The report did not return valid JSON (line:column)*, with the line and column where reading stopped |
 
 A second column is not read: only the first column of the row is the JSON. On the page `jsonb_pretty` is not needed, because the page lays the JSON out itself; it changes nothing but the spaces. A [job](/reports#jobs-a-report-that-runs-by-itself) writes the JSON into the file or the mail exactly as the query gave it, so for a file that a person reads, `jsonb_pretty(...)` around the value gives it lines and indentation. It takes `jsonb`, though, and `jsonb` keeps the keys of an object in an order of its own (shorter keys first), not in the order the query wrote them.
+
+## Sending only what is new
+
+A [job that sends to RabbitMQ](/reports#sending-to-rabbitmq) can send only the invoices that have not gone out yet: the function of the report takes them, marks them as sent and returns them as JSON, all in one statement. The table needs a column that says when a row was sent, here `sent_at` (date and time), empty for a row that has not gone out.
+
+```sql
+create or replace function invoices_to_send()
+returns json
+language sql as $$
+  with sent as (
+    update invoice
+       set sent_at = now()
+     where sent_at is null
+    returning id, number, date, partner, amount
+  )
+  select json_agg(json_build_object(
+           'id',      s.id,
+           'number',  s.number,
+           'date',    s.date,
+           'partner', p.name,
+           'amount',  s.amount) order by s.date, s.number)
+  from sent s
+  left join partner p on p.id = s.partner
+$$;
+```
+
+The query of the JSON report is then only:
+
+```sql
+select invoices_to_send()
+```
+
+What makes it work:
+
+- **No `coalesce` here.** With nothing new, `json_agg` gives `NULL`, and for a RabbitMQ job that means there is nothing to send: no message goes out and the run counts as done. With `'[]'` the receiver would get an empty message every run.
+- **The marks and the message are one transaction.** The RabbitMQ job runs the report and sends the message before anything is committed. When the message does not reach a queue, the run fails and the `update` is rolled back: `sent_at` stays empty, and the next run sends the same invoices.
+- **The function is not `stable`.** A function that changes rows has to stay `volatile`, which is what it is when nothing is written.
+- **Two runs at once never take the same invoice.** The second `update` waits for the rows the first one locked, and then sees that `sent_at` is no longer empty.
+
+::: warning Only for the RabbitMQ job
+Every run of this report marks the invoices it returns, whoever runs it:
+
+- **Running it on the report page** marks them, and they never go to RabbitMQ. Such a report is not run by hand; it is enough not to give its group to anybody who does not need it.
+- **A job that sends by mail or writes into a file** commits the report before the mail or the file is made, so a mail that does not go out leaves the invoices marked and unsent. Only the RabbitMQ job keeps the marks and the message together.
+- **The REST API of the report** marks them too, for whoever calls it.
+:::
+
+**One rare case is left:** RabbitMQ confirms the message, and the commit after it fails — the database goes down in that very moment. The message is then out, the marks are rolled back, and the next run sends the same invoices again, in a new message with a new id. A receiver that must not book an invoice twice recognizes it by its `id`.
 
 ## A report that changes data
 

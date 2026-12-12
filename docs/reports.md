@@ -109,34 +109,6 @@ The rest is the same for every job:
 
 A job that is not wanted for a while is switched off by **On** and stays as it is; *Delete* in the row menu removes it for good and takes it out of the scheduler at the same time.
 
-### Sending to RabbitMQ
-
-A system that wants the data of a report as messages gives you two names: the **exchange** the message is sent to and the **routing key** by which that exchange passes it on into a queue. That system makes its exchange and its queue and ties them together; Formuvia makes nothing on the RabbitMQ server, it only sends. The server itself is entered once, under [Administration / RabbitMQ servers](/administration#rabbitmq-servers), and every job that sends there picks it from the list.
-
-![A job that sends the JSON of a report to RabbitMQ](/screenshots/en/job-rabbit.png)
-
-Every run sends **one message**: the JSON of the report, exactly as the query gave it. Along with it go:
-
-| What | Value |
-|---|---|
-| Content type | `application/json`, encoded as UTF-8 |
-| Kept | on disk: the message survives a restart of RabbitMQ |
-| Message id | the id of the run, so the receiver can tell when the same message has come twice |
-| Time | when it was sent |
-| Sender (app id) | `formuvia` |
-
-A run counts as done only when RabbitMQ has confirmed that the message **is in a queue**. It does not go through when:
-
-- the RabbitMQ server cannot be reached;
-- the exchange does not exist on the server;
-- the exchange exists, but no queue takes messages with that routing key — without this check RabbitMQ would drop the message without a word;
-- RabbitMQ does not confirm the message within five seconds;
-- the report returns no row, or returns `NULL`.
-
-Such a run stands among the [runs of the job](/jobs#every-run-of-a-job) with its error, and word of it goes to the *Address for errors*. The mail server of this job is there only for that word.
-
-What the receiver does with the message afterwards is up to it: Formuvia's part is over once the message is in its queue.
-
 ### When it runs
 
 Under the fields of the job stands the schedule, and it is read from top to bottom: minutes, hours, day of the month, month, day of the week, year. Every one of the six is set in one of three ways:
@@ -164,6 +136,36 @@ Read from the left: at second 0, every 5 minutes, at 8 and at 16 hours, on no pa
 A job is also run by somebody who is not in the application at all. *Webhook* in the row menu of the job opens its **keys**: with a key, another program — the one that makes the data, a scheduler of its own, a button in a third application — runs this job whenever it needs to, without logging in.
 
 The dialog says how the call is made, and it holds for every key of that job: `POST` to the address of the key, with the key in the header as `Authorization: Bearer <key>`, and no body. Every key has an address of its own, so one key is taken away without touching the others, and beside each stands a note of what it is for. The whole of it, together with what a run from the outside means, is on the [Jobs](/jobs#running-a-job-from-the-outside) page.
+
+## Sending to RabbitMQ
+
+A system that wants the data of a report as messages gives you two names: the **exchange** the message is sent to and the **routing key** by which that exchange passes it on into a queue. That system makes its exchange and its queue and ties them together; Formuvia makes nothing on the RabbitMQ server, it only sends. The server itself is entered once, under [Administration / RabbitMQ servers](/administration#rabbitmq-servers), and every job that sends there picks it from the list.
+
+![A job that sends the JSON of a report to RabbitMQ](/screenshots/en/job-rabbit.png)
+
+Every run sends **one message**: the JSON of the report, exactly as the query gave it. Along with it go:
+
+| What | Value |
+|---|---|
+| Content type | `application/json`, encoded as UTF-8 |
+| Kept | on disk: the message survives a restart of RabbitMQ |
+| Message id | the id of the run, so the receiver can tell when the same message has come twice |
+| Time | when it was sent |
+| Sender (app id) | `formuvia` |
+
+A run counts as done only when RabbitMQ has confirmed that the message **is in a queue**. It does not go through when:
+
+- the RabbitMQ server cannot be reached;
+- the exchange does not exist on the server;
+- the exchange exists, but no queue takes messages with that routing key — without this check RabbitMQ would drop the message without a word;
+- RabbitMQ does not confirm the message within five seconds;
+- the report fails: the JSON is not valid, there is more than one row, or the query breaks.
+
+When the report returns no row, or returns `NULL`, there is **nothing new to send**: no message goes out and the run counts as done. A report that sends only what has not been sent yet is built on that; how is told for developers under [Sending only what is new](/developers/report-sql#sending-only-what-is-new).
+
+Such a run stands among the [runs of the job](/jobs#every-run-of-a-job) with its error, and word of it goes to the *Address for errors*. The mail server of this job is there only for that word.
+
+What the receiver does with the message afterwards is up to it: Formuvia's part is over once the message is in its queue.
 
 ## Running a report
 
