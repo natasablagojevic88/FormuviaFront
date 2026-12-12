@@ -213,5 +213,8 @@ Pobeđuje kasniji poziv: zapis zadržava ono što je stiglo poslednje.
 **Kako da vidim šta je sistem uradio?**
 U [istoriji](/sr/tables#sta-jos-red-moze) svakog zapisa: izmene napravljene preko ključa nemaju korisnika, samo adresu računara koji je pozvao.
 
+**Može li procedura u bazi da pozove ovaj API?**
+Može, ekstenzijom `http` za PostgreSQL — na primer da pošalje fakturu u drugu Formuviju. Vidi [Pozivanje drugog sistema iz SQL-a](/sr/developers/http-from-sql).
+
 **Sistem dobija `401`, a ključ je dobar.**
 Proverite da je adresa cela, kopirana iz Formuvie, da ključ nije obrisan, i, za ključ sa sertifikatom, da poziv dolazi preko `https` sa tim sertifikatom.

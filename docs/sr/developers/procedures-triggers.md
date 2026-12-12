@@ -153,6 +153,10 @@ NEW.izmenio := nullif(current_setting('app.app_user_id', true), '')::uuid;
 
 Vrednost je `id` korisnika u tabeli `appuser`. Van Formuvie (na primer u `psql`-u) podešavanje je prazno, pa izraz daje `null`.
 
+### Javljanje drugom sistemu
+
+Triger ne sme da poziva drugi sistem preko HTTP-a: poziv ne može da se povuče ako se čuvanje poništi. Umesto toga upiše poruku u outbox, a posao je pošalje. Vidi [Pozivanje drugog sistema iz SQL-a](/sr/developers/http-from-sql#javljanje-drugom-sistemu-da-se-nesto-desilo).
+
 ## Greška koju korisnik razume
 
 Tekst iz `raise exception` postaje poruka koju osoba vidi. Pre prikaza server ga traži u svojim prevodima, pa tekst može biti jedno od dvoje:

@@ -153,6 +153,10 @@ NEW.changed_by := nullif(current_setting('app.app_user_id', true), '')::uuid;
 
 The value is the `id` of the user in the table `appuser`. Outside Formuvia (in `psql`, say) the setting is empty, so the expression gives `null`.
 
+### Telling another system
+
+A trigger must not call another system over HTTP: the call cannot be taken back if the save is undone. It writes a message into an outbox instead, and a job sends it. See [Calling another system from SQL](/developers/http-from-sql#telling-another-system-that-something-happened).
+
 ## An error the user understands
 
 The text of `raise exception` becomes the message the person sees. Before it is shown, the server looks it up in its translations, so the text can be one of two things:

@@ -213,5 +213,8 @@ The later call wins: the record keeps what came last.
 **How do I see what a system did?**
 In the [history](/tables#what-else-a-row-can-do) of each record: the changes made through a key have no user, only the address of the computer that called.
 
+**Can a procedure in the database call this API?**
+Yes, with the `http` extension of PostgreSQL — for example to send an invoice into another Formuvia. See [Calling another system from SQL](/developers/http-from-sql).
+
 **The system got a `401` and the key is right.**
 Check that the address is the whole one, copied from Formuvia, that the key has not been deleted, and, for a key with a certificate, that the call comes over `https` with that certificate.
