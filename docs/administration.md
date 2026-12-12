@@ -91,6 +91,8 @@ The password is written only: it never comes back out of the server, so the fiel
 
 ![The New RabbitMQ server dialog](/screenshots/en/rabbit-server-dialog.png)
 
+**Check the connection** in the ⋯ menu of a server's row asks whether the connection Formuvia holds to that server works: a green message says it does, a red one that it does not. It is the quickest way to know, before a job that sends there fails, that the server is down or that its address or user is wrong. Jobs that send to the server are described under [Sending to RabbitMQ](/reports#sending-to-rabbitmq).
+
 ## Changing your own password
 
 Anyone can change their own password without an administrator: click your name at the bottom of the menu and choose **Change password**. The new password is entered twice and the two must match.

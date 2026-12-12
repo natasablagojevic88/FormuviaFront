@@ -11,5 +11,5 @@
 
 <app-page-guide key="rabbitServer" title="ui.rabbitServer.guideTitle" [steps]="guide" [openByDefault]="guideOpen()" />
 
-<app-data-table [url]="tableUrl" (loaded)="onLoaded($event)" (edit)="edit($event)"
-  (remove)="remove($event)"></app-data-table>
+<app-data-table [url]="tableUrl" [rowActions]="rowActions" (loaded)="onLoaded($event)" (edit)="edit($event)"
+  (remove)="remove($event)" (action)="checkConnection($event.row)"></app-data-table>

@@ -42,6 +42,11 @@
         return `/api/rabbitmq-server/${id}`;
     }
 
+    /** Whether the connection the application holds to that server works. */
+    static rabbitmqServerCheckConnection(id: string): string {
+        return `/api/rabbitmq-server/check-connection/${id}`;
+    }
+
     /** Groups of users for the steps of processes: insert when the id is empty, otherwise update. */
     static readonly bpmGroup='/api/bpm-group';
     static readonly bpmGroupTable='/api/bpm-group/table';

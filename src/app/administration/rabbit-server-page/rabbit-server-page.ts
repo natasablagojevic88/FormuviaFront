@@ -5,7 +5,7 @@ import { SendRequest } from "../../services/send-request";
 import { Translate } from "../../services/translate";
 import { ApiRoute } from "../../shared/ApiRoute";
 import { ConfirmDialog, ConfirmDialogData } from "../../shared/confirm-dialog/confirm-dialog";
-import { DataTable } from "../../shared/data-table/data-table";
+import { DataTable, RowAction } from "../../shared/data-table/data-table";
 import { GuideStep } from "../../shared/page-guide/page-guide";
 import { DatabaseColumn, DatabaseTable } from "../../shared/database-table";
 import { RabbitServerDialog, RabbitServerDialogData } from "../rabbit-server-dialog/rabbit-server-dialog";
@@ -28,6 +28,8 @@ export class RabbitServerPage {
   readonly guide = GUIDE;
   /** Open while there is no server yet; unknown until the first page of the list comes. */
   readonly guideOpen = signal<boolean | null>(null);
+  /** The row menu of a server offers a check of the connection the application holds to it. */
+  readonly rowActions: RowAction[] = [];
   private allColumns: DatabaseColumn[] = [];
 
   private readonly table = viewChild.required(DataTable);
@@ -37,7 +39,19 @@ export class RabbitServerPage {
     private sendRequest: SendRequest,
     private notify: Notify,
     private translate: Translate
-  ) {}
+  ) {
+    this.rowActions.push({
+      key: "check-connection",
+      label: this.translate.get("ui.rabbitServer.checkConnection"),
+      icon: "fa-solid fa-plug-circle-check",
+    });
+  }
+
+  /** A connection that does not work comes back as an error, shown like every other one. */
+  checkConnection(row: { id: string }): void {
+    this.sendRequest.get(ApiRoute.rabbitmqServerCheckConnection(row.id))
+      .then(() => this.notify.success(this.translate.get("ui.rabbitServer.connectionWorks")));
+  }
 
   onLoaded(table: DatabaseTable<any>): void {
     this.title.set(table.name);
