@@ -413,13 +413,26 @@
     /** A REST API key of a JSON report: without an id a new key is made, with one its description and certificate are changed. */
     static readonly restApiReport='/api/rest-api/report';
 
+    /** All REST API keys of one table, as a plain list (GET, no paging). */
+    static restApiListModels(modelId: string): string {
+        return `/api/rest-api/list/models/${modelId}`;
+    }
+
+    /** A REST API key of a table, with what it may do there (canInsert, canUpdate, canDelete). */
+    static readonly restApiModel='/api/rest-api/model';
+
     static restApiId(id: string): string {
         return `/api/rest-api/${id}`;
     }
 
-    /** Address another system reads a JSON report from with its key; written down for the user, never called from here. */
+    /** Address another system reads a JSON report from, or adds (POST) and changes (PUT) a record of a table, with its key; written down for the user, never called from here. */
     static executeRestApi(id: string): string {
         return `/api/execute/rest-api/${id}`;
+    }
+
+    /** Address that deletes one record of a table with its key (DELETE); written down for the user, never called from here. */
+    static executeRestApiRecord(id: string, dataId: string): string {
+        return `/api/execute/rest-api/${id}/${dataId}`;
     }
 
     /** Address that starts a process from the outside on one record; written down for the user, like webhookExecute. */

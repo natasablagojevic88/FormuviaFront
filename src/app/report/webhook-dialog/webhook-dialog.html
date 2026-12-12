@@ -1,7 +1,7 @@
 <div class="fd">
   <header class="fd-header">
     <div class="fd-titles">
-      <h2 class="fd-title">{{ (forReport ? 'ui.webhook.reportTitle' : 'ui.webhook.title') | t }}</h2>
+      <h2 class="fd-title">{{ (forTable ? 'ui.webhook.tableTitle' : forReport ? 'ui.webhook.reportTitle' : 'ui.webhook.title') | t }}</h2>
       <p class="fd-subtitle">{{ data.name }}</p>
     </div>
     <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
@@ -13,6 +13,27 @@
     <section class="call">
       <h3 class="call-title">{{ textKey('callTitle') | t }}</h3>
       <p class="call-text">{{ textKey('callText') | t }}</p>
+      @if (forTable) {
+        <!-- a key of a table makes up to three calls; each is written with its method and its body -->
+        <dl class="call-list">
+          <dt>{{ 'ui.webhook.headerName' | t }}</dt>
+          <dd><code>Authorization: Bearer {{ 'ui.webhook.keyMark' | t }}</code></dd>
+          <dt>{{ 'ui.webhook.insertName' | t }}</dt>
+          <dd>
+            <code>POST</code> {{ 'ui.webhook.insertText' | t }}
+            @if (data.withParent) {
+              {{ 'ui.webhook.parentText' | t }}
+            }
+            <code>{{ recordBody('insert') }}</code>
+          </dd>
+          <dt>{{ 'ui.webhook.updateName' | t }}</dt>
+          <dd><code>PUT</code> {{ 'ui.webhook.updateText' | t }} <code>{{ recordBody('update') }}</code></dd>
+          <dt>{{ 'ui.webhook.deleteName' | t }}</dt>
+          <dd><code>DELETE</code> {{ 'ui.webhook.deleteText' | t }} <code>{{ 'ui.webhook.recordMark' | t }}</code></dd>
+          <dt>{{ 'ui.webhook.answerName' | t }}</dt>
+          <dd>{{ 'ui.webhook.tableAnswerText' | t }}</dd>
+        </dl>
+      } @else {
       <dl class="call-list">
         <dt>{{ 'ui.webhook.method' | t }}</dt>
         <dd><code>POST</code></dd>
@@ -31,6 +52,7 @@
           <dd>{{ 'ui.webhook.bodyText' | t }}</dd>
         }
       </dl>
+      }
     </section>
 
     <!-- a new key, with everything that belongs to that one key: its note and its own certificate -->
@@ -43,6 +65,23 @@
           [placeholder]="'ui.webhook.descriptionPlaceholder' | t" (keydown.enter)="add()" />
         <span class="fd-help">{{ 'ui.webhook.descriptionHint' | t }}</span>
       </div>
+
+      @if (forTable) {
+        <div class="fd-field">
+          <span class="fd-label">{{ 'ui.webhook.permissions' | t }}</span>
+          <div class="perms">
+            @for (action of actions; track action) {
+              <label class="switch perm">
+                <input type="checkbox" [ngModel]="allows(null, action)" (ngModelChange)="setNewPermission(action, $event)"
+                  [disabled]="saving() || isLastPermission(null, action)" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text">{{ 'ui.webhook.can.' + action | t }}</span>
+              </label>
+            }
+          </div>
+          <span class="fd-help">{{ 'ui.webhook.permissionsHint' | t }}</span>
+        </div>
+      }
 
       <div class="fd-field">
         <label class="switch">
@@ -129,11 +168,36 @@
               </div>
             }
 
+            @if (forTable) {
+              <div class="key-line key-perms">
+                <span class="key-label">{{ 'ui.webhook.mayDo' | t }}</span>
+                <div class="perms">
+                  @for (action of actions; track action) {
+                    <label class="switch perm">
+                      <input type="checkbox" [ngModel]="allows(row, action)" (ngModelChange)="setPermission(row, action, $event)"
+                        [disabled]="saving() || isLastPermission(row, action)" />
+                      <span class="switch-track"><span class="switch-thumb"></span></span>
+                      <span class="switch-text">{{ 'ui.webhook.can.' + action | t }}</span>
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+
             <div class="key-actions">
-              <button type="button" class="fd-button fd-button-secondary" (click)="copy(callCurl(row))">
-                <i class="fa-solid fa-terminal"></i>
-                {{ 'ui.webhook.copyCurl' | t }}
-              </button>
+              @if (forTable) {
+                @for (action of allowedActions(row); track action) {
+                  <button type="button" class="fd-button fd-button-secondary" (click)="copy(recordCurl(row, action))">
+                    <i class="fa-solid fa-terminal"></i>
+                    {{ 'ui.webhook.curl.' + action | t }}
+                  </button>
+                }
+              } @else {
+                <button type="button" class="fd-button fd-button-secondary" (click)="copy(callCurl(row))">
+                  <i class="fa-solid fa-terminal"></i>
+                  {{ 'ui.webhook.copyCurl' | t }}
+                </button>
+              }
               <label class="fd-button fd-button-secondary cert-choose" [class.cert-busy]="saving()">
                 <i class="fa-solid fa-certificate"></i>
                 {{ (row.useCertificate ? 'ui.webhook.replaceCertificate' : 'ui.webhook.addCertificate') | t }}

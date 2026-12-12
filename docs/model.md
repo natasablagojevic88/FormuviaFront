@@ -157,6 +157,36 @@ The job writes the rows without asking for the add role of the table: it is the 
 
 The webhook keys of an import job are in the row menu, under *Webhook*, the same as for the job of a report ([Running a job from the outside](/jobs#running-a-job-from-the-outside)).
 
+## Working with a table from the outside (REST API)
+
+Another system — a web shop, a portal, a program of a partner — can add, change and delete the records of a table without logging in. ⋯ → **REST API** on a table opens its **keys**, in a window over the tree.
+
+Every key says **what it may do**: add records, change records, delete records, in any mix, but at least one. It is chosen when the key is made and can be changed later with the switches on the key itself; the change holds from the next call on. Give each system a key that may do only what it needs: a shop that only sends orders gets a key that may only add.
+
+![The REST API keys of a table, with what each key may do and its calls](/screenshots/en/model-rest-api.png)
+
+The window says how the calls are made, and they hold for every key of that table:
+
+| | |
+|---|---|
+| **Header** | `Authorization: Bearer <key>` |
+| **Add** | `POST` to the address of the key; the body is a JSON object with the code of each column and its value, written as text, e.g. `{"number":"2026-001","amount":"1250.00"}`. A record of a subtable also names the record above it in `parent`. |
+| **Change** | `PUT` to the same address; the body has the `id` of the record and only the columns that change. A column that is not sent keeps its value; one sent as `null` is emptied. |
+| **Delete** | `DELETE` to the address of the key with the `id` of the record at its end |
+| **Answer** | adding and changing answer with the record as it was saved, with every column — the `id` of a new record is there; deleting answers with nothing |
+
+For every call the key may make there is a button that copies it whole, ready for the terminal, with every column of the table in the body and `VALUE` in place of each value:
+
+```bash
+curl -X POST -H "Authorization: Bearer <key>" -H "Content-Type: application/json" -d '{"number":"VALUE","amount":"VALUE"}' https://your-server/api/execute/rest-api/<address of the key>
+```
+
+A record is saved the same way as from its [entry dialog](/tables#through-the-form): required fields and the conditions of the fields are checked, and a record on which a process is still running cannot be changed or deleted. A **file** field cannot be filled this way, because a file is uploaded only by someone who is logged in; when a record is changed, the file it has stays as it is.
+
+The roles of the table are not asked for: no user is logged in, so the key itself is the permission. In the [history](/tables#what-else-a-row-can-do) of such a record the change has no user, only the address it came from. A key is taken away with the bin on it, and from that moment its calls are refused, while the other keys keep working. A key can also carry the certificate of the server that calls with it, the same way as the key of a job (see [A certificate with the key](/jobs#a-certificate-with-the-key)). Every refused call — a wrong address, a wrong key, a missing or another certificate — gets the same answer; a key that is right but may not do what was asked is told so.
+
+Everything the programmer of the other system needs — every call with an example, how values are written, the answers and the errors — is on its own page: [Connecting another system](/rest-api).
+
 ## Editing
 
 ⋯ → *Edit* opens the same form. The name, the description, the icon, the roles and the size of the entry dialog can all be changed at any time.

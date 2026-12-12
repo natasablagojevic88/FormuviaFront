@@ -157,6 +157,36 @@ Posao upisuje redove ne pitajući za ulogu za dodavanje u tabelu: posao pravi ad
 
 Webhook ključevi posla uvoza su u meniju reda, pod *Webhook*, isto kao kod posla izveštaja ([Pokretanje posla izvan aplikacije](/sr/jobs#pokretanje-posla-izvan-aplikacije)).
 
+## Rad sa tabelom izvan aplikacije (REST API)
+
+Drugi sistem — veb prodavnica, portal, program partnera — može bez prijave da dodaje, menja i briše zapise tabele. ⋯ → **REST API** na tabeli otvara njene **ključeve**, u prozoru preko drveta.
+
+Svaki ključ kaže **šta sme**: da dodaje zapise, da ih menja, da ih briše, u bilo kom spoju, ali bar jedno. Bira se kad se ključ pravi i može se promeniti kasnije prekidačima na samom ključu; izmena važi od sledećeg poziva. Svakom sistemu dajte ključ koji sme samo ono što mu treba: prodavnica koja samo šalje porudžbine dobija ključ koji sme samo da dodaje.
+
+![REST API ključevi tabele, sa onim što svaki ključ sme i njegovim pozivima](/screenshots/sr/model-rest-api.png)
+
+Prozor kaže kako se šalju pozivi, i to važi za svaki ključ te tabele:
+
+| | |
+|---|---|
+| **Zaglavlje** | `Authorization: Bearer <ključ>` |
+| **Dodavanje** | `POST` na adresu ključa; telo je JSON objekat sa šifrom svake kolone i njenom vrednošću, napisanom kao tekst, npr. `{"broj":"2026-001","iznos":"1250.00"}`. Zapis podtabele u `parent` navodi i zapis iznad sebe. |
+| **Izmena** | `PUT` na istu adresu; telo ima `id` zapisa i samo kolone koje se menjaju. Kolona koja se ne pošalje zadržava vrednost; poslata kao `null` se briše. |
+| **Brisanje** | `DELETE` na adresu ključa sa `id`-jem zapisa na kraju |
+| **Odgovor** | dodavanje i izmena vraćaju zapis kako je sačuvan, sa svim kolonama — tu je i `id` novog zapisa; brisanje ne vraća ništa |
+
+Za svaki poziv koji ključ sme postoji dugme koje ga kopira celog, spremnog za terminal, sa svim kolonama tabele u telu i `VREDNOST` umesto svake vrednosti:
+
+```bash
+curl -X POST -H "Authorization: Bearer <ključ>" -H "Content-Type: application/json" -d '{"broj":"VREDNOST","iznos":"VREDNOST"}' https://vas-server/api/execute/rest-api/<adresa ključa>
+```
+
+Zapis se čuva isto kao iz njegovog [dijaloga za unos](/sr/tables#kroz-formu): proveravaju se obavezna polja i uslovi polja, a zapis na kome proces još traje ne može da se menja ni briše. Polje tipa **fajl** ne može da se popuni ovako, jer fajl podiže samo neko ko je prijavljen; kad se zapis menja, fajl koji ima ostaje kakav jeste.
+
+Uloge tabele se ne traže: niko nije prijavljen, pa je sam ključ dozvola. U [istoriji](/sr/tables#sta-jos-red-moze) takvog zapisa izmena nema korisnika, samo adresu sa koje je došla. Ključ se ukida kantom na njemu, i od tog trenutka njegovi pozivi se odbijaju, a ostali ključevi rade i dalje. Ključ može da nosi i sertifikat servera koji ga koristi, isto kao ključ posla (vidi [Sertifikat uz ključ](/sr/jobs#sertifikat-uz-kljuc)). Svaki odbijen poziv — pogrešna adresa, pogrešan ključ, sertifikat koji nedostaje ili je drugi — dobija isti odgovor; ključ koji je ispravan, ali ne sme ono što je traženo, dobija poruku o tome.
+
+Sve što treba programeru drugog sistema — svaki poziv sa primerom, kako se pišu vrednosti, odgovori i greške — je na posebnoj strani: [Povezivanje drugog sistema](/sr/rest-api).
+
 ## Izmena
 
 ⋯ → *Izmeni* otvara istu formu. Naziv, opis, ikona, uloge i veličina dijaloga za unos mogu se menjati kad god.

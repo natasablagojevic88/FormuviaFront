@@ -2,24 +2,33 @@ import { describe, expect, it, vi } from "vitest";
 import { CERTIFICATE_MAX_BYTES } from "./certificate-file";
 import { WebhookDialog, WebhookDialogData, WebhookRow } from "./webhook-dialog";
 
+const COLUMNS = [
+  { code: "name", columnType: "STRING" },
+  { code: "scan", columnType: "FILE" },
+  { code: "amount", columnType: "BIGDECIMAL" },
+];
+
 const PEM = "-----BEGIN CERTIFICATE-----\nMIIBfDCCASGg\n-----END CERTIFICATE-----\n";
 
 /** The dialog with the server answering every save with what was sent, and every list with no keys. */
 function dialog(data: WebhookDialogData = { kind: "job", targetId: "j1", name: "Invoices" }) {
   // a report answers its preview with its parameters; every list of keys is empty
+  // a table answers its columns, one of them a file; every list of keys is empty
   const get = vi.fn((url: string) =>
-    Promise.resolve(url.includes("/report/preview/") ? { parameters: [{ code: "date_from" }, { code: "region" }] } : []));
+    Promise.resolve(url.includes("/report/preview/") ? { parameters: [{ code: "date_from" }, { code: "region" }] }
+      : url.includes("/model-column/list/") ? COLUMNS : []));
   const post = vi.fn((_url: string, body: any) => Promise.resolve({ id: body.id ?? "k2", bearerToken: "secret", ...body }));
   const notify = { success: vi.fn(), error: vi.fn() };
+  const remove = vi.fn(() => Promise.resolve());
   const view = new WebhookDialog(
     data,
     { close: vi.fn() } as any,
-    { open: vi.fn() } as any,
-    { get, post, delete: vi.fn() } as any,
+    { open: vi.fn(() => ({ afterClosed: () => ({ subscribe: (next: (ok: boolean) => void) => next(true) }) })) } as any,
+    { get, post, delete: remove } as any,
     notify as any,
     { get: (key: string) => key } as any,
   );
-  return { view, get, post, notify };
+  return { view, get, post, remove, notify };
 }
 
 /** A file picker that holds one file. */
@@ -115,7 +124,7 @@ describe("WebhookDialog of a report (REST API)", () => {
     view.description = "Shop";
     await view.add();
     expect(post.mock.calls[0]).toEqual(["/api/rest-api/report",
-      { reportId: "r1", description: "Shop", useCertificate: false, certificate: null }]);
+      { reportId: "r1", canInsert: false, canUpdate: false, canDelete: false, description: "Shop", useCertificate: false, certificate: null }]);
   });
 
   it("the whole call sends the parameters of the report as JSON to the REST API address", async () => {
@@ -127,5 +136,66 @@ describe("WebhookDialog of a report (REST API)", () => {
       `curl -X POST -H "Authorization: Bearer secret" -H "Content-Type: application/json" ` +
       `-d '{"date_from":"ui.webhook.valueMark","region":"ui.webhook.valueMark"}' ${view.callUrl(row)}`);
     expect(view.textKey("empty")).toBe("ui.webhook.reportEmpty");
+  });
+});
+
+describe("WebhookDialog of a table (REST API)", () => {
+  const table: WebhookDialogData = { kind: "table", targetId: "m1", name: "Invoices" };
+  const row: WebhookRow = { id: "k1", bearerToken: "secret", canInsert: true, canUpdate: true, canDelete: false };
+
+  it("reads, makes and takes away the keys of the table on the REST API routes, with what the key may do", async () => {
+    const { view, get, post, remove } = dialog(table);
+    expect(get).toHaveBeenCalledWith("/api/rest-api/list/models/m1");
+    view.description = "Shop";
+    await view.add();
+    expect(post.mock.calls[0]).toEqual(["/api/rest-api/model",
+      { modelId: "m1", canInsert: true, canUpdate: false, canDelete: false, description: "Shop", useCertificate: false, certificate: null }]);
+
+    view.remove(row);
+    await vi.waitFor(() => expect(remove).toHaveBeenCalledWith("/api/rest-api/k1"));
+  });
+
+  it("a key that may do nothing is not made, and the last thing a key may do cannot be switched off", () => {
+    const { view } = dialog(table);
+    expect(view.isLastPermission(null, "insert")).toBe(true);
+    view.setNewPermission("delete", true);
+    view.setNewPermission("insert", false);
+    expect(view.canAdd()).toBe(true);
+    expect(view.isLastPermission(null, "delete")).toBe(true);
+    view.setNewPermission("delete", false);
+    expect(view.canAdd()).toBe(false);
+    expect(view.isLastPermission({ ...row, canUpdate: false }, "insert")).toBe(true);
+  });
+
+  it("changing what a key may do sends the whole key with its table", async () => {
+    const { view, post } = dialog(table);
+    view.rows.set([row]);
+    view.setPermission(row, "delete", true);
+    await vi.waitFor(() => expect(post.mock.calls.length).toBe(1));
+    expect(post.mock.calls[0]).toEqual(["/api/rest-api/model",
+      { id: "k1", modelId: "m1", canInsert: true, canUpdate: true, canDelete: true, description: null, useCertificate: false, certificate: null }]);
+  });
+
+  it("each call the key may make is written whole, without the file column", async () => {
+    const { view } = dialog(table);
+    await vi.waitFor(() => expect(view.columnCodes()).toEqual(["name", "amount"]));
+    expect(view.allowedActions(row)).toEqual(["insert", "update"]);
+    const url = view.callUrl(row);
+    expect(url).toMatch(/\/api\/execute\/rest-api\/k1$/);
+    const head = `-H "Authorization: Bearer secret" -H "Content-Type: application/json"`;
+    expect(view.recordCurl(row, "insert")).toBe(
+      `curl -X POST ${head} -d '{"name":"ui.webhook.valueMark","amount":"ui.webhook.valueMark"}' ${url}`);
+    expect(view.recordCurl(row, "update")).toBe(
+      `curl -X PUT ${head} -d '{"id":"ui.webhook.recordMark","name":"ui.webhook.valueMark"}' ${url}`);
+    expect(view.recordCurl(row, "delete")).toMatch(
+      /^curl -X DELETE -H "Authorization: Bearer secret" \S+\/api\/execute\/rest-api\/k1\/ui\.webhook\.recordMark$/);
+    expect(view.textKey("empty")).toBe("ui.webhook.tableEmpty");
+  });
+
+  it("a record of a table under another table names its parent", async () => {
+    const { view } = dialog({ ...table, withParent: true });
+    await vi.waitFor(() => expect(view.columnCodes().length).toBe(2));
+    expect(view.recordBody("insert")).toBe(
+      '{"name":"ui.webhook.valueMark","amount":"ui.webhook.valueMark","parent":"ui.webhook.parentMark"}');
   });
 });

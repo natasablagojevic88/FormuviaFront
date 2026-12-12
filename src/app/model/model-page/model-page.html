@@ -58,6 +58,10 @@
                 <i class="fa-solid fa-diagram-project menu-icon"></i>
                 <span>{{ 'ui.bpm.title' | t }}</span>
               </button>
+              <button type="button" mat-menu-item (click)="restApi(node)">
+                <i class="fa-solid fa-plug menu-icon"></i>
+                <span>{{ 'ui.model.restApi' | t }}</span>
+              </button>
             }
             @if (canImport(node)) {
               <button type="button" mat-menu-item (click)="importJobs(node)">

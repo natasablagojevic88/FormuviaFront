@@ -176,6 +176,8 @@ curl -X POST -H "Authorization: Bearer <key>" -H "Content-Type: application/json
 
 The roles of the report are not asked for: no user is logged in, so the key itself is the permission. That is why a key is given only to the system that needs that report, and taken away as soon as it no longer does — from that moment its calls are refused, while the other keys keep working. A key can also carry the certificate of the server that calls with it, the same way as the key of a job (see [A certificate with the key](/jobs#a-certificate-with-the-key)); such a key is let through only when the call comes with that certificate. Every refused call — a wrong address, a wrong key, a missing or another certificate — gets the same answer, so it does not tell which of them was wrong.
 
+How the other system makes the call, with examples, answers and errors, is on its own page: [Connecting another system](/rest-api).
+
 ## A report over one record is something else
 
 The reports on this page stand on their own: they are chosen from the menu and made over whatever the report itself reads from the database.

@@ -266,6 +266,13 @@ function data(lang) {
           useCertificate: false, certificate: null },
       ],
     },
+    // the REST API keys of the invoices: a web shop that may only add, and an accounting program that may do everything
+    restApiKeys: [
+      { id: "rk1", bearerToken: "Hc7Wm2Qx9LpT4vNa6KsZ1bRd8YfE3uJ0gOiXy5PtVwq", description: tr("Web shop", "Veb prodavnica"),
+        useCertificate: false, certificate: null, canInsert: true, canUpdate: false, canDelete: false },
+      { id: "rk2", bearerToken: "Ub3Nk8Rt1ZqW6xMc9LpD2hFs7GaE4vJ0yOiTn5KwQe", description: tr("Accounting program", "Knjigovodstveni program"),
+        useCertificate: false, certificate: null, canInsert: true, canUpdate: true, canDelete: true },
+    ],
     // the start page: what waits for Ana, the jobs she sees, and the records she changed lately
     home: {
       tasks: [
@@ -372,12 +379,17 @@ const SHOTS = [
   { name: "jobs", route: "/job/list" },
   // the keys of a job, with the frame of a new key and its own certificate switched on
   { name: "webhook-keys", route: "/job/list", clip: "dialog", tall: true,
-    routes: (d) => ({ "POST /api/webhook/table/jobs/jb1": d.webhooks }),
+    routes: (d) => ({ "GET /api/webhook/list/jobs/jb1": d.webhooks.list }),
     act: [["click", "button:has(.fa-link)"], ["click", ".new-key .switch"]] },
   // a key that carries its own certificate: the mark, the fingerprint and what is done with it
   { name: "webhook-key-certificate", route: "/job/list", clip: "dialog", tall: true,
-    routes: (d) => ({ "POST /api/webhook/table/jobs/jb1": d.webhooks }),
+    routes: (d) => ({ "GET /api/webhook/list/jobs/jb1": d.webhooks.list }),
     act: [["click", "button:has(.fa-link)"], ["js", "document.querySelector('.key')?.scrollIntoView({ block: 'start' })"]] },
+  // the REST API keys of a table: how each call is made, and what each key may do
+  { name: "model-rest-api", route: "/model", clip: "dialog", tall: true,
+    routes: (d) => ({ "GET /api/rest-api/list/models/m1": d.restApiKeys }),
+    act: [EXPAND_TREE, ["click", ".node:has(.node-icon.table) .more-button"], ["click", ".row-menu button:has(.fa-plug)"],
+      ["js", "document.querySelector('.keys')?.scrollIntoView({ block: 'start' })"]] },
 ];
 
 /* ------------------------------------------------------------------ chrome */

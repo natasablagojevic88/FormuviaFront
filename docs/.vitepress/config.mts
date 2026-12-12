@@ -50,6 +50,7 @@ export default defineConfig({
               { text: "Processes", link: "/processes" },
               { text: "Administration", link: "/administration" },
               { text: "Reports", link: "/reports" },
+              { text: "Connecting another system", link: "/rest-api" },
             ],
           },
           {
@@ -103,6 +104,7 @@ export default defineConfig({
               { text: "Procesi", link: "/sr/processes" },
               { text: "Administracija", link: "/sr/administration" },
               { text: "Izveštaji", link: "/sr/reports" },
+              { text: "Povezivanje drugog sistema", link: "/sr/rest-api" },
             ],
           },
           {

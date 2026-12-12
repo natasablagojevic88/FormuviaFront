@@ -11,6 +11,7 @@ import { HistoryPanel } from "../../shared/history-panel/history-panel";
 import { Role } from "../../administration/app-user-dialog/app-user-dialog";
 import { ModelDialog, ModelDialogData } from "../model-dialog/model-dialog";
 import { ModelJobsDialog, ModelJobsDialogData } from "../model-jobs-dialog/model-jobs-dialog";
+import { WebhookDialog, WebhookDialogData } from "../../report/webhook-dialog/webhook-dialog";
 import { childTypeOf, ModelNode } from "../model";
 import { GuideStep } from "../../shared/page-guide/page-guide";
 
@@ -231,6 +232,16 @@ export class ModelPage {
     this.select(node);
     const data: ModelJobsDialogData = { modelId: node.id!, modelName: node.name };
     this.dialog.open(ModelJobsDialog, { width: "1040px", data, autoFocus: "first-heading" });
+  }
+
+  /**
+   * REST API keys of this table: another system adds, changes and deletes its records with them, as far
+   * as each key allows. A table under another one is not a top table, so its new record names a parent.
+   */
+  restApi(node: ModelNode): void {
+    this.select(node);
+    const data: WebhookDialogData = { kind: "table", targetId: node.id!, name: node.name, withParent: !this.canImport(node) };
+    this.dialog.open(WebhookDialog, { width: "720px", data, autoFocus: "first-heading" });
   }
 
   /** Processes of this table: steps a record goes through, with tasks, procedures and notifications. */

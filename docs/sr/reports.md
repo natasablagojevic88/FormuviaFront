@@ -176,6 +176,8 @@ curl -X POST -H "Authorization: Bearer <ključ>" -H "Content-Type: application/j
 
 Uloge izveštaja se ne traže: niko nije prijavljen, pa je sam ključ dozvola. Zato se ključ daje samo sistemu kome taj izveštaj treba, i ukida čim mu više ne treba — od tog trenutka njegovi pozivi se odbijaju, a ostali ključevi rade i dalje. Ključ može da nosi i sertifikat servera koji ga koristi, isto kao ključ posla (vidi [Sertifikat uz ključ](/sr/jobs#sertifikat-uz-kljuc)); takav ključ prolazi samo kad poziv dođe sa tim sertifikatom. Svaki odbijen poziv — pogrešna adresa, pogrešan ključ, sertifikat koji nedostaje ili je drugi — dobija isti odgovor, pa ne otkriva šta od toga nije valjalo.
 
+Kako drugi sistem šalje poziv, sa primerima, odgovorima i greškama, je na posebnoj strani: [Povezivanje drugog sistema](/sr/rest-api).
+
 ## Izveštaj nad jednim zapisom je druga stvar
 
 Izveštaji sa ove strane stoje sami za sebe: biraju se iz menija i prave se nad onim što izveštaj sam pročita iz baze.

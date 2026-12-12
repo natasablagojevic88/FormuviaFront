@@ -173,6 +173,26 @@
 }
 
 
+/* what a key of a table may do: three small switches side by side, one under the other on a phone */
+.perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  min-width: 0;
+}
+
+.perm .switch-text {
+  font-weight: 400;
+}
+
+.key-perms {
+  align-items: flex-start;
+}
+
+.key-perms .key-label {
+  padding-top: 10px;
+}
+
 .empty {
   margin: 16px 0 0;
   color: var(--c-text-muted);
@@ -316,6 +336,14 @@
 
   .key-label {
     width: 100%;
+  }
+
+  .key-perms .key-label {
+    padding-top: 0;
+  }
+
+  .perms {
+    flex-direction: column;
   }
 
   .key-actions {
