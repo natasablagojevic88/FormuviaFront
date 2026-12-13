@@ -187,6 +187,38 @@ The roles of the table are not asked for: no user is logged in, so the key itsel
 
 Everything the programmer of the other system needs — every call with an example, how values are written, the answers and the errors — is on its own page: [Connecting another system](/rest-api).
 
+## RabbitMQ queues
+
+A table can be tied to queues on a [RabbitMQ server](/administration#rabbitmq-servers). ⋯ → **RabbitMQ queues** on a table opens its links, in a window over the tree. Each link gives the table a queue of its own, into which another system sends its messages.
+
+::: info What works today
+Formuvia does not read the messages of these queues yet. For now a link only makes the queue, the exchange and the binding on the RabbitMQ server, and deletes them again; writing the messages into the table comes later.
+:::
+
+![The RabbitMQ queues of a table](/screenshots/en/model-rabbit.png)
+
+*Add* opens the form of a link:
+
+![The form of a new RabbitMQ link](/screenshots/en/model-rabbit-link.png)
+
+| Field | What it is |
+|---|---|
+| **RabbitMQ server** | The server the queue is made on, one of those in *Administration → RabbitMQ servers*. |
+| **Queue** | Name of the queue on that server, for example `formuvia.payment`. One queue of a server belongs to one link only: for another table, or for messages of another kind, add another link with another queue. |
+| **Exchange** | Name of the exchange the other system sends to, for example `bank.payment`. One exchange of a server also belongs to one link only. |
+| **Routing key** | The key that binds the queue to the exchange, for example `payment`. Only a message sent to the exchange with exactly this key lands in the queue; a message with another key does not reach it at all. |
+| **What the link is for** | Not required — who sends to this queue and what for. |
+| **A message may add / change / delete records** | What a message from this queue may do with the records of the table, at least one. |
+| **Active** | On for a new link. Off, Formuvia does not read the queue; messages sent meanwhile wait in it and are read once the link is on again. The queue and the binding stay on the server. |
+
+Right after *Save*, Formuvia makes on the server what is missing: the queue, when there is none of that name yet, and the exchange, as a `direct` exchange; then it binds the queue to the exchange with the routing key. A queue or an exchange that already exists is used as it is. The window does not wait for the server, so a server that cannot be reached, or that refuses — an exchange of that name that is not `direct`, a user of the server that may not make queues — is only written to the log of the application. The user Formuvia logs in with needs the *configure*, *write* and *read* permissions on the virtual host.
+
+The server, the queue, the exchange and the routing key **cannot be changed** once the link is saved, because the queue and the exchange are already made under those names; the form shows them locked. For another queue, add a new link. What the link is for, what a message may do and whether the link is active can be changed at any time.
+
+::: warning Deleting a link deletes on the server too
+Deleting a link deletes its **queue and its exchange on the RabbitMQ server**, together with the messages still waiting in the queue and anything else bound to that exchange. The same happens to every link of a table when the table is deleted. Write the name of an exchange that belongs to someone else only if it may go away with the link.
+:::
+
 ## Editing
 
 ⋯ → *Edit* opens the same form. The name, the description, the icon, the roles and the size of the entry dialog can all be changed at any time.
@@ -195,7 +227,7 @@ The **code cannot** — the table exists in the database under that name.
 
 ## Deleting
 
-⋯ → *Delete* on a table **deletes the table from the database together with every record in it**. It cannot be undone, and Formuvia says so before doing it.
+⋯ → *Delete* on a table **deletes the table from the database together with every record in it**. It cannot be undone, and Formuvia says so before doing it. The queues and exchanges of its [RabbitMQ links](#rabbitmq-queues) are deleted on the RabbitMQ server with it.
 
 A menu that still has items under it cannot be deleted; delete what is inside it first.
 

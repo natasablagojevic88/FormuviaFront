@@ -187,6 +187,38 @@ Uloge tabele se ne traže: niko nije prijavljen, pa je sam ključ dozvola. U [is
 
 Sve što treba programeru drugog sistema — svaki poziv sa primerom, kako se pišu vrednosti, odgovori i greške — je na posebnoj strani: [Povezivanje drugog sistema](/sr/rest-api).
 
+## RabbitMQ redovi
+
+Tabela može da se veže za redove na [RabbitMQ serveru](/sr/administration#rabbitmq-serveri). ⋯ → **RabbitMQ redovi** na tabeli otvara njene veze, u prozoru preko drveta. Svaka veza daje tabeli njen red, u koji drugi sistem šalje svoje poruke.
+
+::: info Šta danas radi
+Formuvia još ne čita poruke iz ovih redova. Za sada veza samo pravi red, exchange i binding na RabbitMQ serveru, i ponovo ih briše; upis poruka u tabelu dolazi kasnije.
+:::
+
+![RabbitMQ redovi tabele](/screenshots/sr/model-rabbit.png)
+
+*Dodaj* otvara formu veze:
+
+![Forma nove RabbitMQ veze](/screenshots/sr/model-rabbit-link.png)
+
+| Polje | Šta je |
+|---|---|
+| **RabbitMQ server** | Server na kom se pravi red, jedan od onih iz *Administracija → RabbitMQ serveri*. |
+| **Red** | Naziv reda na tom serveru, na primer `formuvia.uplata`. Jedan red servera pripada samo jednoj vezi: za drugu tabelu, ili za poruke druge vrste, dodajte drugu vezu sa drugim redom. |
+| **Exchange** | Naziv exchange-a na koji drugi sistem šalje, na primer `banka.uplata`. I jedan exchange servera pripada samo jednoj vezi. |
+| **Routing key** | Ključ kojim je red vezan za exchange, na primer `uplata`. U red stiže samo poruka poslata na exchange baš sa ovim ključem; poruka sa drugim ključem do njega uopšte ne dolazi. |
+| **Čemu služi veza** | Nije obavezno — ko šalje u ovaj red i zašto. |
+| **Poruka sme da dodaje / menja / briše zapise** | Šta poruka iz ovog reda sme da radi sa zapisima tabele, bar jedno. |
+| **Aktivna** | Uključena za novu vezu. Kad je isključena, Formuvia ne čita red; poruke poslate u međuvremenu čekaju u njemu i čitaju se kad se veza ponovo uključi. Red i binding ostaju na serveru. |
+
+Odmah posle *Sačuvaj* Formuvia na serveru pravi ono što nedostaje: red, ako red tog naziva još ne postoji, i exchange, kao `direct` exchange; zatim vezuje red za exchange sa routing key-em. Red ili exchange koji već postoji koristi se kakav jeste. Prozor ne čeka server, pa se server koji nije dostupan, ili koji odbije — exchange tog naziva koji nije `direct`, korisnik servera koji ne sme da pravi redove — samo upiše u log aplikacije. Korisnik sa kojim se Formuvia prijavljuje treba da ima prava *configure*, *write* i *read* na virtuelnom hostu.
+
+Server, red, exchange i routing key **ne mogu da se menjaju** kad se veza sačuva, jer su red i exchange već napravljeni pod tim nazivima; forma ih prikazuje zaključane. Za drugi red dodajte novu vezu. Čemu služi veza, šta poruka sme i da li je veza aktivna može da se menja kad god.
+
+::: warning Brisanje veze briše i na serveru
+Brisanje veze briše njen **red i njen exchange na RabbitMQ serveru**, zajedno sa porukama koje još čekaju u redu i svim ostalim što je vezano za taj exchange. Isto se dešava sa svim vezama tabele kad se tabela obriše. Naziv tuđeg exchange-a upišite samo ako sme da nestane sa vezom.
+:::
+
 ## Izmena
 
 ⋯ → *Izmeni* otvara istu formu. Naziv, opis, ikona, uloge i veličina dijaloga za unos mogu se menjati kad god.
@@ -195,7 +227,7 @@ Sve što treba programeru drugog sistema — svaki poziv sa primerom, kako se pi
 
 ## Brisanje
 
-⋯ → *Obriši* nad tabelom **briše tabelu iz baze zajedno sa svim zapisima u njoj**. To se ne može poništiti, i Formuvia to kaže pre nego što uradi.
+⋯ → *Obriši* nad tabelom **briše tabelu iz baze zajedno sa svim zapisima u njoj**. To se ne može poništiti, i Formuvia to kaže pre nego što uradi. Sa njom se na RabbitMQ serveru brišu i redovi i exchange-i njenih [RabbitMQ veza](#rabbitmq-redovi).
 
 Meni koji još ima stavke ispod sebe ne može da se obriše; prvo obrišite ono što je u njemu.
 

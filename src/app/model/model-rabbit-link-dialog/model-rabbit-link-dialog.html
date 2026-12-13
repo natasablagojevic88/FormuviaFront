@@ -1,0 +1,89 @@
+<form class="fd" (ngSubmit)="save()">
+  <header class="fd-header">
+    <div class="fd-titles">
+      <h2 class="fd-title">{{ (isNew ? 'ui.modelRabbit.addTitle' : 'ui.modelRabbit.editTitle') | t }}</h2>
+      <p class="fd-subtitle">{{ 'ui.modelRabbit.formSubtitle' | t }}</p>
+    </div>
+    <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </header>
+
+  <div class="fd-body">
+    @if (!isNew) {
+      <p class="fixed-note"><i class="fa-solid fa-lock"></i>{{ 'ui.modelRabbit.fixedNote' | t }}</p>
+    }
+
+    <div class="fd-grid">
+      <div class="fd-field fd-field-wide">
+        <span class="fd-label fd-required">{{ label('rabbitServerId') }}</span>
+        <app-search-select [options]="servers()" [(ngModel)]="link.rabbitServerId" name="rabbitServerId"
+          [disabled]="!isNew" icon="fa-solid fa-right-left"
+          [placeholder]="label('rabbitServerId')" [ariaLabel]="label('rabbitServerId')" />
+        <span class="fd-help">{{ 'ui.modelRabbit.serverHint' | t }}</span>
+      </div>
+
+      <div class="fd-field">
+        <label class="fd-label fd-required" for="queue">{{ label('queue') }}</label>
+        <input id="queue" name="queue" class="fd-input code" [(ngModel)]="link.queue" [readonly]="!isNew"
+          autocomplete="off" spellcheck="false" placeholder="formuvia.invoice" required />
+        <span class="fd-help">{{ 'ui.modelRabbit.queueHint' | t }}</span>
+      </div>
+
+      <div class="fd-field">
+        <label class="fd-label fd-required" for="exchange">{{ label('exchange') }}</label>
+        <input id="exchange" name="exchange" class="fd-input code" [(ngModel)]="link.exchange" [readonly]="!isNew"
+          autocomplete="off" spellcheck="false" placeholder="formuvia.invoice" required />
+        <span class="fd-help">{{ 'ui.modelRabbit.exchangeHint' | t }}</span>
+      </div>
+
+      <div class="fd-field">
+        <label class="fd-label fd-required" for="route">{{ label('route') }}</label>
+        <input id="route" name="route" class="fd-input code" [(ngModel)]="link.route" [readonly]="!isNew"
+          autocomplete="off" spellcheck="false" placeholder="invoice" required />
+        <span class="fd-help">{{ 'ui.modelRabbit.routeHint' | t }}</span>
+      </div>
+
+      <div class="fd-field">
+        <label class="fd-label" for="description">{{ label('description') }}</label>
+        <input id="description" name="description" class="fd-input" [(ngModel)]="link.description" autocomplete="off" />
+        <span class="fd-help">{{ 'ui.modelRabbit.descriptionHint' | t }}</span>
+      </div>
+
+      <div class="fd-field fd-field-wide">
+        <span class="fd-label">{{ 'ui.modelRabbit.permissions' | t }}</span>
+        <div class="perms">
+          @for (permission of permissions; track permission) {
+            <label class="switch">
+              <input type="checkbox" [name]="permission" [(ngModel)]="link[permission]"
+                [disabled]="isLastPermission(permission)" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-text">{{ label(permission) }}</span>
+            </label>
+          }
+        </div>
+        <span class="fd-help">{{ 'ui.modelRabbit.permissionsHint' | t }}</span>
+      </div>
+
+      <div class="fd-field fd-field-wide">
+        <label class="switch">
+          <input type="checkbox" name="active" [(ngModel)]="link.active" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-text">{{ label('active') }}</span>
+        </label>
+        <span class="fd-help">{{ 'ui.modelRabbit.activeHint' | t }}</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="fd-footer">
+    <span class="fd-hint">{{ 'ui.requiredFieldsMarked' | t }}</span>
+    <div class="fd-actions">
+      <button type="button" class="fd-button fd-button-secondary" (click)="close()">{{ 'ui.cancel' | t }}</button>
+      <button type="submit" class="fd-button fd-button-primary" [disabled]="!canSave()">
+        <i class="fa-solid" [class.fa-floppy-disk]="!saving()" [class.fa-spinner]="saving()" [class.fa-spin]="saving()"></i>
+        {{ 'ui.save' | t }}
+      </button>
+    </div>
+  </footer>
+</form>

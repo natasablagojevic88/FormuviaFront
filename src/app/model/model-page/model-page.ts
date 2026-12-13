@@ -11,6 +11,7 @@ import { HistoryPanel } from "../../shared/history-panel/history-panel";
 import { Role } from "../../administration/app-user-dialog/app-user-dialog";
 import { ModelDialog, ModelDialogData } from "../model-dialog/model-dialog";
 import { ModelJobsDialog, ModelJobsDialogData } from "../model-jobs-dialog/model-jobs-dialog";
+import { ModelRabbitDialog, ModelRabbitDialogData } from "../model-rabbit-dialog/model-rabbit-dialog";
 import { WebhookDialog, WebhookDialogData } from "../../report/webhook-dialog/webhook-dialog";
 import { childTypeOf, ModelNode } from "../model";
 import { GuideStep } from "../../shared/page-guide/page-guide";
@@ -242,6 +243,13 @@ export class ModelPage {
     this.select(node);
     const data: WebhookDialogData = { kind: "table", targetId: node.id!, name: node.name, withParent: !this.canImport(node) };
     this.dialog.open(WebhookDialog, { width: "720px", data, autoFocus: "first-heading" });
+  }
+
+  /** RabbitMQ queues of this table: each link ties the table to a queue of its own on a RabbitMQ server. */
+  rabbitQueues(node: ModelNode): void {
+    this.select(node);
+    const data: ModelRabbitDialogData = { modelId: node.id!, modelName: node.name };
+    this.dialog.open(ModelRabbitDialog, { width: "1040px", data, autoFocus: "first-heading" });
   }
 
   /** Processes of this table: steps a record goes through, with tasks, procedures and notifications. */

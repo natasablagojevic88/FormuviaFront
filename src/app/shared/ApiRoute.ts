@@ -282,6 +282,19 @@
     /** Import job of a table: insert when the id is empty, otherwise update. */
     static readonly modelJob='/api/model/job';
 
+    /** RabbitMQ links of one table: the table is in the path, so a link of another table never comes back. */
+    static modelRabbitmqList(modelId: string): string {
+        return `/api/model/rabbitmq/list/${modelId}`;
+    }
+
+    /** RabbitMQ link of a table: insert when the id is empty, otherwise update. */
+    static readonly modelRabbitmq='/api/model/rabbitmq';
+
+    /** One RabbitMQ link of a table (GET, DELETE). */
+    static modelRabbitmqId(id: string): string {
+        return `/api/model/rabbitmq/${id}`;
+    }
+
     /** Processes (BPM) of one table, without their steps. */
     static bpmModelTable(modelId: string): string {
         return `/api/bpm-model/${modelId}/table`;

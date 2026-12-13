@@ -91,7 +91,7 @@ Lozinka se samo upisuje: sa servera nikad ne izlazi, pa je polje prazno svaki pu
 
 ![Dijalog Nov RabbitMQ server](/screenshots/sr/rabbit-server-dialog.png)
 
-**Proveri vezu** u ⋯ meniju reda servera proverava da li radi veza koju Formuvia drži sa tim serverom: zelena poruka kaže da radi, crvena da ne radi. To je najbrži način da saznate, pre nego što posao koji tamo šalje ne prođe, da server ne radi ili da su mu adresa ili korisnik pogrešni. Poslovi koji šalju na server opisani su u [Slanje u RabbitMQ](/sr/reports#slanje-u-rabbitmq).
+**Proveri vezu** u ⋯ meniju reda servera proverava da li radi veza koju Formuvia drži sa tim serverom: zelena poruka kaže da radi, crvena da ne radi. To je najbrži način da saznate, pre nego što posao koji tamo šalje ne prođe, da server ne radi ili da su mu adresa ili korisnik pogrešni. Poslovi koji šalju na server opisani su u [Slanje u RabbitMQ](/sr/reports#slanje-u-rabbitmq), a redovi koje tabele imaju na njemu u [RabbitMQ redovi](/sr/model#rabbitmq-redovi).
 
 ## Promena sopstvene lozinke
 

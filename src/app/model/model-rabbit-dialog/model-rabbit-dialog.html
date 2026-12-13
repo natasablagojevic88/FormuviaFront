@@ -1,0 +1,8 @@
+<app-list-dialog [title]="(modelName() ? modelName() + ' — ' : '') + ('ui.modelRabbit.title' | t)"
+  [subtitle]="'ui.modelRabbit.subtitle' | t" guide="modelRabbit" (add)="add()" (closed)="close()">
+  <app-page-guide key="modelRabbit" title="ui.modelRabbit.howTitle" [steps]="steps" note="ui.modelRabbit.notYet"
+    noteKind="warning" [openByDefault]="guideOpen()" />
+
+  <app-data-table [url]="tableUrl" (loaded)="onLoaded($event)" (edit)="edit($event)"
+    (remove)="remove($event)"></app-data-table>
+</app-list-dialog>

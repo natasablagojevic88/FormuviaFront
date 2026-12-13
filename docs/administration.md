@@ -91,7 +91,7 @@ The password is written only: it never comes back out of the server, so the fiel
 
 ![The New RabbitMQ server dialog](/screenshots/en/rabbit-server-dialog.png)
 
-**Check the connection** in the ⋯ menu of a server's row asks whether the connection Formuvia holds to that server works: a green message says it does, a red one that it does not. It is the quickest way to know, before a job that sends there fails, that the server is down or that its address or user is wrong. Jobs that send to the server are described under [Sending to RabbitMQ](/reports#sending-to-rabbitmq).
+**Check the connection** in the ⋯ menu of a server's row asks whether the connection Formuvia holds to that server works: a green message says it does, a red one that it does not. It is the quickest way to know, before a job that sends there fails, that the server is down or that its address or user is wrong. Jobs that send to the server are described under [Sending to RabbitMQ](/reports#sending-to-rabbitmq), and the queues tables have on it under [RabbitMQ queues](/model#rabbitmq-queues).
 
 ## Changing your own password
 

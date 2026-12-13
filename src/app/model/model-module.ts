@@ -13,12 +13,14 @@ import { ColumnsPage } from "./columns-page/columns-page";
 import { ColumnDialog } from "./column-dialog/column-dialog";
 import { FunctionHelpDialog } from "./function-help-dialog/function-help-dialog";
 import { ModelJobsDialog } from "./model-jobs-dialog/model-jobs-dialog";
+import { ModelRabbitDialog } from "./model-rabbit-dialog/model-rabbit-dialog";
+import { ModelRabbitLinkDialog } from "./model-rabbit-link-dialog/model-rabbit-link-dialog";
 import { BpmPage } from "./bpm-page/bpm-page";
 import { BpmDesignPage } from "./bpm-design-page/bpm-design-page";
 import { ReportDialogsModule } from "../report/report-dialogs-module";
 
 @NgModule({
-  declarations: [ModelPage, ModelDialog, ColumnsPage, ColumnDialog, FunctionHelpDialog, ModelJobsDialog, BpmPage, BpmDesignPage],
+  declarations: [ModelPage, ModelDialog, ColumnsPage, ColumnDialog, FunctionHelpDialog, ModelJobsDialog, ModelRabbitDialog, ModelRabbitLinkDialog, BpmPage, BpmDesignPage],
   imports: [CommonModule, FormsModule, MatDialogModule, MatMenuModule, MatTreeModule, ModelRoutingModule, SharedModule, ReportDialogsModule],
 })
 export class ModelModule {}

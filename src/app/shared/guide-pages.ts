@@ -15,6 +15,7 @@ export const GUIDE_PAGES = {
   model: { en: "model.html", sr: "model.html" },
   formDesign: { en: "form-design.html", sr: "form-design.html" },
   modelJobs: { en: "model.html#import-from-a-folder", sr: "model.html#uvoz-iz-foldera" },
+  modelRabbit: { en: "model.html#rabbitmq-queues", sr: "model.html#rabbitmq-redovi" },
   processes: { en: "processes.html", sr: "processes.html" },
   tasks: { en: "processes.html#tasks", sr: "processes.html#zadaci" },
   reportGroups: { en: "reports.html#groups", sr: "reports.html#grupe" },

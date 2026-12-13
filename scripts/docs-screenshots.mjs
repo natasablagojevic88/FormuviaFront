@@ -246,6 +246,13 @@ function data(lang) {
     groupTable: table("BpmGroupDTO", [["id", "UUID", "hr"], ["name", "STRING"]], groups, { className: "BpmGroupDTO" }),
     rabbitServerTable: table("RabbitServerDTO", [["id", "UUID", "h"], ["name", "STRING"], ["host", "STRING"], ["port", "INTEGER"], ["virtualHost", "STRING"], ["username", "STRING"]],
       [{ id: "q1", name: tr("Accounting", "Knjigovodstvo"), host: "rabbitmq.example.com", port: 5671, virtualHost: "/", username: "formuvia" }]),
+    // a queue on the server of accounting that brings invoices into the table
+    modelRabbitTable: table("ModelRabbitDTO", [["id", "UUID", "h"], ["rabbitServerId", "UUID", "h"], ["rabbitServerName", "STRING"],
+      ["modelId", "UUID", "h"], ["modelName", "STRING", "h"], ["queue", "STRING"], ["exchange", "STRING"], ["route", "STRING"],
+      ["description", "STRING"], ["canInsert", "BOOLEAN"], ["canUpdate", "BOOLEAN"], ["canDelete", "BOOLEAN"], ["active", "BOOLEAN"]],
+      [{ id: "mr1", rabbitServerId: "q1", rabbitServerName: tr("Accounting", "Knjigovodstvo"), modelId: "m1", modelName: tr("Invoices", "Fakture"),
+        queue: tr("formuvia.invoice", "formuvia.faktura"), exchange: tr("accounting.invoice", "knjigovodstvo.faktura"), route: tr("invoice", "faktura"),
+        description: tr("Invoices from the accounting program", "Fakture iz knjigovodstvenog programa"), canInsert: true, canUpdate: true, canDelete: false, active: true }]),
     smtpTable: table("SmtpDTO", [["id", "UUID", "h"], ["name", "STRING"], ["sender", "STRING"], ["host", "STRING"], ["port", "INTEGER"], ["auth", "BOOLEAN"]], smtps, { className: "SmtpDTO" }),
     processTable: table("BpmModelDTO", [["id", "UUID", "h"], ["name", "STRING"]], [{ id: "p1", name: process.name }]),
     reportInfo: {
@@ -417,6 +424,20 @@ const SHOTS = [
     routes: (d) => ({ "GET /api/rest-api/list/models/m1": d.restApiKeys }),
     act: [EXPAND_TREE, ["click", ".node:has(.node-icon.table) .more-button"], ["click", ".row-menu button:has(.fa-plug)"],
       ["js", "document.querySelector('.keys')?.scrollIntoView({ block: 'start' })"]] },
+  // the RabbitMQ queues of a table, and the form of a new link filled in
+  { name: "model-rabbit", route: "/model", clip: "dialog", tall: true,
+    routes: (d) => ({ "POST /api/model/rabbitmq/list/m1": d.modelRabbitTable }),
+    act: [EXPAND_TREE, ["click", ".node:has(.node-icon.table) .more-button"], ["click", ".row-menu button:has(.fa-right-left)"]] },
+  { name: "model-rabbit-link", route: "/model", clip: "dialog", tall: true,
+    routes: (d) => ({ "POST /api/model/rabbitmq/list/m1": d.modelRabbitTable }),
+    act: [EXPAND_TREE, ["click", ".node:has(.node-icon.table) .more-button"], ["click", ".row-menu button:has(.fa-right-left)"],
+      ["click", "app-list-dialog .add-button"],
+      ["js", `const c = ng.getComponent(document.querySelector('app-model-rabbit-link-dialog'));
+        const en = localStorage.getItem('formuvia.language') === 'en-US';
+        Object.assign(c.link, { rabbitServerId: 'q1', queue: en ? 'formuvia.payment' : 'formuvia.uplata',
+          exchange: en ? 'bank.payment' : 'banka.uplata', route: en ? 'payment' : 'uplata',
+          description: en ? 'Payments from the bank' : 'Uplate iz banke', canUpdate: true });
+        ng.applyChanges(c)`]] },
 ];
 
 /* ------------------------------------------------------------------ chrome */

@@ -62,6 +62,10 @@
                 <i class="fa-solid fa-plug menu-icon"></i>
                 <span>{{ 'ui.model.restApi' | t }}</span>
               </button>
+              <button type="button" mat-menu-item (click)="rabbitQueues(node)">
+                <i class="fa-solid fa-right-left menu-icon"></i>
+                <span>{{ 'ui.model.rabbitQueues' | t }}</span>
+              </button>
             }
             @if (canImport(node)) {
               <button type="button" mat-menu-item (click)="importJobs(node)">
