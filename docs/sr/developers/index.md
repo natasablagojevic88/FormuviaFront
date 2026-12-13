@@ -1,6 +1,6 @@
 # Kako je Formuvia napravljena
 
-Ovaj deo uputstva je za developere: one koji pišu SQL unutar Formuvie (upite, funkcije, procedure, trigere) i one koji čitaju ili menjaju njen kod. Korisnicima aplikacije ništa od ovoga ne treba. Kako se Formuvia instalira i deployuje piše u README-ima dva repozitorijuma.
+Ovaj deo uputstva je za developere: one koji pišu SQL unutar Formuvie (upite, funkcije, procedure, trigere) i one koji čitaju ili menjaju njen kod. Korisnicima aplikacije ništa od ovoga ne treba. Kako se Formuvia instalira piše u delu [Instalacija](/sr/install/).
 
 ## Tri dela
 

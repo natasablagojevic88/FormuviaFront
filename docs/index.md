@@ -59,4 +59,4 @@ Formuvia is still being built, and this guide describes what actually works rath
 
 You need an address where Formuvia is running and an account. The very first account is `admin`, created when the system is first started — whoever installed Formuvia set its password.
 
-Installing and deploying Formuvia is described in the repositories themselves: [FormuviaFront](https://github.com/natasablagojevic88/FormuviaFront#installation) for the web client and [Formuvia](https://github.com/natasablagojevic88/Formuvia#installation) for the server.
+How to install Formuvia, with Docker or by hand, is described under [Installation](/install/).

@@ -29,7 +29,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: "Guide", link: "/getting-started" },
-          { text: "Install", link: "https://github.com/natasablagojevic88/FormuviaFront#installation" },
+          { text: "Install", link: "/install/" },
         ],
         sidebar: [
           {
@@ -51,6 +51,14 @@ export default defineConfig({
               { text: "Administration", link: "/administration" },
               { text: "Reports", link: "/reports" },
               { text: "Connecting another system", link: "/rest-api" },
+            ],
+          },
+          {
+            text: "Installation",
+            collapsed: true,
+            items: [
+              { text: "Ways to install", link: "/install/" },
+              { text: "Docker", link: "/install/docker" },
             ],
           },
           {
@@ -84,7 +92,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: "Uputstvo", link: "/sr/getting-started" },
-          { text: "Instalacija", link: "https://github.com/natasablagojevic88/FormuviaFront#installation" },
+          { text: "Instalacija", link: "/sr/install/" },
         ],
         sidebar: [
           {
@@ -106,6 +114,14 @@ export default defineConfig({
               { text: "Administracija", link: "/sr/administration" },
               { text: "Izveštaji", link: "/sr/reports" },
               { text: "Povezivanje drugog sistema", link: "/sr/rest-api" },
+            ],
+          },
+          {
+            text: "Instalacija",
+            collapsed: true,
+            items: [
+              { text: "Načini instalacije", link: "/sr/install/" },
+              { text: "Docker", link: "/sr/install/docker" },
             ],
           },
           {

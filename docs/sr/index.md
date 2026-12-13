@@ -59,4 +59,4 @@ Formuvia se još razvija, a ovo uputstvo opisuje ono što stvarno radi, ne ono �
 
 Treba vam adresa na kojoj Formuvia radi i nalog. Prvi nalog je `admin`, napravljen pri prvom pokretanju sistema — lozinku mu je postavio onaj ko je Formuviu instalirao.
 
-Instalacija i deploy opisani su u samim repozitorijumima: [FormuviaFront](https://github.com/natasablagojevic88/FormuviaFront#installation) za web klijent i [Formuvia](https://github.com/natasablagojevic88/Formuvia#installation) za server.
+Kako se Formuvia instalira, preko Docker-a ili ručno, opisano je u delu [Instalacija](/sr/install/).

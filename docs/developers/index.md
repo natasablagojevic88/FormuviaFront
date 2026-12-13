@@ -1,6 +1,6 @@
 # How Formuvia is built
 
-This part of the guide is for developers: people who write SQL inside Formuvia (queries, functions, procedures, triggers) and people who read or change its code. Users of the application do not need any of it. How to install and deploy Formuvia is in the READMEs of the two repositories.
+This part of the guide is for developers: people who write SQL inside Formuvia (queries, functions, procedures, triggers) and people who read or change its code. Users of the application do not need any of it. How to install Formuvia is under [Installation](/install/).
 
 ## Three parts
 
