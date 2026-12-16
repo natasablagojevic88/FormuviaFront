@@ -61,6 +61,10 @@ const routes: Routes = [
     loadChildren: () => import('./administration/rabbit-server-module').then(m => m.RabbitServerModule)
   },
   {
+    path: 'translation',
+    loadChildren: () => import('./administration/translation-module').then(m => m.TranslationModule)
+  },
+  {
     path: '',
     loadChildren: () => import('./main-pages/main-pages-module').then(m => m.MainPagesModule)
   }

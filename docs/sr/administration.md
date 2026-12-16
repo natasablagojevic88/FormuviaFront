@@ -1,6 +1,6 @@
 # Administracija
 
-Ekrani pod *Administracijom* odlučuju ko ulazi u Formuviu i šta sme kad uđe — **Korisnici** i **Uloge** — i drže podešavanja same aplikacije, kao što su **serveri za poštu** preko kojih šalje i **RabbitMQ serveri** sa kojima se povezuje.
+Ekrani pod *Administracijom* odlučuju ko ulazi u Formuviu i šta sme kad uđe — **Korisnici** i **Uloge** — i drže podešavanja same aplikacije, kao što su **serveri za poštu** preko kojih šalje, **RabbitMQ serveri** sa kojima se povezuje i **prevodi** njenih naziva.
 
 Korisnici, uloge i grupe korisnika za procese su obični ekrani sa tabelom, pa sve iz [Rada sa tabelama](/sr/tables) — filtriranje, sortiranje, istorija, export u Excel — važi i za njih.
 
@@ -92,6 +92,32 @@ Lozinka se samo upisuje: sa servera nikad ne izlazi, pa je polje prazno svaki pu
 ![Dijalog Nov RabbitMQ server](/screenshots/sr/rabbit-server-dialog.png)
 
 **Proveri vezu** u ⋯ meniju reda servera proverava da li radi veza koju Formuvia drži sa tim serverom: zelena poruka kaže da radi, crvena da ne radi. To je najbrži način da saznate, pre nego što posao koji tamo šalje ne prođe, da server ne radi ili da su mu adresa ili korisnik pogrešni. Poslovi koji šalju na server opisani su u [Slanje u RabbitMQ](/sr/reports#slanje-u-rabbitmq), a redovi koje tabele imaju na njemu u [RabbitMQ redovi](/sr/model#rabbitmq-redovi).
+
+## Prevodi
+
+*Administracija / Prevodi* čuva vaše tekstove za nazive u Formuviji, na svakom jeziku aplikacije. Tabela, kolona ili izveštaj imaju jedan naziv; ovde taj naziv dobija tekst na engleskom, srpskoj latinici i srpskoj ćirilici, i svaki korisnik ga vidi na jeziku koji je izabrao. To je običan ekran sa tabelom, pa pretraga, sortiranje, strane, istorija i izvoz u Excel rade kao i svuda.
+
+*Dodaj* traži:
+
+- **Ključ** — tekst tačno kako stoji tamo gde se koristi, na primer naziv kolone `Datum fakture`. Velika slova i razmaci se računaju: `Datum fakture` i `datum fakture` su dva ključa. Dva prevoda ne mogu imati isti ključ.
+- **Engleski**, **Srpski (latinica)** i **Srpski (ćirilica)** — tekst na svakom jeziku. Jezik koji ostane prazan prikazuje ono što aplikacija već ima za taj ključ; za vaš naziv to je sam naziv.
+
+**Prepiši iz latinice**, iznad polja za ćirilicu, prepisuje tekst sa srpske latinice u ćirilicu, slovo po slovo. Pročitajte ga pre čuvanja: i strana reč ili naziv kao Excel se prepiše ćirilicom.
+
+![Dijalog Izmena prevoda](/screenshots/sr/translation-dialog.png)
+
+Šta se ovako prevodi: nazivi tabela i menija iz [Modela](/sr/model), kolone u tabelama i formama, vrednosti šifarnih lista, izveštaji sa opisima i parametrima, koraci procesa, meni aplikacije i njene poruke.
+
+Tekst se traži ovim redom, i prikazuje se prvi koji se nađe:
+
+1. prevod sa ovog ekrana;
+2. folder sa fajlovima prevoda instalacije, ako ga ima (zadaje se pri instalaciji);
+3. tekstovi sa kojima aplikacija dolazi;
+4. sam ključ.
+
+Ovde može da se upiše i ključ same aplikacije, na primer `menu.smtp` za *Serveri za poštu* u meniju, i njegov tekst tada zamenjuje onaj sa kojim aplikacija dolazi. Ključevi su u fajlovima prevoda servera; developer može da vam kaže koji ključ ima neki tekst.
+
+Sačuvan prevod za nekoliko sekundi stiže do svih servera instalacije. Ekran koji je već otvoren prikazuje ga kad se ponovo učita, a meni posle ponovnog učitavanja strane. Kad se prevod obriše, vraća se tekst aplikacije.
 
 ## Promena sopstvene lozinke
 

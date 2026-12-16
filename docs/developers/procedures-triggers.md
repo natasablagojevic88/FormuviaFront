@@ -164,7 +164,7 @@ The text of `raise exception` becomes the message the person sees. Before it is 
 - **plain text**: `raise exception 'The invoice is paid and cannot be changed.'` is shown as written, in every language;
 - **a key**: `raise exception 'invoiceIsPaid'` is shown translated into the language of the application, when the key exists.
 
-Keys of your own go into the texts of the installation: a folder outside the WAR set by `resource.bundle.path` and `resource.bundle.file.prefix` (see the server README). There is one file per language:
+Keys of your own are written on the screen [Administration / Translations](/administration#translations): the key, `invoiceIsPaid`, and its text in each language. They can also go into a folder outside the WAR set by `resource.bundle.path` and `resource.bundle.file.prefix` (see the server README), one file per language:
 
 ```properties
 # my_texts_en_US.properties

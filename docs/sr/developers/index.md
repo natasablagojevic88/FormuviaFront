@@ -29,7 +29,7 @@ Gde generičko ponašanje nije dovoljno, logika ide u bazu: [funkcija iza polja]
 
 Tekstovi se prevode na dva mesta:
 
-- **Server** prevodi ono što šalje: nazive kolona i tabela, meni, vrednosti šifarnih lista, poruke grešaka. Oni su u `resources/resource_bundle_*.properties`, a instalacija svaki od njih može da promeni iz svog foldera (vidi README servera, `resource.bundle.path`).
+- **Server** prevodi ono što šalje: nazive kolona i tabela, meni, vrednosti šifarnih lista, poruke grešaka. Oni su u `resources/resource_bundle_*.properties`; instalacija svaki od njih može da promeni na ekranu [Administracija / Prevodi](/sr/administration#prevodi), koji ima prednost nad svim ostalim, ili iz svog foldera (vidi README servera, `resource.bundle.path`).
 - **Web klijent** prevodi svoja dugmad, naslove i napomene (`src/app/i18n/ui-texts.ts`).
 
 Tekst koji se ne nađe prikazuje se kakav jeste. Zato ključ može da se koristi i u vašem SQL-u: vidi [poruke grešaka](/sr/developers/procedures-triggers#greska-koju-korisnik-razume).

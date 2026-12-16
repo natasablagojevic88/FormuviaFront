@@ -47,6 +47,15 @@
         return `/api/rabbitmq-server/check-connection/${id}`;
     }
 
+    /** Translations kept in the database: insert when the id is empty, otherwise update. */
+    static readonly translation='/api/translation';
+    static readonly translationTable='/api/translation/table';
+
+    /** One translation (GET, DELETE). */
+    static translationId(id: string): string {
+        return `/api/translation/${id}`;
+    }
+
     /** Groups of users for the steps of processes: insert when the id is empty, otherwise update. */
     static readonly bpmGroup='/api/bpm-group';
     static readonly bpmGroupTable='/api/bpm-group/table';

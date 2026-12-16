@@ -29,7 +29,7 @@ Where the generic behaviour is not enough, the logic goes into the database: a [
 
 Texts are translated in two places:
 
-- The **server** translates what it sends: names of columns and tables, the menu, values of code lists, error messages. They are in `resources/resource_bundle_*.properties`, and an installation can override any of them from a folder of its own (see the server README, `resource.bundle.path`).
+- The **server** translates what it sends: names of columns and tables, the menu, values of code lists, error messages. They are in `resources/resource_bundle_*.properties`; an installation can override any of them on the screen [Administration / Translations](/administration#translations), which wins over everything else, or from a folder of its own (see the server README, `resource.bundle.path`).
 - The **web client** translates its own buttons, titles and hints (`src/app/i18n/ui-texts.ts`).
 
 A text that is not found is shown as it stands. That is why a key can be used in your SQL as well: see [error messages](/developers/procedures-triggers#an-error-the-user-understands).

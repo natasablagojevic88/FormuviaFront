@@ -45,7 +45,7 @@ union all select 'SENT', 'Sent'
 union all select 'PAID', 'Paid'
 ```
 
-The second column goes through the translations of the server. If the text is a key that exists there, the person sees the translation in the language of the application. Keys of your own can be added for one installation, without rebuilding anything, through `resource.bundle.path` (see the server README). The value stored stays the same in every language:
+The second column goes through the translations of the server. If the text is a key that exists there, the person sees the translation in the language of the application. Keys of your own are added on the screen [Administration / Translations](/administration#translations), or through `resource.bundle.path` (see the server README); neither needs a new build. The value stored stays the same in every language:
 
 ```sql
 select 'DRAFT', 'invoice.status.draft'

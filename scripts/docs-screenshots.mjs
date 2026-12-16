@@ -96,6 +96,7 @@ function data(lang) {
       { icon: "fa-solid fa-file-invoice", name: text("menu.reports"), url: "/report-group", children: [] },
       { icon: "fa-solid fa-envelope", name: text("menu.smtp"), url: "/smtp", children: [] },
       { icon: "fa-solid fa-right-left", name: text("menu.rabbitServer"), url: "/rabbitmq-server", children: [] },
+      { icon: "fa-solid fa-language", name: text("menu.translation"), url: "/translation", children: [] },
     ] },
     { icon: "fa-solid fa-calculator", name: tr("Accounting", "Knjigovodstvo"), children: [
       { icon: "fa-solid fa-file-invoice-dollar", name: tr("Invoices", "Fakture"), url: "/preview/model/m1", children: [] },
@@ -253,6 +254,13 @@ function data(lang) {
       [{ id: "mr1", rabbitServerId: "q1", rabbitServerName: tr("Accounting", "Knjigovodstvo"), modelId: "m1", modelName: tr("Invoices", "Fakture"),
         queue: tr("formuvia.invoice", "formuvia.faktura"), exchange: tr("accounting.invoice", "knjigovodstvo.faktura"), route: tr("invoice", "faktura"),
         description: tr("Invoices from the accounting program", "Fakture iz knjigovodstvenog programa"), canInsert: true, canUpdate: true, canDelete: false, active: true }]),
+    // names of the invoices table in every language, and one text of the application itself
+    translationTable: table("TranslationDTO", [["id", "UUID", "h"], ["code", "STRING"], ["eng", "STRING"], ["srLatn", "STRING"], ["srCyr", "STRING"]], [
+      { id: "t1", code: tr("Invoice date", "Datum fakture"), eng: "Invoice date", srLatn: "Datum fakture", srCyr: "Датум фактуре" },
+      { id: "t2", code: tr("Amount", "Iznos"), eng: "Amount", srLatn: "Iznos", srCyr: "Износ" },
+      { id: "t3", code: tr("Invoices", "Fakture"), eng: "Invoices", srLatn: "Fakture", srCyr: "Фактуре" },
+      { id: "t4", code: "menu.smtp", eng: "Outgoing mail", srLatn: "Odlazna pošta", srCyr: "Одлазна пошта" },
+    ]),
     smtpTable: table("SmtpDTO", [["id", "UUID", "h"], ["name", "STRING"], ["sender", "STRING"], ["host", "STRING"], ["port", "INTEGER"], ["auth", "BOOLEAN"]], smtps, { className: "SmtpDTO" }),
     processTable: table("BpmModelDTO", [["id", "UUID", "h"], ["name", "STRING"]], [{ id: "p1", name: process.name }]),
     reportInfo: {
@@ -379,6 +387,7 @@ const SHOTS = [
   { name: "process-group-dialog", route: "/bpm-group", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   { name: "mail-server-dialog", route: "/smtp", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   { name: "rabbit-server-dialog", route: "/rabbitmq-server", act: [["click", ".add-button"]], clip: "dialog", tall: true },
+  { name: "translation-dialog", route: "/translation", act: [["click", ".edit-button"]], clip: "dialog", tall: true },
   { name: "model-tree", route: "/model", act: [EXPAND_TREE, ["click", ".node:has(.node-icon.table) .more-button"]] },
   { name: "model-add-menu", route: "/model", act: [["click", ".node:has(.node-icon.root) .add-child"]], clip: "dialog" },
   { name: "model-add-table", route: "/model", act: [EXPAND_TREE, ["click", ".node:has(.node-icon.menu) .add-child"]], clip: "dialog", height: 1300 },
@@ -483,6 +492,8 @@ function answer(method, path, body) {
     "GET /api/bpm-group/all-users": d.users.list,
     "POST /api/smtp/table": d.smtpTable,
     "POST /api/rabbitmq-server/table": d.rabbitServerTable,
+    "POST /api/translation/table": d.translationTable,
+    "GET /api/translation/t1": d.translationTable.list[0],
     "GET /api/model/tree": d.tree,
     "GET /api/model/m1": d.tree.children[0].children[0],
     "GET /api/model-column/list/m1": d.columns,

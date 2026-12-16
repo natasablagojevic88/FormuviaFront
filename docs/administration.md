@@ -1,6 +1,6 @@
 # Administration
 
-The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through and the **RabbitMQ servers** it connects to.
+The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through, the **RabbitMQ servers** it connects to and the **translations** of its names.
 
 Users, roles and process user groups are ordinary table screens, so everything in [Working with tables](/tables) — filtering, sorting, history, Excel export — applies to them as well.
 
@@ -92,6 +92,32 @@ The password is written only: it never comes back out of the server, so the fiel
 ![The New RabbitMQ server dialog](/screenshots/en/rabbit-server-dialog.png)
 
 **Check the connection** in the ⋯ menu of a server's row asks whether the connection Formuvia holds to that server works: a green message says it does, a red one that it does not. It is the quickest way to know, before a job that sends there fails, that the server is down or that its address or user is wrong. Jobs that send to the server are described under [Sending to RabbitMQ](/reports#sending-to-rabbitmq), and the queues tables have on it under [RabbitMQ queues](/model#rabbitmq-queues).
+
+## Translations
+
+*Administration / Translations* keeps your own texts for the names in Formuvia, in every language of the application. A table, a column or a report has one name; here that name gets its text in English, Serbian Latin and Serbian Cyrillic, and every user sees it in the language they chose. It is an ordinary table screen, so searching, sorting, pages, history and Excel export work on it as everywhere else.
+
+*Add* asks for:
+
+- **Key** — the text exactly as it stands where it is used, for example the name of a column, `Invoice date`. Capital letters and spaces count: `Invoice date` and `invoice date` are two keys. Two translations cannot have the same key.
+- **English**, **Serbian (Latin)** and **Serbian (Cyrillic)** — the text in each language. A language left empty shows what the application already has for that key; for a name of your own that is the name itself.
+
+**Write from Latin**, above the Cyrillic field, writes the Serbian Latin text in Cyrillic, letter by letter. Read it before saving: a foreign word or a name such as Excel is written in Cyrillic too.
+
+![The Edit translation dialog](/screenshots/en/translation-dialog.png)
+
+What is translated this way: the names of tables and menus from the [Model](/model), the columns in tables and forms, the values of code lists, reports with their descriptions and parameters, the steps of processes, the menu of the application and its messages.
+
+A text is looked for in this order, and the first one found is shown:
+
+1. a translation on this screen;
+2. the folder of translation files of the installation, if it has one (set during installation);
+3. the texts the application comes with;
+4. the key itself.
+
+A key of the application itself, such as `menu.smtp` for *Mail servers* in the menu, can be written here too, and its text then replaces the one the application comes with. The keys are in the translation files of the server; a developer can tell you which one a text has.
+
+A saved translation reaches every server of the installation within a few seconds. A screen that is already open shows it once it is loaded again, and the menu after the page is reloaded. Deleting a translation brings back the text of the application.
 
 ## Changing your own password
 

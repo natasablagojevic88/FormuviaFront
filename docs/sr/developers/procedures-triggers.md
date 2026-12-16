@@ -164,7 +164,7 @@ Tekst iz `raise exception` postaje poruka koju osoba vidi. Pre prikaza server ga
 - **običan tekst**: `raise exception 'Faktura je plaćena i ne može da se menja.'` prikazuje se kako je napisan, na svakom jeziku;
 - **ključ**: `raise exception 'fakturaJePlacena'` prikazuje se preveden na jezik aplikacije, kad ključ postoji.
 
-Svoji ključevi idu u tekstove instalacije: folder van WAR-a zadat sa `resource.bundle.path` i `resource.bundle.file.prefix` (vidi README servera). Po jedan fajl za svaki jezik:
+Svoje ključeve upišite na ekranu [Administracija / Prevodi](/sr/administration#prevodi): ključ, `fakturaJePlacena`, i njegov tekst na svakom jeziku. Mogu da idu i u folder van WAR-a zadat sa `resource.bundle.path` i `resource.bundle.file.prefix` (vidi README servera), po jedan fajl za svaki jezik:
 
 ```properties
 # moji_tekstovi_sr_Latn_RS.properties

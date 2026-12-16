@@ -1,0 +1,53 @@
+<form class="fd" (ngSubmit)="save()">
+  <header class="fd-header">
+    <div class="fd-titles">
+      <h2 class="fd-title">{{ (isNew ? 'ui.translation.addTitle' : 'ui.translation.editTitle') | t }}</h2>
+      <p class="fd-subtitle">{{ 'ui.translation.formSubtitle' | t }}</p>
+    </div>
+    <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </header>
+
+  <div class="fd-body">
+    @if (loading()) {
+      <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+    } @else {
+      <div class="fd-grid">
+        <div class="fd-field fd-field-wide">
+          <label class="fd-label fd-required" for="code">{{ label('code') }}</label>
+          <input id="code" name="code" class="fd-input" [(ngModel)]="translation.code" autocomplete="off" required />
+          <span class="fd-help">{{ 'ui.translation.codeHint' | t }}</span>
+        </div>
+
+        @for (field of languages; track field) {
+          <div class="fd-field fd-field-wide">
+            <span class="fd-label-row">
+              <label class="fd-label" [for]="field">{{ label(field) }}</label>
+              @if (field === 'srCyr') {
+                <button type="button" class="from-latin" (click)="fillCyrillic()" [disabled]="!translation.srLatn?.trim()">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  {{ 'ui.translation.fromLatin' | t }}
+                </button>
+              }
+            </span>
+            <textarea [id]="field" [name]="field" class="fd-input text" rows="2" [(ngModel)]="translation[field]"
+              autocomplete="off"></textarea>
+          </div>
+        }
+        <span class="fd-help fd-field-wide">{{ 'ui.translation.emptyHint' | t }}</span>
+      </div>
+    }
+  </div>
+
+  <footer class="fd-footer">
+    <span class="fd-hint">{{ 'ui.requiredFieldsMarked' | t }}</span>
+    <div class="fd-actions">
+      <button type="button" class="fd-button fd-button-secondary" (click)="close()">{{ 'ui.cancel' | t }}</button>
+      <button type="submit" class="fd-button fd-button-primary" [disabled]="!canSave()">
+        <i class="fa-solid" [class.fa-floppy-disk]="!saving()" [class.fa-spinner]="saving()" [class.fa-spin]="saving()"></i>
+        {{ 'ui.save' | t }}
+      </button>
+    </div>
+  </footer>
+</form>

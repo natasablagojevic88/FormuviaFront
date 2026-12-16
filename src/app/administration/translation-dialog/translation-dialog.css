@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+/* every field takes the whole width: the texts can be long, and the languages are read one under the other */
+.fd-field-wide {
+  grid-column: 1 / -1;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  color: var(--c-primary);
+  font-size: 28px;
+}
+
+/* a text of a few words stays on two lines, a longer one can be pulled taller by hand */
+.text {
+  height: auto;
+  min-height: 64px;
+  padding: 12px 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* the label and the button that writes the Cyrillic out of the Latin text, on one line */
+.fd-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.from-latin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.from-latin:hover:not(:disabled) {
+  color: var(--c-primary-strong);
+}
+
+.from-latin:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

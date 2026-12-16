@@ -45,7 +45,7 @@ union all select 'POSLATA', 'Poslata'
 union all select 'PLACENA', 'Plaćena'
 ```
 
-Druga kolona prolazi kroz prevode servera. Ako je tekst ključ koji tamo postoji, osoba vidi prevod na jeziku aplikacije. Svoje ključeve jedna instalacija može da doda bez ikakvog ponovnog build-a, preko `resource.bundle.path` (vidi README servera). Sačuvana vrednost je ista na svim jezicima:
+Druga kolona prolazi kroz prevode servera. Ako je tekst ključ koji tamo postoji, osoba vidi prevod na jeziku aplikacije. Svoje ključeve jedna instalacija dodaje na ekranu [Administracija / Prevodi](/sr/administration#prevodi) ili preko `resource.bundle.path` (vidi README servera); ni za jedno ne treba nov build. Sačuvana vrednost je ista na svim jezicima:
 
 ```sql
 select 'NACRT', 'faktura.status.nacrt'
