@@ -117,6 +117,20 @@
               autocomplete="off" spellcheck="false" placeholder="invoice.created" required />
             <span class="fd-help">{{ 'ui.reportJobs.rabbitRouteHint' | t }}</span>
           </div>
+
+          <div class="fd-field">
+            <label class="fd-label" for="rabbitReplyTo">{{ label('rabbitReplyTo') }}</label>
+            <input id="rabbitReplyTo" name="rabbitReplyTo" class="fd-input code" [(ngModel)]="job.rabbitReplyTo"
+              autocomplete="off" spellcheck="false" placeholder="accounting.reply" maxlength="255" />
+            <span class="fd-help">{{ 'ui.reportJobs.rabbitReplyToHint' | t }}</span>
+          </div>
+
+          <div class="fd-field">
+            <label class="fd-label" for="rabbitType">{{ label('rabbitType') }}</label>
+            <input id="rabbitType" name="rabbitType" class="fd-input code" [(ngModel)]="job.rabbitType"
+              autocomplete="off" spellcheck="false" placeholder="invoice.daily" maxlength="255" />
+            <span class="fd-help">{{ 'ui.reportJobs.rabbitTypeHint' | t }}</span>
+          </div>
         }
 
         @if (isFile()) {

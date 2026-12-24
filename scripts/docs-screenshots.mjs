@@ -412,7 +412,8 @@ const SHOTS = [
         c.job.name = en ? 'Unsent invoices to accounting' : 'Neposlate fakture knjigovodstvu';
         c.jobTypeChanged('RABBITMQ_SEND');
         Object.assign(c.job, { jobType: 'RABBITMQ_SEND', rabbitServerId: 'q1',
-          rabbitExchange: en ? 'accounting' : 'knjigovodstvo', rabbitRoute: en ? 'invoice.created' : 'faktura.nova' });
+          rabbitExchange: en ? 'accounting' : 'knjigovodstvo', rabbitRoute: en ? 'invoice.created' : 'faktura.nova',
+          rabbitType: en ? 'invoice.daily' : 'faktura.dnevna' });
         ng.applyChanges(c)`]] },
   { name: "report-run", route: "/report/preview/r1", act: [["click", ".run-button, button.primary, .params button[type=submit]"]] },
   // the first invoice opened down to its partner and items, the other two as they open at first

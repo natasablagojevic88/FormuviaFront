@@ -43,10 +43,15 @@ export interface JobItem {
   roleId?: string | null;
   smtpId?: string | null;
   errorReceive?: string | null;
-  /** Where a RABBITMQ_SEND job publishes: the server, its exchange and the routing key. */
+  /**
+   * Where a RABBITMQ_SEND job publishes: the server, its exchange and the routing key; and, if given,
+   * the queue the receiver answers to (reply_to) and the type of the message (type).
+   */
   rabbitServerId?: string | null;
   rabbitExchange?: string | null;
   rabbitRoute?: string | null;
+  rabbitReplyTo?: string | null;
+  rabbitType?: string | null;
   jobCronId?: string | null;
 }
 
@@ -315,6 +320,8 @@ export class JobDialog implements OnInit {
       this.job.rabbitServerId = null;
       this.job.rabbitExchange = null;
       this.job.rabbitRoute = null;
+      this.job.rabbitReplyTo = null;
+      this.job.rabbitType = null;
     }
     if (jobType === "EXECUTE" || jobType === "RABBITMQ_SEND") {
       // nothing is made into a file: the report only works over the data, or its JSON is the message
@@ -408,10 +415,15 @@ export class JobDialog implements OnInit {
     if (this.isRabbit()) {
       job["rabbitExchange"] = this.job.rabbitExchange?.trim();
       job["rabbitRoute"] = this.job.rabbitRoute?.trim();
+      // both are optional: left empty, the message goes without reply_to and type
+      job["rabbitReplyTo"] = this.job.rabbitReplyTo?.trim() || null;
+      job["rabbitType"] = this.job.rabbitType?.trim() || null;
     } else {
       job["rabbitServerId"] = null;
       job["rabbitExchange"] = null;
       job["rabbitRoute"] = null;
+      job["rabbitReplyTo"] = null;
+      job["rabbitType"] = null;
     }
     if (!this.needsExportType()) {
       // no kind of file is chosen here, so neither it nor the separator goes along, even if an
@@ -450,6 +462,8 @@ export class JobDialog implements OnInit {
       rabbitServerId: null,
       rabbitExchange: null,
       rabbitRoute: null,
+      rabbitReplyTo: null,
+      rabbitType: null,
       jobCronId: this.data.job?.jobCronId ?? null,
       ...cronToDto(this.cron),
     };

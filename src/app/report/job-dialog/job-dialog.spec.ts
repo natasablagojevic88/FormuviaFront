@@ -61,11 +61,15 @@ describe("a job that sends to RabbitMQ", () => {
     Object.assign(dialog.job, { receive: "ana@example.com", mailSubject: "Invoices", fileName: "invoices.json" });
     dialog.outputTypeChanged("ATTACHMENT");
     dialog.jobTypeChanged("RABBITMQ_SEND");
-    Object.assign(dialog.job, { rabbitServerId: "q1", rabbitExchange: " accounting ", rabbitRoute: "invoice.created" });
+    Object.assign(dialog.job, {
+      rabbitServerId: "q1", rabbitExchange: " accounting ", rabbitRoute: "invoice.created",
+      rabbitReplyTo: " accounting.reply ", rabbitType: "   ",
+    });
     dialog.save();
     await flush();
     expect(post).toHaveBeenLastCalledWith(ApiRoute.reportJob, expect.objectContaining({
       jobType: "RABBITMQ_SEND", rabbitServerId: "q1", rabbitExchange: "accounting", rabbitRoute: "invoice.created",
+      rabbitReplyTo: "accounting.reply", rabbitType: null,
       receive: null, mailSubject: null, jobOutputType: null, fileName: null, filePath: null,
     }));
 
@@ -73,13 +77,15 @@ describe("a job that sends to RabbitMQ", () => {
     await flush();
     other.dialog.job.name = "Invoices to a file";
     other.dialog.jobTypeChanged("RABBITMQ_SEND");
-    Object.assign(other.dialog.job, { rabbitServerId: "q1", rabbitExchange: "accounting", rabbitRoute: "x" });
+    Object.assign(other.dialog.job, {
+      rabbitServerId: "q1", rabbitExchange: "accounting", rabbitRoute: "x", rabbitReplyTo: "r", rabbitType: "t",
+    });
     other.dialog.jobTypeChanged("EXPORT_FILE");
     Object.assign(other.dialog.job, { filePath: "/srv/export", fileName: "invoices.json" });
     other.dialog.save();
     await flush();
     expect(other.post).toHaveBeenLastCalledWith(ApiRoute.reportJob, expect.objectContaining({
-      rabbitServerId: null, rabbitExchange: null, rabbitRoute: null,
+      rabbitServerId: null, rabbitExchange: null, rabbitRoute: null, rabbitReplyTo: null, rabbitType: null,
     }));
   });
 });

@@ -93,7 +93,7 @@ A report does not have to wait for somebody to ask for it. In the row menu of a 
 
 The **name of the file** is written with its extension (`invoices.xlsx`, `invoices.json`): the file gets exactly that name, as the file itself and as the attachment of a mail.
 - **Only run** — the report does its work over the data and nothing comes back. Only a report of the *UPDATE query or procedure* kind can be run that way, and a report of that kind cannot do anything else.
-- **Send to RabbitMQ** — offered only for a JSON report: its JSON goes as one message to a RabbitMQ server, for another system to take it from there. It asks for the server, the exchange and the routing key; see [Sending to RabbitMQ](#sending-to-rabbitmq) below.
+- **Send to RabbitMQ** — offered only for a JSON report: its JSON goes as one message to a RabbitMQ server, for another system to take it from there. It asks for the server, the exchange and the routing key, and may carry a reply queue and a message type; see [Sending to RabbitMQ](#sending-to-rabbitmq) below.
 
 Whenever a file is made — as the file itself or as the attachment of a mail — the **kind of file** is chosen: *Excel*, or *CSV* where the sign between two columns is given as the **separator**. It is only asked for then, and only for a report of the *SELECT query* kind: a Jasper document is always drawn as a PDF, a JSON report is written as its JSON, a report that stands in the mail itself goes out in the body, and a job that only runs the report makes nothing, so in all of them there is no kind of file to choose.
 
@@ -143,6 +143,13 @@ A system that wants the data of a report as messages gives you two names: the **
 
 ![A job that sends the JSON of a report to RabbitMQ](/screenshots/en/job-rabbit.png)
 
+Two fields of the job are optional, and you fill them in only when the receiver asks for them:
+
+- **Reply queue** — the queue the receiver sends its answer to. The receiver tells you its name, or you agree on it together.
+- **Message type** — a short name of what kind of message this is, e.g. `invoice.daily`. A receiver that gets several kinds of messages in the same queue tells them apart by it, without reading them.
+
+Left empty, the message goes without them. Each can be at most 255 characters long.
+
 Every run sends **one message**: the JSON of the report, exactly as the query gave it. Along with it go:
 
 | What | Value |
@@ -150,6 +157,9 @@ Every run sends **one message**: the JSON of the report, exactly as the query ga
 | Content type | `application/json`, encoded as UTF-8 |
 | Kept | on disk: the message survives a restart of RabbitMQ |
 | Message id | the id of the run, so the receiver can tell when the same message has come twice |
+| Correlation id | also the id of the run, so an answer can be matched to the message it answers |
+| Reply to (reply_to) | the *Reply queue* of the job, if one is written in |
+| Type | the *Message type* of the job, if one is written in |
 | Time | when it was sent |
 | Sender (app id) | `formuvia` |
 
@@ -158,6 +168,7 @@ A run counts as done only when RabbitMQ has confirmed that the message **is in a
 - the RabbitMQ server cannot be reached;
 - the exchange does not exist on the server;
 - the exchange exists, but no queue takes messages with that routing key — without this check RabbitMQ would drop the message without a word;
+- a *Reply queue* is written in, but there is no such queue on the server — the message is then not sent, because the answer would be lost;
 - RabbitMQ does not confirm the message within five seconds;
 - the report fails: the JSON is not valid, there is more than one row, or the query breaks.
 
@@ -165,7 +176,7 @@ When the report returns no row, or returns `NULL`, there is **nothing new to sen
 
 Such a run stands among the [runs of the job](/jobs#every-run-of-a-job) with its error, and word of it goes to the *Address for errors*. The mail server of this job is there only for that word.
 
-What the receiver does with the message afterwards is up to it: Formuvia's part is over once the message is in its queue.
+What the receiver does with the message afterwards is up to it: Formuvia's part is over once the message is in its queue. Formuvia does not wait for an answer either, even when a reply queue is given; where the answer goes and who reads it you agree with the receiver.
 
 ## Running a report
 
