@@ -18,7 +18,8 @@ export default defineConfig({
   themeConfig: {
     logo: "/formuvia.png",
     search: { provider: "local" },
-    socialLinks: [{ icon: "github", link: "https://github.com/natasablagojevic88/FormuviaFront" }],
+    // Ikonica vodi na server (glavni repozitorijum: instalacija, docker); editLink ostaje na frontu, gde su fajlovi uputstva.
+    socialLinks: [{ icon: "github", link: "https://github.com/natasablagojevic88/Formuvia" }],
   },
 
   locales: {

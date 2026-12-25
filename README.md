@@ -2,7 +2,7 @@
 
 Web client for Formuvia, built with Angular 21 and Angular Material. It works on desktop, tablet and mobile.
 
-It requires the backend API from the separate repository: **Formuvia** (Java).
+It requires the backend API from the separate repository: **[Formuvia](https://github.com/natasablagojevic88/Formuvia)** (Java). The installation of the whole application, with Docker or by hand, is described there.
 
 📖 **[User guide](https://www.formuvia.net/)** – how to use Formuvia, in English and Serbian.
 
