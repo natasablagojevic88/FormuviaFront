@@ -65,6 +65,10 @@ const routes: Routes = [
     loadChildren: () => import('./administration/translation-module').then(m => m.TranslationModule)
   },
   {
+    path: 'schema-transfer',
+    loadChildren: () => import('./administration/schema-transfer-module').then(m => m.SchemaTransferModule)
+  },
+  {
     path: '',
     loadChildren: () => import('./main-pages/main-pages-module').then(m => m.MainPagesModule)
   }

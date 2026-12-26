@@ -4,7 +4,7 @@
 
 ## Podrazumevana vrednost
 
-**Podrazumevana vrednost (SQL)** je `SELECT` sa tačno **jednom** kolonom. Izvršava se kad se otvori forma za unos **novog** zapisa, a vrednost iz prvog reda popunjava polje. Ne dobija parametre, pa ne vidi ostatak zapisa. Zapis otvoren za izmenu zadržava ono što je sačuvano.
+**Podrazumevana vrednost (SQL)** je `SELECT` sa tačno **jednom** kolonom. Izvršava se kad se otvori forma za unos **novog** zapisa, a vrednost iz prvog reda popunjava polje. Izvršava se i kad se nov zapis čuva sa tim poljem praznim, ako je polje obavezno: tako ga dobija zapis koji ne ide kroz formu, iz uvoza iz Excel-a, REST API-ja ili RabbitMQ-a. Ne dobija parametre, pa ne vidi ostatak zapisa. Zapis otvoren za izmenu zadržava ono što je sačuvano.
 
 ```sql
 select current_date

@@ -246,7 +246,7 @@ update invoice
 
 A Jasper report keeps its query in the `.jasper` file, compiled in Jaspersoft Studio. The code of a parameter in Formuvia is the name of a parameter of the report, written exactly as it stands there, capital letters included. A parameter the compiled report does not declare is refused, and the parameters JasperReports sets by itself do not count.
 
-A parameter that carries an `id` is declared in the report as `java.lang.Object` and cast in its query, the same way as everywhere else:
+A parameter of a report from a [report group](/reports) that carries an `id` is declared in the report as `java.lang.Object` and cast in its query, the same way as everywhere else:
 
 ```sql
 select * from invoice where partner = cast($P{partner} as uuid)
@@ -256,13 +256,13 @@ The language of the person running the report is handed over as `REPORT_LOCALE`,
 
 ### A Jasper report over one record
 
-A report tied to a table in the [Model](/model#reports) is made over the record it is chosen on. Its `.jasper` file must declare a parameter **`id` of type `java.lang.Object`**, or it is refused. Formuvia hands it the `id` of the record:
+A report tied to a table in the [Model](/model#reports) is made over the record it is chosen on. Its `.jasper` file must declare a parameter **`id` of type `java.lang.String`**, or it is refused. Formuvia hands it the `id` of the record, and the query turns the text into a `uuid`:
 
 ```sql
 select i.number, i.date, i.amount, p.name as partner
 from invoice i
 left join partner p on p.id = i.partner
-where i.id = cast($P{id} as uuid)
+where i.id = $P{id}::uuid
 ```
 
 The items of the invoice come from the subtable through `parent`, in the same query or in a subreport that gets `$P{id}` passed on:
@@ -270,7 +270,7 @@ The items of the invoice come from the subtable through `parent`, in the same qu
 ```sql
 select s.product, s.quantity, s.price, s.amount
 from invoice_item s
-where s.parent = cast($P{id} as uuid)
+where s.parent = $P{id}::uuid
 order by s.product
 ```
 

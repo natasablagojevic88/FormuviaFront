@@ -18,7 +18,7 @@ The contract:
 - It takes **one parameter of type `uuid`**: the `id` of the record.
 - It lives in the schema of Formuvia's tables (see [Where your functions live](/developers/database#where-your-functions-live)).
 - It runs in one transaction. If it raises an error, nothing it did stays, and the person sees the message.
-- While a process runs on the record, the procedures of the table cannot be run over it: the process alone changes the record.
+- While a process runs on the record or on a record above it, the procedures of the table cannot be run over it: the process alone changes the record.
 
 The amount of an invoice from its items:
 

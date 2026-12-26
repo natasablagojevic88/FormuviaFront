@@ -110,7 +110,7 @@ Poslednji deo su **Izveštaji**: JasperReports izveštaji vezani za ovu tabelu, 
 Ovaj deo se pojavljuje kad tabela bude sačuvana. **Dodaj izveštaj** traži dve stvari:
 
 - **Naziv izveštaja** — ono što korisnik čita nad zapisom. Jedinstven je u okviru tabele.
-- **Fajl izveštaja** — izveštaj preveden u Jaspersoft Studiju, onaj sa ekstenzijom `.jasper`; izvorni `.jrxml` se ne prima. Fajl se čita u trenutku slanja i prihvata se samo ako je zaista preveden izveštaj i ako ima parametar **`id` tipa `Object`** — taj parametar je zapis nad kojim se izveštaj pravi. Sve drugo se odbija, sa objašnjenjem. Identifikator se predaje kakav je, pa upit izveštaja kaže šta je: `where id = cast($P{id} as uuid)`.
+- **Fajl izveštaja** — izveštaj preveden u Jaspersoft Studiju, onaj sa ekstenzijom `.jasper`; izvorni `.jrxml` se ne prima. Fajl se čita u trenutku slanja i prihvata se samo ako je zaista preveden izveštaj i ako ima parametar **`id` tipa `String`** — taj parametar je zapis nad kojim se izveštaj pravi. Sve drugo se odbija, sa objašnjenjem. Identifikator se predaje kao tekst, pa ga upit izveštaja pretvara u `uuid`: `where id = $P{id}::uuid`.
 
 Klik na izveštaj u spisku ga otvara za izmenu. Izmena samo naziva zadržava postojeći fajl, a izbor novog fajla ga zamenjuje. Korpa skida izveštaj sa tabele i sa njim ide i fajl izveštaja.
 

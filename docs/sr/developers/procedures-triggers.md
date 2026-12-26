@@ -18,7 +18,7 @@ Ugovor:
 - Prima **jedan parametar tipa `uuid`**: `id` zapisa.
 - Stoji u šemi Formuvijinih tabela (vidi [Gde stoje vaše funkcije](/sr/developers/database#gde-stoje-vase-funkcije)).
 - Izvršava se u jednoj transakciji. Ako podigne grešku, ništa od onoga što je uradila ne ostaje, a osoba vidi poruku.
-- Dok nad zapisom teče proces, procedure tabele ne mogu da se pokrenu nad njim: zapis menja samo proces.
+- Dok nad zapisom ili nad zapisom iznad njega teče proces, procedure tabele ne mogu da se pokrenu nad njim: zapis menja samo proces.
 
 Iznos fakture iz njenih stavki:
 

@@ -4,7 +4,7 @@
 
 ## Default value
 
-**Default value (SQL)** is a `SELECT` with exactly **one** column. It runs when the entry form of a **new** record opens, and the value of its first row fills the field. It gets no parameters, so it cannot see the rest of the record. A record opened for editing keeps what is stored.
+**Default value (SQL)** is a `SELECT` with exactly **one** column. It runs when the entry form of a **new** record opens, and the value of its first row fills the field. It also runs when a new record is saved with that field empty, if the field is required: that is how a record gets it when there is no form, from an Excel import, the REST API or RabbitMQ. It gets no parameters, so it cannot see the rest of the record. A record opened for editing keeps what is stored.
 
 ```sql
 select current_date

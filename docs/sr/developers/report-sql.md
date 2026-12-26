@@ -246,7 +246,7 @@ update faktura
 
 Jasper izveštaj drži upit u `.jasper` fajlu, prevedenom u Jaspersoft Studiju. Šifra parametra u Formuviji je naziv parametra izveštaja, napisan tačno kako tamo stoji, sa velikim slovima. Parametar koji preveden izveštaj ne nosi se odbija, a parametri koje JasperReports postavlja sam se ne računaju.
 
-Parametar koji nosi `id` se u izveštaju postavlja kao `java.lang.Object` i u njegovom upitu se kaže šta je, kao i svuda:
+Parametar izveštaja iz [grupe izveštaja](/sr/reports) koji nosi `id` se u izveštaju postavlja kao `java.lang.Object` i u njegovom upitu se kaže šta je, kao i svuda:
 
 ```sql
 select * from faktura where partner = cast($P{partner} as uuid)
@@ -256,13 +256,13 @@ Jezik osobe koja pokreće izveštaj predaje se kao `REPORT_LOCALE`, pa tekstovi 
 
 ### Jasper izveštaj nad jednim zapisom
 
-Izveštaj vezan za tabelu u [Modelu](/sr/model#izvestaji) pravi se nad zapisom nad kojim se izabere. Njegov `.jasper` fajl mora da ima parametar **`id` tipa `java.lang.Object`**, inače se odbija. Formuvia mu predaje `id` zapisa:
+Izveštaj vezan za tabelu u [Modelu](/sr/model#izvestaji) pravi se nad zapisom nad kojim se izabere. Njegov `.jasper` fajl mora da ima parametar **`id` tipa `java.lang.String`**, inače se odbija. Formuvia mu predaje `id` zapisa, a upit tekst pretvara u `uuid`:
 
 ```sql
 select f.broj, f.datum, f.iznos, p.naziv as partner
 from faktura f
 left join partner p on p.id = f.partner
-where f.id = cast($P{id} as uuid)
+where f.id = $P{id}::uuid
 ```
 
 Stavke fakture dolaze iz podtabele preko `parent`, u istom upitu ili u podizveštaju koji dobije prosleđen `$P{id}`:
@@ -270,6 +270,6 @@ Stavke fakture dolaze iz podtabele preko `parent`, u istom upitu ili u podizveš
 ```sql
 select s.proizvod, s.kolicina, s.cena, s.iznos
 from faktura_stavka s
-where s.parent = cast($P{id} as uuid)
+where s.parent = $P{id}::uuid
 order by s.proizvod
 ```

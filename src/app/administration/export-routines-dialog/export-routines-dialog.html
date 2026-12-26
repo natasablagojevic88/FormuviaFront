@@ -1,0 +1,72 @@
+<div class="fd">
+  <header class="fd-header">
+    <div class="fd-titles">
+      <h2 class="fd-title">{{ 'ui.exportRoutines.title' | t }}</h2>
+      <p class="fd-subtitle">{{ 'ui.exportRoutines.subtitle' | t }}</p>
+    </div>
+    <button type="button" class="fd-close" (click)="close()" [attr.aria-label]="'ui.close' | t">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </header>
+
+  <div class="fd-body">
+    <input id="routine-search" class="fd-input" type="search" autocomplete="off" [ngModel]="search()" (ngModelChange)="search.set($event)"
+      [placeholder]="'ui.exportRoutines.search' | t" [attr.aria-label]="'ui.exportRoutines.search' | t" />
+
+    @if (free().length) {
+      <section>
+        <div class="group-head">
+          <h3 class="group-title">{{ 'ui.exportRoutines.free' | t }}</h3>
+          <button type="button" class="all-button" (click)="toggleAll()">
+            {{ (allChosen() ? 'ui.exportRoutines.none' : 'ui.exportRoutines.all') | t }}
+          </button>
+        </div>
+        <ul class="routines">
+          @for (routine of free(); track $index) {
+            <li>
+              <label class="routine">
+                <input type="checkbox" [checked]="isChosen(routine)" (change)="toggle(routine)" />
+                <span class="name">{{ routine.name }}</span>
+                <span class="type">{{ 'ui.exportRoutines.' + routine.type | t }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (used().length) {
+      <section>
+        <div class="group-head">
+          <h3 class="group-title">{{ 'ui.exportRoutines.used' | t }}</h3>
+        </div>
+        <ul class="routines">
+          @for (routine of used(); track $index) {
+            <li>
+              <label class="routine locked">
+                <input type="checkbox" checked disabled />
+                <span class="name">{{ routine.name }}</span>
+                <span class="type">{{ 'ui.exportRoutines.' + routine.type | t }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (!free().length && !used().length) {
+      <p class="empty">{{ 'ui.exportRoutines.empty' | t }}</p>
+    }
+  </div>
+
+  <footer class="fd-footer">
+    <span class="fd-hint">{{ 'ui.exportRoutines.count' | t }}: {{ count() }}</span>
+    <div class="fd-actions">
+      <button type="button" class="fd-button fd-button-secondary" (click)="close()">{{ 'ui.cancel' | t }}</button>
+      <button type="button" class="fd-button fd-button-primary" (click)="export()">
+        <i class="fa-solid fa-download"></i>
+        {{ 'ui.exportRoutines.export' | t }}
+      </button>
+    </div>
+  </footer>
+</div>

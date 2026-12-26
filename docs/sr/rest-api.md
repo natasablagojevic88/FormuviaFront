@@ -164,8 +164,9 @@ Iz same Formuvie: napravite JSON izveštaj koji vraća šifarnik (na primer `id`
 Dobro je znati:
 
 - **Kolona napisana pogrešnom šifrom ne prijavljuje se — samo se preskoči.** Proverite odgovor: zapis koji se vrati pokazuje šta je stvarno sačuvano.
-- **Zapis se proverava isto kao u formi za unos**: obavezna polja i uslovi polja. Baza odbija ono što u nju ne staje — tekst duži od polja, `id` zapisa iz šifarnika koji ne postoji. Zapis na kome proces još traje ne može da se menja ni briše.
-- **Podrazumevana vrednost** i **vrednost koju računa baza** pripadaju formi za unos: popunjavaju formu dok čovek kuca, a za poziv se ne pokreću. Te vrednosti drugi sistem šalje sam. Trigeri u bazi se pokreću.
+- **Zapis se proverava isto kao u formi za unos**: obavezna polja i uslovi polja. Baza odbija ono što u nju ne staje — tekst duži od polja, `id` zapisa iz šifarnika koji ne postoji. Zapis na kome proces još traje ne može da se menja ni briše, a ni zapisi podtabela ispod njega; ni novi se tada tu ne dodaju.
+- **Podrazumevana vrednost** se koristi samo za **obavezno** polje bez kog nov zapis stigne; ako njen upit ne vrati vrednost, poziv se odbija. Polje koje nije obavezno ostaje prazno, a obavezno polje koje izmena isprazni se odbija.
+- **Vrednost koju računa baza** pri promeni polja pripada formi za unos: za poziv se ne pokreće, pa je drugi sistem šalje sam. Trigeri u bazi se pokreću.
 - **Fajl** ne može da se podigne preko API-ja, jer fajlove diže samo neko ko je prijavljen. Kad se zapis menja, fajl koji ima ostaje kakav jeste.
 
 ### Odgovori i greške
@@ -194,7 +195,7 @@ Uobičajene poruke (latinicom):
 | *Poziv nema zapis u telu* | `POST` ili `PUT` je poslat bez tela |
 | *Traženi podatak ne postoji* | u ovoj tabeli nema zapisa sa tim `id` |
 | *Obavezno polje: …* | obavezno polje nije poslato, ili je poslato prazno |
-| *Zapis ne može da se menja dok je nad njim proces u toku* (ili *obriše*) | sačekajte da se proces završi |
+| *Zapis ne može da se menja dok je nad njim ili nad zapisom iznad njega proces u toku* (ili *obriše*) | sačekajte da se proces završi |
 | *Broj mora biti ceo i u dozvoljenom opsegu* | polje za ceo broj je dobilo decimale ili prevelik broj |
 
 Vrednost napisana u pogrešnom obliku (datum kao `15.03.2026`, broj sa zarezom) takođe se odbija sa `400`, sa porukom koju server za nju da. Iz odbijenog poziva ništa se ne čuva.

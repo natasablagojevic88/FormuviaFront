@@ -74,7 +74,7 @@ Ispod table dizajner odjednom nabraja sve što bi server odbio: proces bez serve
 
 Proces se pokreće nad jednim zapisom, iz ⋯ menija njegovog reda u tabeli. Proces podtabele se pokreće isto, nad jednim njenim redom: otvorite podtabelu iz reda iznad nje, i ⋯ meni svake stavke nosi procese podtabele. U tom meniju svaki proces tabele stoji pod svojim nazivom. Pre pokretanja Formuvia pita, a pokretanje se nudi samo onome ko sme da menja zapis. Izvrši se početna procedura, pa prvi koraci; kad završe, red se ponovo iscrta sa onim što su ostavili.
 
-Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i njegove procedure ne mogu da se pokrenu — menja ga samo proces, kroz polja koja njegovi zadaci smeju da menjaju. Isti proces ne može dvaput da se pokrene nad istim zapisom dok se prvo pokretanje ne završi; drugi proces tabele, ili isti nad drugim zapisom, može. Proces koji traje ne može da se menja ni briše u dizajneru.
+Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i njegove procedure ne mogu da se pokrenu — menja ga samo proces, kroz polja koja njegovi zadaci smeju da menjaju. Isto važi za sve što je ispod tog zapisa, na bilo kom nivou: dok proces traje nad fakturom, ni njene stavke ne mogu da se dodaju, menjaju ni brišu. Proces nad stavkom zaključava tu stavku i ono što je ispod nje, a ne i fakturu. Isti proces ne može dvaput da se pokrene nad istim zapisom dok se prvo pokretanje ne završi; drugi proces tabele, ili isti nad drugim zapisom, može. Proces koji traje ne može da se menja ni briše u dizajneru.
 
 ### Pokretanje procesa izvan aplikacije
 

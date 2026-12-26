@@ -502,4 +502,13 @@
     static websocketNotification(appUserId: string): string {
         return `/api/websocket/notification/${appUserId}`;
     }
+
+    /** What was built in the application, without the records, as one JSON file. */
+    static readonly exportSchema='/api/export-schema';
+    static readonly exportSchemaRoutines='/api/export-schema/routines';
+
+    /** Builds everything from such a file, in a database where nothing was built yet; the file is uploaded first. */
+    static importSchema(fileUploadId: string): string {
+        return `/api/import-schema/${fileUploadId}`;
+    }
 }

@@ -164,8 +164,9 @@ From Formuvia itself: make a JSON report that returns the codebook (for example 
 Good to know:
 
 - **A column written with a wrong code is not reported — it is simply ignored.** Check the answer: the record that comes back shows what was really saved.
-- **A record is checked the same way as in the entry form**: required fields and the conditions of the fields. The database refuses what does not fit into it — a text longer than its field, the `id` of a codebook record that does not exist. A record on which a process is still running cannot be changed or deleted.
-- **The default value** and **the value worked out by the database** of a field belong to the entry form: they fill the form while a person types, and they do not run for a call. The other system sends those values itself. The triggers in the database do run.
+- **A record is checked the same way as in the entry form**: required fields and the conditions of the fields. The database refuses what does not fit into it — a text longer than its field, the `id` of a codebook record that does not exist. A record on which a process is still running cannot be changed or deleted, and neither can the subtable records under it; none can be added there either.
+- **The default value** is used only for a **required** field that a new record comes without; if its query gives no value, the call is refused. A field that is not required stays empty, and a required field emptied by a change is refused.
+- **The value worked out by the database** when a field changes belongs to the entry form: it does not run for a call, so the other system sends that value itself. The triggers in the database do run.
 - **A file** cannot be uploaded through the API, because only someone logged in uploads files. When a record is changed, the file it has stays as it is.
 
 ### Answers and errors
@@ -194,7 +195,7 @@ The usual messages (in English):
 | *The call has no record in its body* | `POST` or `PUT` was sent without a body |
 | *The requested record does not exist* | no record has that `id` in this table |
 | *Required field: …* | a required field was not sent, or was sent empty |
-| *The record cannot be changed while a process is running on it* (or *deleted*) | wait for the process to finish |
+| *The record cannot be changed while a process is running on it or on a record above it* (or *deleted*) | wait for the process to finish |
 | *The number must be a whole number within the allowed range* | a whole-number field got a decimal or too big a number |
 
 A value written in a wrong format (a date as `15.03.2026`, a number with a comma) is also refused with `400`, with the message the server gives for it. Nothing is saved from a refused call.

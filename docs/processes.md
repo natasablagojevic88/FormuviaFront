@@ -74,7 +74,7 @@ Under the board the designer lists what the server would refuse, all at once: a 
 
 A process is started on one record, from the ⋯ menu of its row in the table. A process of a subtable is started the same way on one of its rows: open the subtable from the row above it, and the ⋯ menu of each item holds the processes of the subtable. In that menu every process of the table stands under its name. Starting one asks first, and is offered only to someone who may change the record. The start procedure runs, then the first steps; when they are done, the row is drawn again with what they left behind.
 
-While a process runs on a record, that record cannot be changed or deleted by hand, and its procedures cannot be run — the process alone changes it, through the fields its tasks may change. The same process cannot be started twice on the same record before the first run ends; another process of the table, or the same one on another record, can. A process that is running cannot be changed or deleted in the designer.
+While a process runs on a record, that record cannot be changed or deleted by hand, and its procedures cannot be run — the process alone changes it, through the fields its tasks may change. The same holds for everything under that record, however deep: while a process runs on an invoice, its items cannot be added, changed or deleted either. A process on an item locks that item and what is under it, not the invoice. The same process cannot be started twice on the same record before the first run ends; another process of the table, or the same one on another record, can. A process that is running cannot be changed or deleted in the designer.
 
 ### Starting a process from the outside
 
