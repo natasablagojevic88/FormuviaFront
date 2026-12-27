@@ -1,0 +1,81 @@
+<app-page-header
+  [title]="'ui.systemConfiguration.title' | t"
+  [subtitle]="'ui.systemConfiguration.subtitle' | t"
+  [breadcrumb]="'ui.systemConfiguration.breadcrumb' | t"
+  guide="systemConfiguration">
+</app-page-header>
+
+<form class="card" (ngSubmit)="save()" aria-labelledby="mfa-title">
+  <header class="card-head">
+    <span class="card-icon"><i class="fa-solid fa-shield-halved"></i></span>
+    <div class="card-titles">
+      <h2 id="mfa-title" class="card-title">{{ 'ui.systemConfiguration.mfaTitle' | t }}</h2>
+      <p class="card-text">{{ 'ui.systemConfiguration.mfaText' | t }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+  } @else {
+    <label class="switch">
+      <input type="checkbox" name="useMfa" [ngModel]="configuration.useMfa" (ngModelChange)="mfaChanged($event)" />
+      <span class="switch-track"><span class="switch-thumb"></span></span>
+      <span class="switch-text">{{ 'ui.systemConfiguration.useMfa' | t }}</span>
+    </label>
+
+    @if (configuration.useMfa) {
+      <p class="warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ 'ui.systemConfiguration.warning' | t }}</span>
+      </p>
+
+      <div class="fd-grid">
+        <div class="fd-field">
+          <span class="fd-label fd-required">{{ 'ui.systemConfiguration.smtp' | t }}</span>
+          <app-search-select [options]="smtps()" [(ngModel)]="configuration.smtpId"
+            [ngModelOptions]="{ standalone: true }" icon="fa-solid fa-envelope"
+            [placeholder]="'ui.systemConfiguration.smtp' | t" [ariaLabel]="'ui.systemConfiguration.smtp' | t" />
+          <span class="fd-help">{{ (smtps().length ? 'ui.systemConfiguration.smtpHint' : 'ui.systemConfiguration.noSmtp') | t }}</span>
+        </div>
+
+        <div class="fd-field">
+          <label class="fd-label fd-required" for="maxCount">{{ 'ui.systemConfiguration.maxCount' | t }}</label>
+          <input id="maxCount" name="maxCount" type="number" min="1" step="1" class="fd-input"
+            [(ngModel)]="configuration.maxCount" autocomplete="off" required />
+          <span class="fd-help">{{ 'ui.systemConfiguration.maxCountHint' | t }}</span>
+        </div>
+
+        <div class="fd-field wide">
+          <label class="fd-label fd-required" for="mfaMailSubject">{{ 'ui.systemConfiguration.subject' | t }}</label>
+          <input id="mfaMailSubject" name="mfaMailSubject" class="fd-input" maxlength="255"
+            [(ngModel)]="configuration.mfaMailSubject" autocomplete="off" required />
+        </div>
+      </div>
+
+      <div class="fd-field">
+        <div class="body-head">
+          <span class="fd-label fd-required">{{ 'ui.systemConfiguration.body' | t }}</span>
+          <!-- the cursor stays in the text, so the code lands where it stands -->
+          <button type="button" class="fd-button fd-button-secondary insert-code" (mousedown)="$event.preventDefault()"
+            (click)="insertCode()">
+            <i class="fa-solid fa-key"></i>
+            {{ 'ui.systemConfiguration.insertCode' | t }}
+          </button>
+        </div>
+        <app-html-editor [large]="true" [(ngModel)]="configuration.mfaMailBody" [ngModelOptions]="{ standalone: true }"
+          [ariaLabel]="'ui.systemConfiguration.body' | t" />
+        @if (codeMissing) {
+          <span class="fd-field-error" role="alert">{{ 'ui.systemConfiguration.codeMissing' | t }} {{ codeMark }}</span>
+        }
+        <span class="fd-help">{{ 'ui.systemConfiguration.bodyHint' | t }}</span>
+      </div>
+    }
+
+    <footer class="card-foot">
+      <button type="submit" class="fd-button fd-button-primary save-button" [disabled]="!canSave()">
+        <i class="fa-solid" [class.fa-floppy-disk]="!saving()" [class.fa-spinner]="saving()" [class.fa-spin]="saving()"></i>
+        {{ 'ui.save' | t }}
+      </button>
+    </footer>
+  }
+</form>

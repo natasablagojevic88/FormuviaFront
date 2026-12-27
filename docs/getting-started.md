@@ -2,6 +2,10 @@
 
 Open the address where Formuvia is running and enter your username and password. The eye icon next to the password field shows what you typed, in case a long password went in wrong.
 
+If the administrator switched on the [sign-in code](/administration#system-settings), a second step follows: a code arrives at the mail address of your account and you enter it. When it does not arrive, or its time runs out, *Send a new code* sends another one; only the last one sent is taken.
+
+![Entering the code from the mail](/screenshots/en/login-code.png){width=330}
+
 If your session expires while you are working, Formuvia takes you back to the sign-in page. Nothing you had already saved is lost — only work left unsaved in an open dialog.
 
 ::: tip First sign-in

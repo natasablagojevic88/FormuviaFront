@@ -13,6 +13,7 @@ export const GUIDE_PAGES = {
   smtp: { en: "administration.html#mail-servers", sr: "administration.html#serveri-za-postu" },
   rabbitServer: { en: "administration.html#rabbitmq-servers", sr: "administration.html#rabbitmq-serveri" },
   translation: { en: "administration.html#translations", sr: "administration.html#prevodi" },
+  systemConfiguration: { en: "administration.html#system-settings", sr: "administration.html#podesavanja-sistema" },
   schemaTransfer: { en: "schema-transfer.html", sr: "schema-transfer.html" },
   model: { en: "model.html", sr: "model.html" },
   formDesign: { en: "form-design.html", sr: "form-design.html" },

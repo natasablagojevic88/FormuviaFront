@@ -1,6 +1,6 @@
 # Administracija
 
-Ekrani pod *Administracijom* odlučuju ko ulazi u Formuviu i šta sme kad uđe — **Korisnici** i **Uloge** — i drže podešavanja same aplikacije, kao što su **serveri za poštu** preko kojih šalje, **RabbitMQ serveri** sa kojima se povezuje i **prevodi** njenih naziva. I [Prenos šeme](/sr/schema-transfer) je ovde, a ima svoju stranu.
+Ekrani pod *Administracijom* odlučuju ko ulazi u Formuviu i šta sme kad uđe — **Korisnici** i **Uloge** — i drže podešavanja same aplikacije, kao što su **serveri za poštu** preko kojih šalje, **RabbitMQ serveri** sa kojima se povezuje **prevodi** njenih naziva i **podešavanja sistema**. I [Prenos šeme](/sr/schema-transfer) je ovde, a ima svoju stranu.
 
 Korisnici, uloge i grupe korisnika za procese su obični ekrani sa tabelom, pa sve iz [Rada sa tabelama](/sr/tables) — filtriranje, sortiranje, istorija, izvoz u Excel — važi i za njih.
 
@@ -118,6 +118,29 @@ Tekst se traži ovim redom, i prikazuje se prvi koji se nađe:
 Ovde može da se upiše i ključ same aplikacije, na primer `menu.smtp` za *Serveri za poštu* u meniju, i njegov tekst tada zamenjuje onaj sa kojim aplikacija dolazi. Ključevi su u fajlovima prevoda servera; developer može da vam kaže koji ključ ima neki tekst.
 
 Sačuvan prevod za nekoliko sekundi stiže do svih servera instalacije. Ekran koji je već otvoren prikazuje ga kad se ponovo učita, a meni posle ponovnog učitavanja strane. Kad se prevod obriše, vraća se tekst aplikacije.
+
+## Podešavanja sistema
+
+*Administracija / Podešavanja sistema* drži ono što važi za celu aplikaciju i sve korisnike. Za sada je to jedna stvar: **kod za prijavu preko mejla**.
+
+Kad je uključeno *Traži kod pri svakoj prijavi*, ispravna lozinka više nije dovoljna: na adresu korisnika stiže mejl sa kodom, i korisnik ulazi tek kad ga unese. Traže se četiri stvari:
+
+- **Server za poštu** — server preko kog se kod šalje, jedan od onih pod [Serveri za poštu](#serveri-za-postu).
+- **Dozvoljen broj pokušaja** — koliko puta sme da se unese isti kod. Posle toga se više ne prihvata, pa se korisnik prijavljuje ponovo i dobija nov.
+- **Naslov mejla**.
+- **Tekst mejla** — piše se kao svaki mejl, sa formatiranjem. `#CODE#` je mesto na kom će stajati kod; *Ubaci kod* ga stavlja tamo gde je kursor. Bez njega tekst ne može da se sačuva. Tekst je isti za sve korisnike, na kom god jeziku da rade.
+
+Kad se prekidač prvi put uključi, ponuđen je gotov tekst, pa je obično dovoljno izabrati server.
+
+![Kod za prijavu u podešavanjima sistema](/screenshots/sr/system-settings.png)
+
+::: warning Pre nego što uključite
+- **Svaki korisnik mora imati mejl adresu**, pod [Korisnici](#korisnici). Ko je nema, ne može da se prijavi. Prvi nalog, `admin`, pravi se bez nje.
+- **Isprobajte server za poštu** sa *Probna pošta*. Ako mejl ne stigne, niko ne može da se prijavi, ni administratori.
+- **Ostanite prijavljeni** i isprobajte prijavu iz drugog pregledača. Ako nešto nije u redu, još uvek možete da isključite kod.
+:::
+
+Kad se kod isključi, briše se i sve što je uz njega uneto.
 
 ## Prenos šeme
 

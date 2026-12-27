@@ -1,5 +1,7 @@
  export class ApiRoute{
     static readonly login='/api/login';
+    /** The second step of signing in: the code that came by mail. */
+    static readonly loginCode='/api/login/code';
     static readonly logout='/api/login/logout';
     static readonly session='/api/session';
     static readonly changePassword='/api/session/change-password';
@@ -12,6 +14,8 @@
     static readonly roleTable='/api/role/table';
     static readonly exportTable='/api/export-table';
     static readonly fileUpload='/api/file-upload';
+    /** The settings of the whole application: one record, read with GET and saved with POST. */
+    static readonly systemConfiguration='/api/system-configuration';
 
     static appuserId(id: string): string {
         return `/api/appuser/${id}`;

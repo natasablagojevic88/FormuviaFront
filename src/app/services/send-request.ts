@@ -93,6 +93,11 @@ export class SendRequest {
     return this.send(this.http.post(environment.apiUrl + api, body, this.options()), requestOptions);
   }
 
+  /** The same as post, with the whole answer, for a call that says something in its headers. */
+  postResponse(api: string, body: any, requestOptions?: RequestOptions): Promise<HttpResponse<any>> {
+    return this.send(this.http.post(environment.apiUrl + api, body, { ...this.options(), observe: "response" }), requestOptions);
+  }
+
   /** Upload of a file: the body is the file itself, as the server takes it (application/octet-stream). */
   upload(api: string, file: File): Promise<any> {
     const options = {

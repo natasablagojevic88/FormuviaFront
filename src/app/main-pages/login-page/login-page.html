@@ -53,26 +53,48 @@
           </div>
         </div>
 
-        <h2>Welcome back</h2>
-        <p class="subtitle">Sign in to the portal.</p>
+        @if (codeStep()) {
+          <h2>{{ 'ui.login.codeTitle' | t }}</h2>
+          <p class="subtitle">{{ 'ui.login.codeText' | t }}</p>
 
-        <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Username</mat-label>
-            <input matInput [(ngModel)]="username" name="username" placeholder="admin" required />
-          </mat-form-field>
+          <form (ngSubmit)="submitCode()">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>{{ 'ui.login.code' | t }}</mat-label>
+              <input matInput class="code-input" [(ngModel)]="code" name="code" inputmode="numeric"
+                autocomplete="one-time-code" required />
+            </mat-form-field>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Password</mat-label>
-            <input matInput type="password" [(ngModel)]="password" name="password" placeholder="••••••••" required />
-          </mat-form-field>
+            <button mat-flat-button color="primary" class="login-btn" type="submit" [disabled]="sending() || !code.trim()">
+              {{ 'ui.login.codeConfirm' | t }}
+            </button>
+          </form>
+
+          <div class="code-actions">
+            <button type="button" class="link-btn" (click)="back()" [disabled]="sending()">{{ 'ui.login.back' | t }}</button>
+            <button type="button" class="link-btn" (click)="onSubmit()" [disabled]="sending()">{{ 'ui.login.codeAgain' | t }}</button>
+          </div>
+        } @else {
+          <h2>Welcome back</h2>
+          <p class="subtitle">Sign in to the portal.</p>
+
+          <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Username</mat-label>
+              <input matInput [(ngModel)]="username" name="username" autocomplete="username" placeholder="admin" required />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Password</mat-label>
+              <input matInput type="password" [(ngModel)]="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
+            </mat-form-field>
 
 
-          <button mat-flat-button color="primary" class="login-btn" type="submit">
-            Sign in
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-        </form>
+            <button mat-flat-button color="primary" class="login-btn" type="submit" [disabled]="sending()">
+              Sign in
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </form>
+        }
 
         <div class="legal">
           <a [href]="licenceUrl" target="_blank" rel="noopener noreferrer" [title]="'ui.about.licenceTitle' | t">AGPL-3.0</a>

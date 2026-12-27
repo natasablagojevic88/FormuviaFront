@@ -2,6 +2,10 @@
 
 Otvorite adresu na kojoj Formuvia radi i unesite korisničko ime i lozinku. Ikonica oka pored polja za lozinku prikazuje ono što ste otkucali, za slučaj da je duga lozinka ušla pogrešno.
 
+Ako je administrator uključio [kod za prijavu](/sr/administration#podesavanja-sistema), sledi i drugi korak: na mejl adresu vašeg naloga stiže kod, koji unosite. Ako ne stigne ili mu istekne vreme, *Pošalji nov kod* šalje drugi; važi samo poslednji poslat.
+
+![Unos koda iz mejla](/screenshots/sr/login-code.png){width=330}
+
 Ako vam sesija istekne dok radite, Formuvia vas vraća na stranu za prijavu. Ništa što ste snimili nije izgubljeno — samo ono što je ostalo nesnimljeno u otvorenom dijalogu.
 
 ::: tip Prva prijava

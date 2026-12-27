@@ -1,4 +1,4 @@
-<div class="editor" [class.editor-disabled]="disabled()">
+<div class="editor" [class.editor-disabled]="disabled()" [class.editor-large]="large()">
   <div class="tools" role="toolbar" [attr.aria-label]="'ui.htmlEditor.toolbar' | t">
     @for (tool of tools; track tool.key) {
       <button type="button" class="tool" [disabled]="disabled() || source()" [title]="toolLabel(tool)"
@@ -34,7 +34,7 @@
   <div class="area-wrap">
     <div #area class="area" [class.hidden]="source()" [attr.contenteditable]="!disabled()"
       [attr.aria-label]="ariaLabel() || (placeholder() || null)" (input)="readBack()" (blur)="touched()"></div>
-    <textarea class="area area-source" [class.hidden]="!source()" [value]="html" [disabled]="disabled()"
+    <textarea #sourceArea class="area area-source" [class.hidden]="!source()" [value]="html" [disabled]="disabled()"
       spellcheck="false" [attr.aria-label]="'ui.htmlEditor.source' | t"
       (input)="sourceChanged($any($event.target).value)" (blur)="touched()"></textarea>
     @if (empty() && !source()) {

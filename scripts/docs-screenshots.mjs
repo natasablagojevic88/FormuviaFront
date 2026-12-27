@@ -97,6 +97,7 @@ function data(lang) {
       { icon: "fa-solid fa-envelope", name: text("menu.smtp"), url: "/smtp", children: [] },
       { icon: "fa-solid fa-right-left", name: text("menu.rabbitServer"), url: "/rabbitmq-server", children: [] },
       { icon: "fa-solid fa-language", name: text("menu.translation"), url: "/translation", children: [] },
+      { icon: "fa-solid fa-sliders", name: text("menu.systemConfiguration"), url: "/system-configuration", children: [] },
       { icon: "fa-solid fa-box-open", name: text("menu.schemaTransfer"), url: "/schema-transfer", children: [] },
     ] },
     { icon: "fa-solid fa-calculator", name: tr("Accounting", "Knjigovodstvo"), children: [
@@ -429,6 +430,16 @@ const SHOTS = [
   { name: "mail-server-dialog", route: "/smtp", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   { name: "rabbit-server-dialog", route: "/rabbitmq-server", act: [["click", ".add-button"]], clip: "dialog", tall: true },
   { name: "translation-dialog", route: "/translation", act: [["click", ".edit-button"]], clip: "dialog", tall: true },
+  // the sign-in code switched on, with the mail the application offers
+  { name: "system-settings", route: "/system-configuration", height: 1440,
+    routes: { "GET /api/system-configuration": { id: null, useMfa: false } },
+    act: [["click", "app-system-configuration-page .switch input"],
+      ["js", `const c = ng.getComponent(document.querySelector('app-system-configuration-page'));
+        c.configuration.smtpId = 's1'; ng.applyChanges(c)`]] },
+  // the second step of signing in, over an empty session
+  { name: "login-code", route: "/login", clip: ".login-card", pad: 0,
+    act: [["js", `const c = ng.getComponent(document.querySelector('app-login-page'));
+        c.username = 'ana.petrovic'; c.codeStep.set(true); ng.applyChanges(c)`], ["wait", 800]] },
   { name: "schema-transfer", route: "/schema-transfer", height: 1290 },
   { name: "schema-transfer-routines", route: "/schema-transfer", clip: "dialog", tall: true,
     act: [["click", ".export-button"], ["click", ".routines input:not(:disabled)"]] },

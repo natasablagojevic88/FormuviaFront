@@ -1,6 +1,6 @@
 # Administration
 
-The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through, the **RabbitMQ servers** it connects to and the **translations** of its names. [Schema transfer](/schema-transfer), also here, has a page of its own.
+The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through, the **RabbitMQ servers** it connects to the **translations** of its names and the **system settings**. [Schema transfer](/schema-transfer), also here, has a page of its own.
 
 Users, roles and process user groups are ordinary table screens, so everything in [Working with tables](/tables) — filtering, sorting, history, Excel export — applies to them as well.
 
@@ -118,6 +118,29 @@ A text is looked for in this order, and the first one found is shown:
 A key of the application itself, such as `menu.smtp` for *Mail servers* in the menu, can be written here too, and its text then replaces the one the application comes with. The keys are in the translation files of the server; a developer can tell you which one a text has.
 
 A saved translation reaches every server of the installation within a few seconds. A screen that is already open shows it once it is loaded again, and the menu after the page is reloaded. Deleting a translation brings back the text of the application.
+
+## System settings
+
+*Administration / System settings* holds what applies to the whole application and every user. For now that is one thing: the **sign-in code by mail**.
+
+With *Ask for a code at every sign-in* on, the right password is no longer enough: a mail with a code goes to the address of the user, and the user is let in only after entering it. Four things are asked for:
+
+- **Mail server** — the server the code is sent through, one of those under [Mail servers](#mail-servers).
+- **Attempts allowed** — how many times one code may be entered. After that it is no longer taken, and the user signs in again and gets a new one.
+- **Subject of the mail**.
+- **Text of the mail** — written as in any mail, with formatting. `#CODE#` marks the place where the code will stand; *Insert the code* puts it where the cursor is. The text cannot be saved without it. It is the same for all users, whatever language they work in.
+
+A ready text is offered the first time the switch is turned on, so usually only the server has to be chosen.
+
+![The sign-in code in the system settings](/screenshots/en/system-settings.png)
+
+::: warning Before you switch it on
+- **Every user needs a mail address**, under [Users](#users). Whoever has none cannot sign in. The first account, `admin`, is created without one.
+- **Try the mail server** with *Test mail* first. If the mail does not arrive, nobody can sign in, administrators included.
+- **Stay signed in** and try signing in from another browser. If something is wrong, you can still switch it off.
+:::
+
+Switching the code off also clears everything entered with it.
 
 ## Schema transfer
 

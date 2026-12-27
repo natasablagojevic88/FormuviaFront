@@ -128,6 +128,12 @@
   resize: vertical;
 }
 
+/* the field grows with the text up to the height of the screen, so a longer mail is seen whole */
+.editor-large .area {
+  min-height: 440px;
+  max-height: max(440px, 70vh);
+}
+
 .hidden {
   display: none;
 }
@@ -177,6 +183,10 @@
 
   .tools-space {
     display: none;
+  }
+
+  .editor-large .area {
+    min-height: 320px;
   }
 
   .link-row {

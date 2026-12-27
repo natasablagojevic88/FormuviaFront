@@ -28,6 +28,8 @@ interface Tool {
 export class HtmlEditor implements ControlValueAccessor, AfterViewInit {
   readonly placeholder = input("");
   readonly ariaLabel = input("");
+  /** A tall field, for a screen where the text is the main thing on it. */
+  readonly large = input(false);
 
   /** The HTML is written by hand instead of being formatted. */
   readonly source = signal(false);
@@ -55,6 +57,7 @@ export class HtmlEditor implements ControlValueAccessor, AfterViewInit {
   ];
 
   private readonly area = viewChild<ElementRef<HTMLDivElement>>("area");
+  private readonly sourceArea = viewChild<ElementRef<HTMLTextAreaElement>>("sourceArea");
 
   private value = "";
   /** The value last put into the formatted field, so it is not put in again while it is being typed in. */
@@ -150,6 +153,40 @@ export class HtmlEditor implements ControlValueAccessor, AfterViewInit {
     }
     this.area()?.nativeElement.focus();
     document.execCommand(tool.command, false, tool.value);
+    this.readBack();
+  }
+
+  /** Puts a text where the cursor stands, or at the end when the field has not been clicked into yet. */
+  insertText(text: string): void {
+    if (this.disabled()) {
+      return;
+    }
+    const source = this.sourceArea()?.nativeElement;
+    if (this.source() && source) {
+      const inside = document.activeElement === source;
+      const end = source.value.length;
+      source.setRangeText(text, inside ? source.selectionStart : end, inside ? source.selectionEnd : end, "end");
+      source.focus();
+      this.sourceChanged(source.value);
+      return;
+    }
+    const area = this.area()?.nativeElement;
+    if (!area) {
+      return;
+    }
+    const selection = window.getSelection();
+    let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !area.contains(range.commonAncestorContainer)) {
+      range = document.createRange();
+      range.selectNodeContents(area);
+      range.collapse(false);
+    }
+    area.focus();
+    range.deleteContents();
+    range.insertNode(document.createTextNode(text));
+    range.collapse(false);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
     this.readBack();
   }
 
