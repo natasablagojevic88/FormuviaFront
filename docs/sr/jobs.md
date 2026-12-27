@@ -39,6 +39,8 @@ Pokretanje rukom se upisuje kao i svako drugo, pa stoji u *Ishodu* i stiže na a
 
 Pokretanje koje nije prošlo nosi grešku sa sobom, a ⚠ pored ishoda je otvara: prvo poruku, a pod njom trag koji je server upisao. To je isti tekst koji posao šalje na svoju *Adresu za greške*, pa se ništa ne gubi time što ona nije uneta.
 
+Kod posla koji šalje mejl *Prošao* znači da je izveštaj napravljen i da je Formuvia pokušala da ga pošalje. Ako server za poštu ne primi mejl, pokretanje i dalje stoji kao *Prošao*, a razlog je upisan u tabeli `mail_log` u bazi i u logu aplikacije.
+
 ## Sva pokretanja posla
 
 Spisak nosi **poslednje** pokretanje posla; ona pre njega otvara 🕘 u redu. Pokretanja tamo stoje od najnovijeg, svako svoj red:

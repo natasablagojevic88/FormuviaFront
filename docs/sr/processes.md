@@ -10,7 +10,7 @@ Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene 
 
 ## Spisak procesa
 
-Strana prikazuje procese tabele po nazivu, sa početnom i završnom procedurom. *Dodaj* otvara dizajner za nov proces, *Izmeni* otvara dizajner za taj proces, a ⋯ → *Obriši* briše proces zajedno sa svim njegovim koracima. ⋯ → *Webhook* drži ključeve kojima se proces pokreće izvan aplikacije ([Pokretanje procesa izvan aplikacije](#pokretanje-procesa-izvan-aplikacije)).
+Strana prikazuje procese tabele po nazivu, sa početnom i završnom procedurom. *Dodaj* otvara dizajner za nov proces, *Izmeni* otvara dizajner za taj proces, a ⋯ → *Obriši* briše proces zajedno sa svim njegovim koracima. Proces koji je već pokretan na nekom zapisu ne može da se obriše, jer ga čuva istorija tog zapisa. ⋯ → *Webhook* drži ključeve kojima se proces pokreće izvan aplikacije ([Pokretanje procesa izvan aplikacije](#pokretanje-procesa-izvan-aplikacije)).
 
 ## Dizajner
 
@@ -48,7 +48,7 @@ Svaki korak mora imati naziv, i dva koraka istog procesa ne smeju imati isti; po
 
 U svakoj grani ili dodate sledeći korak — *Zadatak*, *Procedura* ili *Obaveštenje* — ili uključite **Završava proces**, što na tablu stavlja malu kutiju *Kraj*. Grana može da se podeli na više koraka; svaki od njih može imati **uslov za ulazak**, pa se ulazi samo u korake čiji uslov važi. Prekidač je zaključan dok u toj grani slede koraci: obrišite ih, ili uklonite njihove strelice, da bi se proces tu završio.
 
-**Uslov za ulazak (SQL)** je `SELECT` koji odgovara sa da ili ne, na primer da li je iznos fakture preko neke granice. Piše se u panelu koraka koji čuva i prikazuje se na liniji koja vodi do tog koraka. Ako je prazan, u korak se ulazi uvek. Kako se piše, piše u [Procesi u SQL-u](/sr/developers/processes-sql#uslov-za-ulazak).
+**Uslov za ulazak (SQL)** je `SELECT` koji odgovara sa da ili ne, na primer da li je iznos fakture preko neke granice. Piše se u panelu koraka koji čuva i prikazuje se na liniji koja vodi do tog koraka. Ako je prazan, u korak se ulazi uvek. Kad više nijedan korak nije u toku, jer su svi koji slede preskočeni, proces se završava. Kako se piše, piše u [Procesi u SQL-u](/sr/developers/processes-sql#uslov-za-ulazak).
 
 ### Korak posle više koraka
 
@@ -57,7 +57,7 @@ Ispod *Dodajte sledeći korak* postoji i **Ili korak koji već postoji**: grana 
 Korak do kog vodi više koraka pokazuje koliko ih čeka, na primer **2/3** u gornjem levom uglu. U njegovom panelu **Dolazi posle više koraka** nabraja te korake sa odlukom kojom vode do njega, i podešava koliko njih mora da stigne: **Ulazi se kad se stigne sa bar N od M**. U korak se ulazi jednom, čim ih toliko dovede do njega. Kad se doda druga strelica, korak čeka sve; smanjite broj kad je jedan dovoljan, na primer *1 od 2* kad oba puta vode do istog obaveštenja, ili *2 od 3* kad su dovoljna dva od tri odobrenja.
 
 ::: warning Korak u koji se možda nikad neće ući
-Prethodni korak ne vodi ovde sigurno kad ima uslov za ulazak (može biti preskočen), ili kad je zadatak čija druga odluka ide dalje umesto da završi proces. Kad je koraka koji sigurno vode ovde manje od broja koji korak čeka, njegova oznaka na tabli postaje narandžasta, a panel kaže koji su to koraci: u korak se možda nikad neće ući, i zapis bi tu čekao. To je samo upozorenje i ne sprečava čuvanje; smanjite broj ili neka druga odluka završava proces, kad to ne sme da se desi.
+Prethodni korak ne vodi ovde sigurno kad ima uslov za ulazak (može biti preskočen), ili kad je zadatak čija druga odluka ide dalje umesto da završi proces. Kad je koraka koji sigurno vode ovde manje od broja koji korak čeka, njegova oznaka na tabli postaje narandžasta, a panel kaže koji su to koraci: u korak se možda nikad neće ući, i proces bi se tada završio bez njega. To je samo upozorenje i ne sprečava čuvanje; smanjite broj ili neka druga odluka završava proces, kad to ne sme da se desi.
 :::
 
 Dugme pored prethodnog koraka uklanja njegovu strelicu. Poslednja strelica ne može da se ukloni: korak mora da dolazi posle nečega.
@@ -68,13 +68,13 @@ Ispod table dizajner odjednom nabraja sve što bi server odbio: proces bez serve
 
 ### Brisanje koraka
 
-*Obriši korak* na dnu panela briše korak. Koraci posle njega do kojih ništa drugo ne vodi brišu se zajedno sa njim, a dizajner pre toga kaže koliko ih je; korak do kog vodi još neki korak ostaje i gubi samo strelicu od obrisanog. Kao i svaka druga izmena u dizajneru, konačno je tek posle *Sačuvaj*.
+*Obriši korak* na dnu panela briše korak. Koraci posle njega do kojih ništa drugo ne vodi brišu se zajedno sa njim, a dizajner pre toga kaže koliko ih je; korak do kog vodi još neki korak ostaje i gubi samo strelicu od obrisanog. Kao i svaka druga izmena u dizajneru, konačno je tek posle *Sačuvaj*. Korak kroz koji je proces već prošao na nekom zapisu ne može da se obriše: *Sačuvaj* to javlja i ništa se ne menja.
 
 ## Pokretanje procesa
 
 Proces se pokreće nad jednim zapisom, iz ⋯ menija njegovog reda u tabeli. Proces podtabele se pokreće isto, nad jednim njenim redom: otvorite podtabelu iz reda iznad nje, i ⋯ meni svake stavke nosi procese podtabele. U tom meniju svaki proces tabele stoji pod svojim nazivom. Pre pokretanja Formuvia pita, a pokretanje se nudi samo onome ko sme da menja zapis. Izvrši se početna procedura, pa prvi koraci; kad završe, red se ponovo iscrta sa onim što su ostavili.
 
-Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i njegove procedure ne mogu da se pokrenu — menja ga samo proces, kroz polja koja njegovi zadaci smeju da menjaju. Isto važi za sve što je ispod tog zapisa, na bilo kom nivou: dok proces traje nad fakturom, ni njene stavke ne mogu da se dodaju, menjaju ni brišu. Proces nad stavkom zaključava tu stavku i ono što je ispod nje, a ne i fakturu. Isti proces ne može dvaput da se pokrene nad istim zapisom dok se prvo pokretanje ne završi; drugi proces tabele, ili isti nad drugim zapisom, može. Proces koji traje ne može da se menja ni briše u dizajneru.
+Dok proces traje nad zapisom, taj zapis ne može ručno da se menja ni briše, i njegove procedure ne mogu da se pokrenu — menja ga samo proces, kroz polja koja njegovi zadaci smeju da menjaju. Isto važi za sve što je ispod tog zapisa, na bilo kom nivou: dok proces traje nad fakturom, ni njene stavke ne mogu da se dodaju, menjaju ni brišu. Proces nad stavkom zaključava tu stavku i ono što je ispod nje; faktura i dalje može da se menja, ali ne i da se briše, jer bi se sa njom obrisale i njene stavke. Isti proces ne može dvaput da se pokrene nad istim zapisom dok se prvo pokretanje ne završi; drugi proces tabele, ili isti nad drugim zapisom, može. Proces koji traje ne može da se menja ni briše u dizajneru.
 
 ### Pokretanje procesa izvan aplikacije
 

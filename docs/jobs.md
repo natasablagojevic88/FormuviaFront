@@ -39,6 +39,8 @@ Running a job by hand is written down like any other run, so it stands in *Outco
 
 A run that failed carries the error with it, and a ⚠ beside the outcome opens it: the message first, and under it the trace the server wrote down. That is the same text the job sends to its *Address for errors*, so nothing is lost by not having set one.
 
+For a job that sends mail, *Went through* means that the report was made and Formuvia tried to send it. When the mail server does not take the mail, the run still stands as *Went through*, and the reason is written in the `mail_log` table of the database and in the log of the application.
+
 ## Every run of a job
 
 The list carries the **last** run of a job; the ones before it are opened with 🕘 on the row. The runs stand there newest first, one row each:

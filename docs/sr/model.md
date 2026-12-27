@@ -209,14 +209,14 @@ Formuvia još ne čita poruke iz ovih redova. Za sada veza samo pravi red, excha
 | **Routing key** | Ključ kojim je red vezan za exchange, na primer `uplata`. U red stiže samo poruka poslata na exchange baš sa ovim ključem; poruka sa drugim ključem do njega uopšte ne dolazi. |
 | **Čemu služi veza** | Nije obavezno — ko šalje u ovaj red i zašto. |
 | **Poruka sme da dodaje / menja / briše zapise** | Šta poruka iz ovog reda sme da radi sa zapisima tabele, bar jedno. |
-| **Aktivna** | Uključena za novu vezu. Kad je isključena, Formuvia ne čita red; poruke poslate u međuvremenu čekaju u njemu i čitaju se kad se veza ponovo uključi. Red i binding ostaju na serveru. |
+| **Aktivna** | Uključena za novu vezu. Kad se isključi, veza se više ne koristi: njen red i exchange se brišu na serveru, zajedno sa porukama koje su još u redu, a ono što se pošalje u međuvremenu ne čuva se. Kad se ponovo uključi, red i exchange se prave iznova, prazni. |
 
 Odmah posle *Sačuvaj* Formuvia na serveru pravi ono što nedostaje: red, ako red tog naziva još ne postoji, i exchange, kao `direct` exchange; zatim vezuje red za exchange sa routing key-em. Red ili exchange koji već postoji koristi se kakav jeste. Prozor ne čeka server, pa se server koji nije dostupan, ili koji odbije — exchange tog naziva koji nije `direct`, korisnik servera koji ne sme da pravi redove — samo upiše u log aplikacije. Korisnik sa kojim se Formuvia prijavljuje treba da ima prava *configure*, *write* i *read* na virtuelnom hostu.
 
 Server, red, exchange i routing key **ne mogu da se menjaju** kad se veza sačuva, jer su red i exchange već napravljeni pod tim nazivima; forma ih prikazuje zaključane. Za drugi red dodajte novu vezu. Čemu služi veza, šta poruka sme i da li je veza aktivna može da se menja kad god.
 
-::: warning Brisanje veze briše i na serveru
-Brisanje veze briše njen **red i njen exchange na RabbitMQ serveru**, zajedno sa porukama koje još čekaju u redu i svim ostalim što je vezano za taj exchange. Isto se dešava sa svim vezama tabele kad se tabela obriše. Naziv tuđeg exchange-a upišite samo ako sme da nestane sa vezom.
+::: warning Brisanje i isključivanje veze brišu i na serveru
+Brisanje veze, ili njeno isključivanje, briše njen **red i njen exchange na RabbitMQ serveru**, zajedno sa porukama koje još čekaju u redu i svim ostalim što je vezano za taj exchange. Isto se dešava sa svim vezama tabele kad se tabela obriše. Naziv tuđeg exchange-a upišite samo ako sme da nestane sa vezom.
 :::
 
 ## Izmena

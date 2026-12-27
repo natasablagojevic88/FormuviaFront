@@ -56,10 +56,13 @@ export class SearchSelect implements ControlValueAccessor {
   readonly panelWidth = signal(0);
   readonly listId = `search-select-${nextId++}`;
 
-  readonly selectedLabel = computed(() => this.options().find((option) => option.value === this.value())?.label ?? "");
+  readonly selectedLabel = computed(() => {
+    const selected = this.options().find((option) => option.value === this.value());
+    return selected ? this.labelOf(selected) : "";
+  });
   readonly filtered = computed(() => {
     const query = normalize(this.query().trim());
-    return query ? this.options().filter((option) => normalize(option.label).includes(query)) : this.options();
+    return query ? this.options().filter((option) => normalize(this.labelOf(option)).includes(query)) : this.options();
   });
   /** Items that are drawn: the first MAX_SHOWN matches, plus the selected value when it falls outside them. */
   readonly shown = computed(() => {
@@ -158,6 +161,11 @@ export class SearchSelect implements ControlValueAccessor {
     if (focusTrigger) {
       this.trigger().nativeElement.focus();
     }
+  }
+
+  /** A record without a name is shown by its value, so the row is not blank. */
+  labelOf(option: SelectOption): string {
+    return option.label || String(option.value ?? "");
   }
 
   select(option: SelectOption): void {

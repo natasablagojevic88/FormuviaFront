@@ -70,7 +70,7 @@ This is remembered per browser as well. It changes nothing about your data — o
 
 ## Change your password
 
-Click your name at the bottom of the menu and choose **Change password**. Enter the new password twice; the two entries must match or the dialog will not let you save.
+Click your name at the bottom of the menu and choose **Change password**. Enter the password you use now, then the new one twice; the two entries of the new one must match or the dialog will not let you save. Other devices where you are already signed in stay signed in.
 
 ![The Change password dialog](/screenshots/en/change-password.png)
 

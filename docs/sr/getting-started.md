@@ -70,7 +70,7 @@ I ovo se pamti po pregledaču. Na podatke ne utiče — menja samo izgled ekrana
 
 ## Promena sopstvene lozinke
 
-Kliknite na svoje ime na dnu menija i izaberite **Promena lozinke**. Novu lozinku unosite dvaput; dok se dva unosa ne poklope, dijalog neće dozvoliti snimanje.
+Kliknite na svoje ime na dnu menija i izaberite **Promena lozinke**. Unesite lozinku koju sada koristite, pa novu dvaput; dok se dva unosa nove lozinke ne poklope, dijalog neće dozvoliti snimanje. Na drugim uređajima na kojima ste već prijavljeni ostajete prijavljeni.
 
 ![Dijalog Promena lozinke](/screenshots/sr/change-password.png)
 

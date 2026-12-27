@@ -209,14 +209,14 @@ Formuvia does not read the messages of these queues yet. For now a link only mak
 | **Routing key** | The key that binds the queue to the exchange, for example `payment`. Only a message sent to the exchange with exactly this key lands in the queue; a message with another key does not reach it at all. |
 | **What the link is for** | Not required — who sends to this queue and what for. |
 | **A message may add / change / delete records** | What a message from this queue may do with the records of the table, at least one. |
-| **Active** | On for a new link. Off, Formuvia does not read the queue; messages sent meanwhile wait in it and are read once the link is on again. The queue and the binding stay on the server. |
+| **Active** | On for a new link. Off, the link is no longer used: its queue and exchange are deleted on the server, together with the messages still in the queue, and what is sent meanwhile is not kept. Switched on again, the queue and the exchange are made anew, empty. |
 
 Right after *Save*, Formuvia makes on the server what is missing: the queue, when there is none of that name yet, and the exchange, as a `direct` exchange; then it binds the queue to the exchange with the routing key. A queue or an exchange that already exists is used as it is. The window does not wait for the server, so a server that cannot be reached, or that refuses — an exchange of that name that is not `direct`, a user of the server that may not make queues — is only written to the log of the application. The user Formuvia logs in with needs the *configure*, *write* and *read* permissions on the virtual host.
 
 The server, the queue, the exchange and the routing key **cannot be changed** once the link is saved, because the queue and the exchange are already made under those names; the form shows them locked. For another queue, add a new link. What the link is for, what a message may do and whether the link is active can be changed at any time.
 
-::: warning Deleting a link deletes on the server too
-Deleting a link deletes its **queue and its exchange on the RabbitMQ server**, together with the messages still waiting in the queue and anything else bound to that exchange. The same happens to every link of a table when the table is deleted. Write the name of an exchange that belongs to someone else only if it may go away with the link.
+::: warning Deleting a link, or switching it off, deletes on the server too
+Deleting a link, or switching it off, deletes its **queue and its exchange on the RabbitMQ server**, together with the messages still waiting in the queue and anything else bound to that exchange. The same happens to every link of a table when the table is deleted. Write the name of an exchange that belongs to someone else only if it may go away with the link.
 :::
 
 ## Editing

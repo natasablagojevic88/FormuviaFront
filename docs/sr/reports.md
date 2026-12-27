@@ -95,7 +95,7 @@ Izveštaj ne mora da čeka da ga neko zatraži. U meniju reda izveštaja stoji *
 - **Samo izvršiti** — izveštaj odradi svoje nad podacima i ništa se ne vraća. Tako se može pokrenuti samo izveštaj vrste *UPDATE upit ili procedura*, a izveštaj te vrste ne može ništa drugo.
 - **Poslati u RabbitMQ** — nudi se samo za JSON izveštaj: njegov JSON odlazi kao jedna poruka na RabbitMQ server, odakle ga drugi sistem preuzima. Traži server, exchange i routing key, a može da nosi i red za odgovor i tip poruke; vidi [Slanje u RabbitMQ](#slanje-u-rabbitmq) ispod.
 
-Kad god se pravi fajl — i kao sam fajl i kao prilog poruke — bira se **vrsta fajla**: *Excel* ili *CSV*, gde se znak između dve kolone zadaje kao **razdvajač**. Pita se samo tada, i samo za izveštaj vrste *SELECT upit*: Jasper dokument se uvek crta kao PDF, JSON izveštaj se upisuje kao svoj JSON, izveštaj koji stoji u samoj poruci ide u telo poruke, a posao koji izveštaj samo pokrene ne pravi ništa — ni u jednom od njih nema vrste fajla da se bira.
+Kad god se pravi fajl — i kao sam fajl i kao prilog poruke — bira se **vrsta fajla**: *Excel* ili *CSV*, gde se znak između dve kolone zadaje kao **razdvajač**. Pita se samo tada, i samo za izveštaj vrste *SELECT upit*: Jasper dokument se uvek crta kao PDF, JSON izveštaj se upisuje kao svoj JSON, izveštaj koji stoji u samoj poruci ide u telo poruke, a posao koji izveštaj samo pokrene ne pravi ništa — ni u jednom od njih nema vrste fajla da se bira. U CSV fajlu se vrednost koja sadrži razdvajač, navodnik ili novi red piše u navodnicima, kao u Excel-u, pa ostaje u svojoj koloni.
 
 Ostalo je isto za svaki posao:
 

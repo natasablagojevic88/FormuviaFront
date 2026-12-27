@@ -12,6 +12,7 @@ import { ApiRoute } from "../../shared/ApiRoute";
   styleUrl: "./change-password-dialog.css",
 })
 export class ChangePasswordDialog {
+  currentPassword = "";
   newPassword = "";
   newPasswordAgain = "";
 
@@ -30,7 +31,8 @@ export class ChangePasswordDialog {
   }
 
   canSave(): boolean {
-    return this.newPassword.length > 0 && this.newPasswordAgain.length > 0 && !this.mismatch() && !this.saving();
+    return this.currentPassword.length > 0 && this.newPassword.length > 0 && this.newPasswordAgain.length > 0
+      && !this.mismatch() && !this.saving();
   }
 
   save(): void {
@@ -39,7 +41,11 @@ export class ChangePasswordDialog {
     }
     this.saving.set(true);
 
-    const body = { newPassword: this.newPassword, newPasswordAgain: this.newPasswordAgain };
+    const body = {
+      currentPassword: this.currentPassword,
+      newPassword: this.newPassword,
+      newPasswordAgain: this.newPasswordAgain,
+    };
     this.sendRequest.post(ApiRoute.changePassword, body)
       .then(() => {
         this.notify.success(this.translate.get("ui.changePassword.success"));

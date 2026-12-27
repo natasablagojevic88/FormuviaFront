@@ -10,7 +10,7 @@ Processes can be drawn, checked and saved, and a process can be [started on a re
 
 ## The list of processes
 
-The page lists the processes of the table by name, with their start and end procedure. *Add* opens the designer for a new process, *Edit* opens the designer for that one, and ⋯ → *Delete* deletes the process together with all its steps. ⋯ → *Webhook* holds the keys that start the process from outside the application ([Starting a process from the outside](#starting-a-process-from-the-outside)).
+The page lists the processes of the table by name, with their start and end procedure. *Add* opens the designer for a new process, *Edit* opens the designer for that one, and ⋯ → *Delete* deletes the process together with all its steps. A process that has already been run on a record cannot be deleted, because the history of that record keeps it. ⋯ → *Webhook* holds the keys that start the process from outside the application ([Starting a process from the outside](#starting-a-process-from-the-outside)).
 
 ## The designer
 
@@ -48,7 +48,7 @@ What comes after a step is set at the bottom of its panel:
 
 In each branch you either add the next step — *Task*, *Procedure* or *Notification* — or switch on **Ends the process**, which puts a small *End* box on the board. A branch can split into several steps; each of them can have an **entry condition**, so only the steps whose condition holds are entered. The switch is locked while steps follow in that branch: delete them, or take away their arrows, to end the process there.
 
-**Entry condition (SQL)** is a `SELECT` that answers yes or no, for example whether the amount of the invoice is above a limit. It is written in the panel of the step it guards and shown on the line that leads to that step. Left empty, the step is always entered. How to write it is in [Processes in SQL](/developers/processes-sql#entry-condition).
+**Entry condition (SQL)** is a `SELECT` that answers yes or no, for example whether the amount of the invoice is above a limit. It is written in the panel of the step it guards and shown on the line that leads to that step. Left empty, the step is always entered. When no step is left in progress, because every step that follows was skipped, the process ends. How to write it is in [Processes in SQL](/developers/processes-sql#entry-condition).
 
 ### A step after more steps
 
@@ -57,7 +57,7 @@ Under *Add the next step* there is also **Or a step already drawn**: the branch 
 A step that more steps lead to shows how many it waits for, for example **2/3** at its top left. In its panel, **Comes after more steps** lists those steps with the decision they lead by, and sets how many of them have to reach it: **Entered when it is reached from at least N of M**. The step is entered once, as soon as that many have led to it. When a second arrow is added the step waits for all of them; lower the number when one of them is enough, for example *1 of 2* when either of two ways leads to the same notification, or *2 of 3* when two of three approvals are enough.
 
 ::: warning A step that may never be entered
-A previous step does not surely lead here when it has an entry condition (it may be left out), or when it is a task and its other decision goes on instead of ending the process. When the steps that surely lead here are fewer than the number the step waits for, its mark on the board turns orange and its panel says which steps those are: the step may never be entered, and a record would wait there. It is only a warning and does not stop saving; lower the number, or let the other decision end the process, when that must not happen.
+A previous step does not surely lead here when it has an entry condition (it may be left out), or when it is a task and its other decision goes on instead of ending the process. When the steps that surely lead here are fewer than the number the step waits for, its mark on the board turns orange and its panel says which steps those are: the step may never be entered, and the process would then end without it. It is only a warning and does not stop saving; lower the number, or let the other decision end the process, when that must not happen.
 :::
 
 The button beside a previous step takes its arrow away. The last arrow cannot be taken away: a step must come after something.
@@ -68,13 +68,13 @@ Under the board the designer lists what the server would refuse, all at once: a 
 
 ### Deleting a step
 
-*Delete step* at the bottom of the panel deletes the step. The steps after it that nothing else leads to are deleted with it, and the designer says how many before doing so; a step that another step still leads to stays, and only loses the arrow from the deleted one. Like every other change in the designer, it is final only after *Save*.
+*Delete step* at the bottom of the panel deletes the step. The steps after it that nothing else leads to are deleted with it, and the designer says how many before doing so; a step that another step still leads to stays, and only loses the arrow from the deleted one. Like every other change in the designer, it is final only after *Save*. A step the process has already passed through on a record cannot be deleted: *Save* says so and nothing is changed.
 
 ## Starting a process
 
 A process is started on one record, from the ⋯ menu of its row in the table. A process of a subtable is started the same way on one of its rows: open the subtable from the row above it, and the ⋯ menu of each item holds the processes of the subtable. In that menu every process of the table stands under its name. Starting one asks first, and is offered only to someone who may change the record. The start procedure runs, then the first steps; when they are done, the row is drawn again with what they left behind.
 
-While a process runs on a record, that record cannot be changed or deleted by hand, and its procedures cannot be run — the process alone changes it, through the fields its tasks may change. The same holds for everything under that record, however deep: while a process runs on an invoice, its items cannot be added, changed or deleted either. A process on an item locks that item and what is under it, not the invoice. The same process cannot be started twice on the same record before the first run ends; another process of the table, or the same one on another record, can. A process that is running cannot be changed or deleted in the designer.
+While a process runs on a record, that record cannot be changed or deleted by hand, and its procedures cannot be run — the process alone changes it, through the fields its tasks may change. The same holds for everything under that record, however deep: while a process runs on an invoice, its items cannot be added, changed or deleted either. A process on an item locks that item and what is under it; the invoice can still be changed, but not deleted, because its items would be deleted with it. The same process cannot be started twice on the same record before the first run ends; another process of the table, or the same one on another record, can. A process that is running cannot be changed or deleted in the designer.
 
 ### Starting a process from the outside
 

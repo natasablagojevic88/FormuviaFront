@@ -195,7 +195,7 @@ The usual messages (in English):
 | *The call has no record in its body* | `POST` or `PUT` was sent without a body |
 | *The requested record does not exist* | no record has that `id` in this table |
 | *Required field: …* | a required field was not sent, or was sent empty |
-| *The record cannot be changed while a process is running on it or on a record above it* (or *deleted*) | wait for the process to finish |
+| *The record cannot be changed while a process is running on it or on a record above it* (for deleting, also *or on a record below it*) | wait for the process to finish |
 | *The number must be a whole number within the allowed range* | a whole-number field got a decimal or too big a number |
 
 A value written in a wrong format (a date as `15.03.2026`, a number with a comma) is also refused with `400`, with the message the server gives for it. Nothing is saved from a refused call.

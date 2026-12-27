@@ -30,7 +30,7 @@
         <li [id]="optionId(index)" role="option" class="option" [class.active]="index === activeIndex()"
           [class.selected]="option.value === value()" [attr.aria-selected]="option.value === value()"
           (mousedown)="$event.preventDefault()" (click)="select(option)" (mouseenter)="activeIndex.set(index)">
-          <span class="option-label">{{ option.label }}</span>
+          <span class="option-label">{{ labelOf(option) }}</span>
           @if (option.value === value()) {
             <i class="fa-solid fa-check"></i>
           }

@@ -195,7 +195,7 @@ Uobičajene poruke (latinicom):
 | *Poziv nema zapis u telu* | `POST` ili `PUT` je poslat bez tela |
 | *Traženi podatak ne postoji* | u ovoj tabeli nema zapisa sa tim `id` |
 | *Obavezno polje: …* | obavezno polje nije poslato, ili je poslato prazno |
-| *Zapis ne može da se menja dok je nad njim ili nad zapisom iznad njega proces u toku* (ili *obriše*) | sačekajte da se proces završi |
+| *Zapis ne može da se menja dok je nad njim ili nad zapisom iznad njega proces u toku* (kod brisanja i *ili nad zapisom ispod njega*) | sačekajte da se proces završi |
 | *Broj mora biti ceo i u dozvoljenom opsegu* | polje za ceo broj je dobilo decimale ili prevelik broj |
 
 Vrednost napisana u pogrešnom obliku (datum kao `15.03.2026`, broj sa zarezom) takođe se odbija sa `400`, sa porukom koju server za nju da. Iz odbijenog poziva ništa se ne čuva.
