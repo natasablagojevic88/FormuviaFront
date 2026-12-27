@@ -15,13 +15,14 @@ import { HistoryPanel } from "../../shared/history-panel/history-panel";
 import { ProcessPanel } from "../../shared/process-panel/process-panel";
 import {
   DEFAULT_FORM_WIDTH,
-  fromFieldValue,
+  savedFieldValue,
   hasOptions,
   hasPlace,
   inputModeOf,
   inputTypeOf,
   hasTooManyDecimals,
   isRequired as requiredByDesign,
+  ArrivedValue,
   isWrongNumber,
   layoutOf,
   PREVIEW_ID_FIELD,
@@ -120,6 +121,9 @@ export class PreviewFormDialog implements OnInit {
   /** The values as they were loaded; by them it is known whether anything was changed. */
   private loadedValues: Record<string, any> = {};
 
+  /** What the server or a function last put in each field, as it came, before the field cut it to what it shows. */
+  private arrived: Record<string, ArrivedValue> = {};
+
   /** The last record stored while the dialog stayed open; the list is refreshed by it on closing. */
   private lastSaved: any = null;
   /** A file was sent by one of those saves, so the list has to read that row again. */
@@ -206,6 +210,10 @@ export class PreviewFormDialog implements OnInit {
     );
     this.fields.set(fields);
     this.loadedValues = { ...this.values };
+    this.arrived = {};
+    fields.forEach(
+      (column) => (this.arrived[column.code] = { shown: this.values[column.code], value: column.value ?? null })
+    );
 
     this.hiddenValues = {};
     columns
@@ -454,6 +462,7 @@ export class PreviewFormDialog implements OnInit {
       }
       if (column.code in this.values) {
         this.values[column.code] = toFieldValue(answer[column.code], column, this.language.current());
+        this.arrived[column.code] = { shown: this.values[column.code], value: answer[column.code] ?? null };
       } else {
         this.hiddenValues[column.code] = answer[column.code] ?? null;
       }
@@ -723,10 +732,10 @@ export class PreviewFormDialog implements OnInit {
         return;
       }
       const closed = this.isLocked(column) || !this.shown(column);
-      const untouched = this.values[column.code] === this.loadedValues[column.code];
-      record[column.code] = closed && untouched
-        ? column.value ?? null
-        : fromFieldValue(this.values[column.code], column);
+      const arrived = this.arrived[column.code];
+      record[column.code] = closed && this.values[column.code] === arrived?.shown
+        ? arrived.value
+        : savedFieldValue(this.values[column.code], arrived, column, !this.data.id, this.isRequired(column));
     });
     return record;
   }

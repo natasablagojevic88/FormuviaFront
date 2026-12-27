@@ -204,3 +204,32 @@ export function fromFieldValue(value: any, column: PreviewColumn): any {
   }
   return text;
 }
+
+/** What a field showed when its value arrived, together with that value as the server sent it. */
+export interface ArrivedValue {
+  shown: any;
+  value: any;
+}
+
+/**
+ * Value of a field for saving. A field that still shows what arrived sends the value that arrived, so
+ * a time keeps its seconds and an empty yes/no stays empty; a changed one sends what stands in it.
+ *
+ * Where there is no value to keep, a yes/no still goes as "no" for a new record and for a required
+ * field: that is what the form shows, and there is no way to type anything else in.
+ */
+export function savedFieldValue(
+  value: any,
+  arrived: ArrivedValue | undefined,
+  column: PreviewColumn,
+  isNew: boolean,
+  required: boolean
+): any {
+  if (!arrived || value !== arrived.shown) {
+    return fromFieldValue(value, column);
+  }
+  if (arrived.value === null || arrived.value === undefined) {
+    return isNew || required ? fromFieldValue(value, column) : null;
+  }
+  return column.columnType === "FILE" ? arrived.value : String(arrived.value);
+}
