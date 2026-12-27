@@ -370,6 +370,36 @@ const EXPAND_TREE = ["js", `(async () => { for (let i = 0; i < 4; i++) {
   document.querySelectorAll(".node .toggle:not(.hidden)").forEach((toggle) => { if (!toggle.querySelector(".open")) toggle.click(); });
   await new Promise((resolve) => setTimeout(resolve, 300)); } })()`];
 
+// A record of the invoices as its entry form and its task get it from the server.
+const invoiceForm = (d) => ({
+  parentCodebook: {},
+  fields: [
+    { code: "id", name: "id", columnType: "UUID", value: "inv0" },
+    { code: "number", name: d.tr("Number", "Broj"), columnType: "STRING", nullable: false, value: "2026-100", rowIndex: 1, columnIndex: 1, colspan: 1 },
+    { code: "date", name: d.tr("Date", "Datum"), columnType: "LOCALDATE", nullable: false, value: "2026-11-28", rowIndex: 1, columnIndex: 2, colspan: 1 },
+    { code: "partner", name: "Partner", columnType: "CODEBOOK", modelId: "m2", nullable: false, value: "a", rowIndex: 2, columnIndex: 1, colspan: 1,
+      listOfValues: [{ value: "a", option: "P-001 Alfa d.o.o." }, { value: "b", option: "P-002 Beta Trade" }] },
+    { code: "amount", name: d.tr("Amount", "Iznos"), columnType: "BIGDECIMAL", length: 2, nullable: true, value: 184500, rowIndex: 2, columnIndex: 2, colspan: 1 },
+    { code: "document", name: d.tr("Document", "Dokument"), columnType: "FILE", nullable: true, value: null, rowIndex: 3, columnIndex: 1, colspan: 1 },
+    { code: "paid", name: d.tr("Paid", "Plaćeno"), columnType: "BOOLEAN", nullable: true, value: false, rowIndex: 3, columnIndex: 2, colspan: 1 },
+    { code: "note", name: d.tr("Note", "Napomena"), columnType: "STRING", textArea: true, nullable: true, value: "", rowIndex: 4, columnIndex: 1, colspan: 2 },
+  ].map((field) => ({ editable: true, showable: true, ...field })),
+});
+
+// One run of the approval: checked by accounting, now waiting for the director.
+const invoiceRun = (d) => ({ id: "e1", modelId: "p1", modelName: d.tr("Invoice approval", "Odobrenje fakture"), executeTime: "2026-12-04T09:10:00", endTime: null, active: true });
+const invoiceRunSteps = (d) => {
+  const item = (id, name, type, extra = {}) => ({ id, name, type, ...extra });
+  return { ...invoiceRun(d), items: [{
+    id: "s1", status: "ACCEPT", enterTime: "2026-12-04T09:10:00", endTime: "2026-12-04T09:40:00", taskUserName: "Ana", taskUserSurname: "Petrović",
+    taskGroupName: d.tr("Accounting", "Knjigovodstvo"), item: item("i1", d.tr("Check the invoice", "Provera fakture"), "TASK"), children: [
+      { id: "s2", status: "ACTIVE", enterTime: "2026-12-04T09:40:00", endTime: null, previousAccepted: true, taskUserName: "Marko", taskUserSurname: "Jovanović",
+        item: item("i2", d.tr("Approval of the director", "Odobrenje direktora"), "TASK", { isRejectEnd: true }), children: [
+          { previousAccepted: true, item: item("i3", d.tr("Notify accounting", "Obaveštenje knjigovodstvu"), "SEND_NOTIFICATION", { isAcceptEnd: true }), children: [] }] },
+      { previousAccepted: false, item: item("i4", d.tr("Return to the sender", "Vraćanje pošiljaocu"), "SEND_NOTIFICATION", { isAcceptEnd: true }), children: [] }],
+  }] };
+};
+
 const SHOTS = [
   // a fresh installation: nothing waits yet; the first steps of an administrator are always open
   { name: "home-first-steps", route: "/", routes: { "GET /api/home": {} }, height: 1000 },
@@ -383,6 +413,16 @@ const SHOTS = [
     ["pick", ".criterion app-search-select", 0, d.tr("Amount", "Iznos")], ["pick", ".criterion app-search-select", 1, d.tr("greater than", "veće od")],
     ["type", ".criterion input.fd-input", "100000"]] },
   { name: "history-panel", route: "/preview/model/m1", act: [["click", ".more-button"], ["click", ".row-menu button:has(.fa-clock-rotate-left)"]] },
+  { name: "record-form", route: "/preview/model/m1", act: [["click", ".edit-button"]], clip: "dialog", tall: true,
+    routes: (d) => ({ "GET /api/preview/form/m1/inv0": invoiceForm(d) }) },
+  // a task given to the user: the amount, the paid mark and the note can be filled in, the rest only reads
+  { name: "task", route: "/task/t1", height: 1240,
+    routes: (d) => ({ "GET /api/bpm-process-execute/show-task/t1": { taskName: d.tr("Check the invoice", "Provera fakture"), isAssigned: true,
+      taskGroup: d.tr("Accounting", "Knjigovodstvo"), form: { ...invoiceForm(d), fields: invoiceForm(d).fields.map((field) => ({ ...field, editable: ["amount", "paid", "note"].includes(field.code) })) } },
+      "GET /api/bpm-process-execute/all-users": d.users.list }) },
+  { name: "process-run", route: "/preview/model/m1", clip: "dialog", tall: true,
+    routes: (d) => ({ "GET /api/model/process/list/m1/inv0": [invoiceRun(d)], "GET /api/model/process/list/e1": invoiceRunSteps(d) }),
+    act: [["click", ".more-button"], ["click", ".row-menu button:has(.fa-code-branch)"], ["click", "app-process-panel .run"]] },
   { name: "phone-table", route: "/users", phone: true },
   { name: "user-dialog", route: "/users", act: [["click", ".edit-button"]], clip: "dialog", tall: true },
   { name: "process-group-dialog", route: "/bpm-group", act: [["click", ".add-button"]], clip: "dialog", tall: true },

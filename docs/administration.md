@@ -1,6 +1,6 @@
 # Administration
 
-The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through, the **RabbitMQ servers** it connects to and the **translations** of its names.
+The screens under *Administration* decide who gets into Formuvia and what they may do once inside — **Users** and **Roles** — and hold the settings of the application itself, such as the **mail servers** it sends through, the **RabbitMQ servers** it connects to and the **translations** of its names. [Schema transfer](/schema-transfer), also here, has a page of its own.
 
 Users, roles and process user groups are ordinary table screens, so everything in [Working with tables](/tables) — filtering, sorting, history, Excel export — applies to them as well.
 
@@ -121,48 +121,7 @@ A saved translation reaches every server of the installation within a few second
 
 ## Schema transfer
 
-*Administration / Schema transfer* takes what you built in Formuvia out into one JSON file. **Export the schema** downloads it; nothing in the application is changed.
-
-![The Schema transfer screen](/screenshots/en/schema-transfer.png)
-
-In the file are:
-
-- the menus and tables of the [Model](/model), with their forms, conditions, documents, procedures and triggers;
-- the report groups and the [reports](/reports), with their parameters and Jasper files;
-- the jobs with their schedule;
-- the roles, the mail servers and the RabbitMQ servers with their passwords, and the translations.
-
-Not in the file are the records entered in the tables, the users, the [processes](/processes) and the groups of users for them, the REST API and webhook keys, and the [RabbitMQ queues](/model#rabbitmq-queues) of the tables. The keys and the queues tie one installation to other systems, so they are made anew on the other one.
-
-### Functions and procedures
-
-The functions and procedures the model uses are always in the file: the function a column calls when its value changes, the procedures of a table and the functions of its triggers. If the database has others, **Export the schema** first shows them all. The ones the model uses are ticked and locked; tick the others you want to take along. Formuvia does not know which functions are called inside SQL — in the query of a report, a default value, a list of values or another function — so choose those yourself. **Export** then downloads the file.
-
-![Choosing the functions and procedures](/screenshots/en/schema-transfer-routines.png)
-
-The other database must use **a schema of the same name** as this one. The definitions of the functions are written out with the name of the schema they come from (`formuvia.partner_balance`), and a function can also mention it in its own SQL. The name of the database itself may differ. To see the name of the schema, run `SELECT current_schema();` over the connection Formuvia uses.
-
-::: warning Keep the file as you would a backup of the database
-It holds the passwords of your mail and RabbitMQ servers, readable by anyone who opens it. Do not send it around, do not put it in a public place, and delete it when you no longer need it.
-:::
-
-### Importing into another installation
-
-The import builds everything from the file in another installation of Formuvia. It is meant for a new one, where no menu, table, report or job was made yet.
-
-Before the import, check that:
-
-- the database uses a schema of the same name, as described above;
-- the PostgreSQL extensions your functions use are installed, for example [`http`](/developers/http-from-sql). They are not in the file.
-
-Then, on *Administration / Schema transfer* of the new installation, press **Choose the file**, pick the exported file and press **Import the schema**. When it is done, press **Reload the page** to see the new menus. If the import stops, the message says at which part of the file, at which record and why.
-
-After the import:
-
-- **Jobs that were active in the other installation start running at once.** If they should not, switch them off there before the export.
-- Roles that already exist here, such as `admin`, are kept; the others are added. Make the users and give them their roles.
-- Make the REST API and webhook keys, the RabbitMQ queues of the tables and the processes anew. If a function has a REST API key written in it, put the new one in.
-- A [condition](/form-design) that compares a field with one record of a codebook has to be set again, because the records are not in the file.
+*Administration / Schema transfer* moves what you built — menus, tables, reports, jobs — from one installation of Formuvia into another, through one file. The export and the import are described on their own page: [Schema transfer](/schema-transfer).
 
 ## Changing your own password
 

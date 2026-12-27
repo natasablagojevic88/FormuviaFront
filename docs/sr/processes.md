@@ -97,6 +97,8 @@ Klik na zadatak ga otvara. Strana prikazuje zapis na koji se zadatak odnosi, ras
 - Zadatak koji je na grupi čeka da ga neko **Preuzme**. Kad ga preuzmete, na vama je, i ostali iz grupe ga više ne vide.
 - Na zadatku koji je na vama olovkom su označena polja koja zadatak sme da menja i ona mogu da se popune; ostala polja se samo čitaju. Fajl zapisa se preuzima sa samog zadatka, a PDF se gleda u aplikaciji, i bez pristupa tabeli kojoj zapis pripada. Zadatak koji ste preuzeli od grupe možete da **vratite grupi**, posle čega bilo ko iz grupe može ponovo da ga preuzme; zadatak dodeljen vama po imenu ne može da se vrati.
 
+![Zadatak koji je na korisniku: polja zapisa, od kojih su tri označena olovkom, a ispod njih Odluka](/screenshots/sr/task.png)
+
 ### Odluka o zadatku
 
 Ispod zapisa zadatka koji je na vama stoji **Odluka**. Po želji napišite **Napomenu** — ostaje uz ovaj korak procesa — i izaberite jedno od:
@@ -113,6 +115,8 @@ Zadatak koji je završen, ili koji je u međuvremenu preuzeo neko drugi, više n
 ⋯ → **Procesi** u redu zapisa (ili u zaglavlju njegovog dijaloga za unos) prikazuje svaki proces pokrenut nad njim, najnoviji prvi: naziv, da li je još **U toku** ili je **Završen**, i kad je počeo i završio se. Nudi se na svakoj tabeli koja ima procese, svakome ko sme da vidi tabelu.
 
 Klik na proces ga otvara nacrtanog kao u dizajneru, od početka nadole. Koraci do kojih je proces stigao imaju okvir u boji onoga gde su sada — *U toku* (korak na kom proces čeka, koji polako pulsira), *Prihvaćen*, *Odbijen*, *Prebačen*, *Završen*, *Preskočen* (uslov za ulazak nije bio ispunjen) ili *Greška* — a strelice kojima je prošao nacrtane su punom linijom. Strelica kojom nije prošao ostaje bleda i isprekidana. Nacrtan je ceo proces, pa se vide i koraci koji tek slede: korak do kog proces nije stigao je bled, sa isprekidanim okvirom, kao i kraj do kog nije došao. Tabla se pomera u oba pravca.
+
+![Proces u toku: prvi zadatak je prihvaćen, proces čeka direktora, a ostali koraci su bledi](/screenshots/sr/process-run.png)
 
 Svaka kutija gore kaže gde je korak, a ispod naziva na kome je bio zadatak — korisnika i grupu; za korak do kog proces još nije stigao, kome je dodeljen. Prebačen zadatak dobija kutiju za svakog korisnika kome je išao, jednu ispod druge, spojene narandžastom strelicom *Prebačen*; koraci posle zadatka nastavljaju od poslednje.
 

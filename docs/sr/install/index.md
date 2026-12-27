@@ -21,3 +21,5 @@ Ovaj deo je za onoga ko instalira Formuviju i održava je. Onima koji samo koris
 ## Posle instalacije
 
 Formuvia kreće sa jednim nalogom, **`admin`**, čija je lozinka zadata pri instalaciji. Prijavite se njime i odmah promenite lozinku, kako je opisano u [Promena sopstvene lozinke](/sr/getting-started#promena-sopstvene-lozinke). Zatim pratite prve korake sa početne strane: uloge, korisnici, model.
+
+Ako je aplikacija već napravljena u drugoj instalaciji, ne mora da se pravi ponovo: [Prenos šeme](/sr/schema-transfer) je prenosi iz fajla, dok je ova instalacija još prazna.

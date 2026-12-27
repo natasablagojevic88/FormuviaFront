@@ -6,7 +6,7 @@ A report always belongs to a **group**. The group is there for two reasons: it k
 
 ## Groups
 
-The list shows the name of the group, the role that goes with it and its icon. It is the same list as everywhere in Formuvia: search, sorting, pages, Excel export, and ⋯ on the row with *Reports*, *History* and *Delete*. The name of a group can also be changed straight in the list — *Edit mode* in the toolbar, or a double click on the cell; the icon cell opens the same picker as the form.
+The list shows the name of the group, the role that goes with it and its icon. It is the same list as everywhere in Formuvia: search, sorting, pages, Excel export, and ⋯ on the row with *Reports*, *History* and *Delete*. The name of a group can also be changed straight in the list — *Quick edit* in the toolbar, or a double click on the cell; the icon cell opens the same picker as the form.
 
 ### Adding a group
 

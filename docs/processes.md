@@ -97,6 +97,8 @@ A click on a task opens it. The page shows the record the task is about, laid ou
 - A task that is with your group waits for someone to **Take** it. Once you take it, it is with you alone, and the others of the group no longer see it.
 - A task that is with you shows, marked with a pen, the fields the task may change, ready to be filled in; the other fields can only be read. A file of the record is downloaded from the task itself, and a PDF is looked at in the application, even without access to the table it belongs to. A task you took from a group can be **given back** to it, after which anyone in the group can take it again; a task given to you by name cannot.
 
+![A task that is on the user: the fields of the record, three of them marked with a pencil, and the Decision under them](/screenshots/en/task.png)
+
 ### Deciding a task
 
 Under the record of a task that is with you stands the **Decision**. Write a **Comment** if you like — it stays with this step of the process — and choose one of:
@@ -113,6 +115,8 @@ A task that has ended, or that someone else has taken meanwhile, can no longer b
 ⋯ → **Processes** on the row of a record (or in the header of its entry dialog) lists every process started on it, the newest first, each with its name, whether it is still **Running** or **Finished**, and when it started and ended. It is offered on every table that has processes, to anyone who may see the table.
 
 A click on a process opens it drawn the way it is drawn in the designer, from the start down. The steps the process has reached have a frame in the color of where they stand — *In progress* (the step it waits on, which slowly pulses), *Accepted*, *Rejected*, *Forwarded*, *Done*, *Skipped* (its entry condition was not met) or *Failed* — and the arrows it went along are drawn in full. An arrow it did not go along stays pale and dashed. The whole process is drawn, so the steps still ahead are there too: a step the process has not reached is pale, with a dashed frame, and so is an end it has not come to. The board scrolls in both directions.
+
+![A process in progress: the first task is accepted, the process waits for the director, and the other steps are pale](/screenshots/en/process-run.png)
 
 Each box says on top where the step stands, and under its name whom a task was with — the user and the group; for a step the process has not reached yet, whom it is given to. A task that was forwarded gets a box for every user it went to, one under the other, joined by an orange *Forwarded* arrow; the steps after the task go on from the last of them.
 

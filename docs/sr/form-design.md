@@ -61,7 +61,7 @@ Fajl se samo bira i čuva, pa kolona sa fajlom nema upit za podrazumevanu vredno
 
 Kad izaberete ovaj tip, birate i koja tabela je šifarnik. Formuvia pravi strani ključ u bazi, pa je veza obezbeđena tamo, a ne samo na formi.
 
-Ono što se u izboru *prikazuje* dolazi iz same šifarničke tabele — vidi [Deo opisa u šifarniku](#deo-opisa-u-sifarniku) niže.
+Ono što se u izboru *prikazuje* dolazi iz same šifarničke tabele — vidi [Deo naziva u šifarniku](#deo-naziva-u-sifarniku) niže.
 
 #### Šifarnik koji je i sam podtabela
 
@@ -89,16 +89,16 @@ Polje koje je isključeno opcijom *Prikaži na formi* ostaje na svom mestu u diz
 
 | Opcija | Dejstvo |
 |---|---|
-| **Opciono** | polje sme ostati prazno; kad je isključite, polje je obavezno |
+| **Nije obavezno** | polje sme ostati prazno; kad je isključite, polje je obavezno |
 | **Prikaži u tabeli** | da li se kolona vidi u listi, ili samo na formi |
 | **Prikaži na formi** | kad je isključite, polje se na formi za unos uopšte ne iscrtava; vrednost koju zapis već ima ostaje kakva je, a nov zapis je može dobiti samo iz upita za podrazumevanu vrednost |
 | **Može se menjati** | kad je isključite, polje se vidi ali se u njega ne unosi, ni pri unosu ni kasnije; vrednost mu daje upit za podrazumevanu vrednost |
 | **Dugačak tekst** | višered umesto jednog reda (samo za tekstualna polja) |
-| **Deo opisa u šifarniku** | vidi niže |
+| **Deo naziva u šifarniku** | vidi niže |
 
-*Opciono* i *Dugačak tekst* se zaključavaju pošto je kolona napravljena: baza već drži ograničenje i tip kolone. Polje sa dugačkim tekstom prima tekst bilo koje dužine, a obično tekstualno polje najviše 255 znakova.
+*Nije obavezno* i *Dugačak tekst* se zaključavaju pošto je kolona napravljena: baza već drži ograničenje i tip kolone. Polje sa dugačkim tekstom prima tekst bilo koje dužine, a obično tekstualno polje najviše 255 znakova.
 
-### Deo opisa u šifarniku {#deo-opisa-u-sifarniku}
+### Deo naziva u šifarniku {#deo-naziva-u-sifarniku}
 
 Ova opcija se tiče **drugih** tabela, ne ove.
 
@@ -180,7 +180,7 @@ Formuvia navede naziv polja i traži potvrdu. Povratka nema — podaci odlaze za
 Recimo da hoćete tabelu **Partneri** i tabelu **Fakture**, gde svaka faktura pokazuje na partnera.
 
 1. U [Modelu](/sr/model) dodajte obe tabele.
-2. Otvorite *Dizajn forme* nad **Partnerima** i dodajte `code` i `name`. Uključite **Deo opisa u šifarniku** na oba, da bi izbor prikazivao `PAR-001 Acme d.o.o.` umesto identifikatora.
+2. Otvorite *Dizajn forme* nad **Partnerima** i dodajte `code` i `name`. Uključite **Deo naziva u šifarniku** na oba, da bi izbor prikazivao `PAR-001 Acme d.o.o.` umesto identifikatora.
 3. Otvorite *Dizajn forme* nad **Fakturama** i dodajte polje tipa **Veza na šifarnik**, sa **Partnerima** kao šifarnikom.
 4. Dodajte polje `date` tipa *Datum i vreme* sa `select now()` kao podrazumevanom vrednošću, da se današnji dan sam popuni.
 

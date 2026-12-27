@@ -32,6 +32,15 @@ features:
   - title: Every table screen works the same
     details: Filtering, advanced search, sorting, totals, editing straight in the list, history of every record, Excel export and an Excel template for entering data.
     link: /tables
+  - title: Processes
+    details: Draw the way a record goes — who approves it, what the database does on the way and who is notified — then start it and follow it on the record itself.
+    link: /processes
+  - title: Connected to other systems
+    details: Another system reads a report or writes records with a REST API key, starts a job with a webhook key, and gets the JSON of a report through RabbitMQ.
+    link: /rest-api
+  - title: Moves to another installation
+    details: Export the menus, tables, reports and jobs you built into one file, and import them into a new, empty installation.
+    link: /schema-transfer
 ---
 
 ## What Formuvia is
@@ -49,7 +58,7 @@ Around all of that sits everything a business application needs anyway: accounts
 ## Who this guide is for
 
 - **If you enter and look up data**, read [Signing in](/getting-started) and [Working with tables](/tables). That is everything you need.
-- **If you build the application**, continue with [Model](/model) and [Form design](/form-design), set people up in [Administration](/administration), write the reports of the application in [Reports](/reports), and watch what runs by itself in [Jobs](/jobs).
+- **If you build the application**, continue with [Model](/model) and [Form design](/form-design), set people up in [Administration](/administration), write the reports of the application in [Reports](/reports), draw the way a record is approved in [Processes](/processes), and watch what runs by itself in [Jobs](/jobs). To move what you built to another installation, see [Schema transfer](/schema-transfer).
 
 ## Where Formuvia is today
 

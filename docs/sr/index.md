@@ -30,8 +30,17 @@ features:
     details: Posao šalje izveštaj poštom, upisuje ga u fajl ili uvozi popunjene Excel šablone iz foldera, po svom rasporedu ili preko webhook-a iz drugog sistema.
     link: /sr/jobs
   - title: Svaka tabela radi isto
-    details: Filtriranje, napredna pretraga, sortiranje, zbirovi, izmena pravo u listi, istorija svakog zapisa, export u Excel i Excel šablon za unos.
+    details: Filtriranje, napredna pretraga, sortiranje, zbirovi, izmena pravo u listi, istorija svakog zapisa, izvoz u Excel i Excel šablon za unos.
     link: /sr/tables
+  - title: Procesi
+    details: Nacrtajte put kojim ide zapis — ko ga odobrava, šta baza usput radi i ko se obaveštava — pa ga pokrenite i pratite na samom zapisu.
+    link: /sr/processes
+  - title: Povezana sa drugim sistemima
+    details: Drugi sistem REST API ključem čita izveštaj ili upisuje zapise, webhook ključem pokreće posao, a JSON izveštaja dobija kroz RabbitMQ.
+    link: /sr/rest-api
+  - title: Prenosi se u drugu instalaciju
+    details: Izvezite menije, tabele, izveštaje i poslove koje ste napravili u jedan fajl i uvezite ih u novu, praznu instalaciju.
+    link: /sr/schema-transfer
 ---
 
 ## Šta je Formuvia
@@ -44,12 +53,12 @@ Poslovna pravila ostaju tamo gde su podaci. Polje može da dobije vrednost iz fu
 
 Nad podacima stoje **izveštaji** — upiti, procedure i Jasper izveštaji, sa parametrima — i **poslovi** koji ih pokreću po rasporedu: izveštaj odlazi poštom ili u fajl, popunjeni Excel šabloni se uvoze iz foldera, a drugi sistem može da pokrene bilo koji posao preko webhook-a.
 
-Oko svega toga stoji ono što poslovnoj aplikaciji ionako treba: nalozi i uloge, zapis o svakoj izmeni, filtriranje, sortiranje i zbirovi koje radi server, i export u Excel onoga što trenutno gledate.
+Oko svega toga stoji ono što poslovnoj aplikaciji ionako treba: nalozi i uloge, zapis o svakoj izmeni, filtriranje, sortiranje i zbirovi koje radi server, i izvoz u Excel onoga što trenutno gledate.
 
 ## Kome je ovo uputstvo namenjeno
 
 - **Ako unosite i pretražujete podatke**, pročitajte [Prijavu](/sr/getting-started) i [Rad sa tabelama](/sr/tables). To je sve što vam treba.
-- **Ako gradite aplikaciju**, nastavite sa [Modelom](/sr/model) i [Dizajnom forme](/sr/form-design), ljude podesite u [Administraciji](/sr/administration), izveštaje aplikacije napišite u [Izveštajima](/sr/reports), a ono što ide samo pratite u [Poslovima](/sr/jobs).
+- **Ako gradite aplikaciju**, nastavite sa [Modelom](/sr/model) i [Dizajnom forme](/sr/form-design), ljude podesite u [Administraciji](/sr/administration), izveštaje aplikacije napišite u [Izveštajima](/sr/reports), put kojim se zapis odobrava nacrtajte u [Procesima](/sr/processes), a ono što ide samo pratite u [Poslovima](/sr/jobs). Kako se ono što ste napravili prenosi u drugu instalaciju, piše u [Prenosu šeme](/sr/schema-transfer).
 
 ## Dokle je Formuvia stigla
 

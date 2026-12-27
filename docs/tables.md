@@ -52,6 +52,8 @@ A table from the Model is opened with four separate rights: viewing, adding, cha
 
 **Add** in the page header opens the entry form. **Edit** on a row opens the same form with that record in it. Fields marked with `*` have to be filled in before the form will save.
 
+![The entry form with the record of an invoice](/screenshots/en/record-form.png)
+
 The **Save** button carries a small tab on its right. It always holds **Save and stay** — the record is stored and the form stays open, filled in again with what the server stored, so a long form can be saved as you go and a new record simply turns into an existing one. When the table has subtables, the tab holds one entry per subtable as well. On a **new** record it reads *Save and open: …* — the record is stored and the subtable opens with it as the parent, so the header and its lines are entered in one move. On an **existing** record it reads *Open: …*, because the record is already stored and you may only want to look at it and step into its lines; if you changed something on the form first, you are told those changes will not be saved.
 
 If the table has procedures, the tab holds those as well, as *Save and run: …*. It asks first, as in the list, because a procedure changes the record and that cannot be taken back. The record is stored first, so the procedure works on what stands on the form and a new record exists by the time it runs; when it is done the form is filled in again with what the procedure left behind, and stays open. Procedures are in the tab only while the record may be changed — a record you are only looking at has no Save at all. The same procedures stand in the ⋯ menu of the list, for a record you do not need to open.

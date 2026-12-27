@@ -52,6 +52,7 @@ export default defineConfig({
               { text: "Administration", link: "/administration" },
               { text: "Reports", link: "/reports" },
               { text: "Connecting another system", link: "/rest-api" },
+              { text: "Schema transfer: export and import", link: "/schema-transfer" },
             ],
           },
           {
@@ -115,6 +116,7 @@ export default defineConfig({
               { text: "Administracija", link: "/sr/administration" },
               { text: "Izveštaji", link: "/sr/reports" },
               { text: "Povezivanje drugog sistema", link: "/sr/rest-api" },
+              { text: "Prenos šeme: izvoz i uvoz", link: "/sr/schema-transfer" },
             ],
           },
           {

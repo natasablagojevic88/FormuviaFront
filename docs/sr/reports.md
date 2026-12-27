@@ -6,7 +6,7 @@ Izveštaj uvek pripada **grupi**. Grupa stoji zbog dve stvari: drži izveštaje 
 
 ## Grupe
 
-Spisak prikazuje naziv grupe, ulogu koja uz nju ide i njenu ikonu. To je isti spisak kao svuda u Formuvia-i: pretraga, sortiranje, strane, izvoz u Excel i ⋯ na redu sa *Izveštajima*, *Istorijom* i *Obriši*. Naziv grupe može i da se menja pravo u spisku — *Režim izmene* u toolbar-u ili dvoklik na ćeliju; ćelija sa ikonom otvara isti izbor kao forma.
+Spisak prikazuje naziv grupe, ulogu koja uz nju ide i njenu ikonu. To je isti spisak kao svuda u Formuvia-i: pretraga, sortiranje, strane, izvoz u Excel i ⋯ na redu sa *Izveštajima*, *Istorijom* i *Obriši*. Naziv grupe može i da se menja pravo u spisku — *Brza izmena* u traci ili dvoklik na ćeliju; ćelija sa ikonom otvara isti izbor kao forma.
 
 ### Dodavanje grupe
 

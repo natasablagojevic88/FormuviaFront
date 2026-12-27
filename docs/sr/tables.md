@@ -6,7 +6,7 @@ Svaki ekran sa tabelom u Formuvii radi isto. Naučite jednom i važi za sve: **K
 Tabele koje sami definišete u [Modelu](/sr/model) pojavljuju se u meniju i otvaraju isti ekran kao ugrađene, pa sve sa ove strane važi i za njih — uključujući izmenu pravo u listi. Ono što imaju povrh toga — procedure, izveštaje nad zapisom, šablon za unos — opisano je niže, tamo gde dođe na red.
 :::
 
-Ekran sa tabelom ima tri dela: **zaglavlje** sa naslovom, dugmetom *Dodaj* i linkom *Pročitajte u uputstvu*, koji otvara ovu stranu, **traku** sa pretragom i exportom, i samu **listu** sa straničenjem na dnu.
+Ekran sa tabelom ima tri dela: **zaglavlje** sa naslovom, dugmetom *Dodaj* i linkom *Pročitajte u uputstvu*, koji otvara ovu stranu, **traku** sa pretragom i izvozom, i samu **listu** sa straničenjem na dnu.
 
 ![Ekran tabele: zaglavlje sa Dodaj i linkom ka uputstvu, traka sa alatima i lista sa filterima po kolonama](/screenshots/sr/table.png)
 
@@ -51,6 +51,8 @@ Tabela iz Modela ima četiri odvojena prava: pregled, unos, izmena i brisanje. B
 ### Kroz formu
 
 **Dodaj** u zaglavlju strane otvara formu za unos. **Izmeni** na redu otvara istu formu sa tim zapisom u njoj. Polja označena sa `*` moraju biti popunjena da bi forma mogla da se snimi.
+
+![Forma za unos sa zapisom fakture](/screenshots/sr/record-form.png)
 
 Dugme **Sačuvaj** ima mali jezičak sa desne strane. U njemu je uvek **Sačuvaj i ostani** — zapis se snimi, a forma ostane otvorena i ponovo se popuni onim što je server upisao, pa se dugačka forma može snimati usput, a nov zapis jednostavno postane postojeći. Kad tabela ima podtabele, u jezičku stoji i po jedna stavka za svaku od njih. Kod **novog** zapisa piše *Sačuvaj i otvori: …* — zapis se snimi, a podtabela se otvori sa njim kao nadređenim, pa se zaglavlje i stavke unesu u jednom potezu. Kod **postojećeg** zapisa piše *Otvori: …*, jer je zapis već snimljen, a vi možda samo hoćete da ga pogledate i pređete na stavke; ako ste pre toga nešto izmenili na formi, dobićete upozorenje da te izmene neće biti sačuvane.
 
@@ -106,9 +108,9 @@ Dugme ⋯ pored *Izmeni* nosi sve ostalo:
 
 **Obriši** — prvo traži potvrdu, jer se ne može poništiti.
 
-## Export u Excel
+## Izvoz u Excel
 
-**Export u Excel** preuzima listu kao `.xlsx` fajl.
+**Izvoz u Excel** preuzima listu kao `.xlsx` fajl.
 
 Dobijate tačno ono što filteri i redosled sortiranja opisuju, a **ne** samo stranu koja je na ekranu: suzite na prošli mesec, sortirajte po iznosu, i fajl sadrži sve te redove, tim redosledom, sa prevedenim nazivima kolona.
 
