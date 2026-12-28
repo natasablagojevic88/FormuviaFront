@@ -110,7 +110,7 @@ Opis se gradi i održava na serveru kad god se šifarnik promeni, i njega prikaz
 
 Dva polja na dnu forme primaju SQL upit. Oba su neobavezna, i oba se proveravaju pre čuvanja.
 
-- **Podrazumevana vrednost (SQL)** popunjava polje kad se unosi nov zapis, na primer današnjim datumom.
+- **Podrazumevana vrednost (SQL)** popunjava polje kad se unosi nov zapis, na primer današnjim datumom. U podtabeli može da uzme i vrednost iz nadređenog zapisa, na primer datum fakture za njene stavke.
 - **Lista vrednosti (SQL)** pretvara polje u izbor sa vrednostima koje upit vrati. Ako je prazna, polje se kuca slobodno.
 
 Polje **Da / Ne** nema listu vrednosti: njegove dve vrednosti su da i ne, pa se za taj tip polje ne nudi.

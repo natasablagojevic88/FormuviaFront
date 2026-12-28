@@ -110,7 +110,7 @@ The label is built and kept up to date on the server whenever the codebook chang
 
 Two fields at the bottom of the form take a SQL query. Both are optional, and both are checked before they are saved.
 
-- **Default value (SQL)** fills the field when a new record is entered, for example with today's date.
+- **Default value (SQL)** fills the field when a new record is entered, for example with today's date. In a subtable it can also take a value from the record above, such as the date of the invoice for its items.
 - **List of values (SQL)** turns the field into a picker with the values the query returns. Leave it empty and the field is typed in freely.
 
 A **Yes / No** field has no list of values: its two values are yes and no, so the field is not offered for that type.

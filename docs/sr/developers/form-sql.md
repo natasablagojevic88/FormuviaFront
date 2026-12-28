@@ -4,7 +4,7 @@
 
 ## Podrazumevana vrednost
 
-**Podrazumevana vrednost (SQL)** je `SELECT` sa tačno **jednom** kolonom. Izvršava se kad se otvori forma za unos **novog** zapisa, a vrednost iz prvog reda popunjava polje. Izvršava se i kad se nov zapis čuva sa tim poljem praznim, ako je polje obavezno: tako ga dobija zapis koji ne ide kroz formu, iz uvoza iz Excel-a, REST API-ja ili RabbitMQ-a. Ne dobija parametre, pa ne vidi ostatak zapisa. Zapis otvoren za izmenu zadržava ono što je sačuvano.
+**Podrazumevana vrednost (SQL)** je `SELECT` sa tačno **jednom** kolonom. Izvršava se kad se otvori forma za unos **novog** zapisa, a vrednost iz prvog reda popunjava polje. Izvršava se i kad se nov zapis čuva sa tim poljem praznim, ako je polje obavezno: tako ga dobija zapis koji ne ide kroz formu, iz uvoza iz Excel-a, REST API-ja ili RabbitMQ-a. Upit ne vidi ostatak zapisa; u podtabeli može da pita za zapis iznad sebe, vidi [niže](#vrednost-iz-nadredjenog-zapisa). Zapis otvoren za izmenu zadržava ono što je sačuvano.
 
 ```sql
 select current_date
@@ -20,6 +20,19 @@ limit 1
 ```
 
 Vrednost mora da odgovara polju: datum za datum, `id` zapisa za vezu na šifarnik, `true` ili `false` za Da / Ne.
+
+### Vrednost iz nadređenog zapisa {#vrednost-iz-nadredjenog-zapisa}
+
+U **podtabeli** upit sme da koristi `:parent`: `id` zapisa kome nov zapis pripada. Tako stavka krene sa datumom svoje fakture:
+
+```sql
+select datum from faktura where id = :parent
+```
+
+- `:parent` je jedini parametar koji postoji i sme da se koristi više puta. Tabela koja nije podtabela nema `:parent`, pa se takvo polje odbija pri čuvanju.
+- Upit čita nadređeni zapis onako kako je **sačuvan** u bazi.
+- Vrednost se uzima jednom, pri unosu stavke. Ako se datum fakture kasnije promeni, stavke zadržavaju svoj.
+- Da jedno polje popuni drugo na **istoj** formi, koristite [funkciju iza polja](#funkcija-iza-polja).
 
 ::: warning Podrazumevana vrednost je samo predlog
 `select coalesce(max(broj), 0) + 1 from faktura` liči na numeraciju, ali dvoje ljudi koji otvore formu u isto vreme dobiju isti broj. Broj koji mora biti jedinstven dodeljuje [triger](/sr/developers/procedures-triggers#trigeri) u trenutku čuvanja.

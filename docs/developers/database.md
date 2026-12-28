@@ -82,7 +82,7 @@ The pickers also show only routines of the right kind: a procedure for *Procedur
 
 | Where | What is written | What it gets | What it gives back | Details |
 |---|---|---|---|---|
-| Form design: *Default value (SQL)* | `SELECT` with one column | nothing | the value of a new record's field | [SQL in a form](/developers/form-sql#default-value) |
+| Form design: *Default value (SQL)* | `SELECT` with one column | in a subtable `:parent`, otherwise nothing | the value of a new record's field | [SQL in a form](/developers/form-sql#default-value) |
 | Form design: *List of values (SQL)* | `SELECT` with two columns | nothing | value and label | [SQL in a form](/developers/form-sql#list-of-values) |
 | Form design: *Value worked out by the database* | function `json → json` | the record as typed in | changed fields | [SQL in a form](/developers/form-sql#a-function-behind-a-field) |
 | Model: *Procedures* | procedure | `id` of the record | – | [Procedures and triggers](/developers/procedures-triggers#procedures-of-a-table) |

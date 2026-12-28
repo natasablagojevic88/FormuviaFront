@@ -82,7 +82,7 @@ Izbornici prikazuju i samo rutine prave vrste: proceduru za *Proceduru*, funkcij
 
 | Gde | Šta se piše | Šta dobija | Šta vraća | Detalji |
 |---|---|---|---|---|
-| Dizajn forme: *Podrazumevana vrednost (SQL)* | `SELECT` sa jednom kolonom | ništa | vrednost polja novog zapisa | [SQL u formi](/sr/developers/form-sql#podrazumevana-vrednost) |
+| Dizajn forme: *Podrazumevana vrednost (SQL)* | `SELECT` sa jednom kolonom | u podtabeli `:parent`, inače ništa | vrednost polja novog zapisa | [SQL u formi](/sr/developers/form-sql#podrazumevana-vrednost) |
 | Dizajn forme: *Lista vrednosti (SQL)* | `SELECT` sa dve kolone | ništa | vrednost i tekst | [SQL u formi](/sr/developers/form-sql#lista-vrednosti) |
 | Dizajn forme: *Vrednost koju izračunava baza* | funkcija `json → json` | zapis kako je unet | izmenjena polja | [SQL u formi](/sr/developers/form-sql#funkcija-iza-polja) |
 | Model: *Procedure* | procedura | `id` zapisa | – | [Procedure i trigeri](/sr/developers/procedures-triggers#procedure-tabele) |

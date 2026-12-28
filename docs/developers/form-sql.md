@@ -4,7 +4,7 @@
 
 ## Default value
 
-**Default value (SQL)** is a `SELECT` with exactly **one** column. It runs when the entry form of a **new** record opens, and the value of its first row fills the field. It also runs when a new record is saved with that field empty, if the field is required: that is how a record gets it when there is no form, from an Excel import, the REST API or RabbitMQ. It gets no parameters, so it cannot see the rest of the record. A record opened for editing keeps what is stored.
+**Default value (SQL)** is a `SELECT` with exactly **one** column. It runs when the entry form of a **new** record opens, and the value of its first row fills the field. It also runs when a new record is saved with that field empty, if the field is required: that is how a record gets it when there is no form, from an Excel import, the REST API or RabbitMQ. The query cannot see the rest of the record; in a subtable it can ask for the record above it, see [below](#a-value-from-the-record-above). A record opened for editing keeps what is stored.
 
 ```sql
 select current_date
@@ -20,6 +20,19 @@ limit 1
 ```
 
 The value has to fit the field: a date for a date, the `id` of a record for a link to a codebook, `true` or `false` for Yes / No.
+
+### A value from the record above
+
+In a **subtable** the query may use `:parent`: the `id` of the record the new one belongs to. This is how an item starts with the date of its invoice:
+
+```sql
+select date from invoice where id = :parent
+```
+
+- `:parent` is the only parameter there is, and it may be used more than once. A table that is not a subtable has no `:parent`, so the field is refused when it is saved.
+- The query reads the record above as it is **stored** in the database.
+- The value is taken once, when the item is entered. If the date of the invoice is changed later, the items keep theirs.
+- To fill one field from another field of the **same** form, use a [function behind a field](#a-function-behind-a-field).
 
 ::: warning A default is only a suggestion
 `select coalesce(max(i.number), 0) + 1 from invoice i` looks like numbering, but two people who open the form at the same time get the same number. A number that has to be unique is given by a [trigger](/developers/procedures-triggers#triggers) at the moment of saving.
