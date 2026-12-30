@@ -119,10 +119,10 @@ While a process runs, the record cannot be changed by hand. These procedures and
 
 ## Entry condition
 
-**Entry condition (SQL)** is a `SELECT` with **one** column of type `boolean`. It is asked when the process is about to enter the step. `true` enters it, and `false` or no row at all skips it. A skipped step gets the status `SKIPPED`, and nothing after it runs.
+**Entry condition (SQL)** is a `SELECT` with **one** column of type `boolean`. It is asked when the process is about to enter the step. `true` enters it, and `false`, `null` or no row at all skips it. A skipped step gets the status `SKIPPED`, and nothing after it runs.
 
-::: warning `null` is not an answer
-A condition that gives `null` makes the whole operation fail with an error: the process does not start, or the decision of the task is not saved. A comparison with an empty field gives `null`, so wrap it in `coalesce(..., false)`.
+::: tip An empty field skips the step
+A comparison with an empty field gives `null`, and `null` counts as `false`: the step is skipped. If an empty field should mean something else, say so with `coalesce`.
 :::
 
 Fields of the record are written as `:column`, with the column names of the table, plus `:id` (and `:parent` in a subtable). A link to a codebook gives the `id` of the record.

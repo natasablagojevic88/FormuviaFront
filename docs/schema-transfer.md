@@ -40,7 +40,7 @@ It holds the passwords of your mail and RabbitMQ servers, readable by anyone who
 
 ## Import
 
-The import builds everything from the file in another installation of Formuvia. It is meant for a new one, where no menu, table, report or job was made yet.
+The import builds everything from the file in another installation of Formuvia. It is meant for a new one, where no menu, table, report or job was made yet. If the database already has a menu or a table, the import is refused.
 
 ### Before the import
 
@@ -51,7 +51,7 @@ Check that:
 
 ### The import itself
 
-On *Administration / Schema transfer* of the new installation, press **Choose the file**, pick the exported file and press **Import the schema**. When it is done, press **Reload the page** to see the new menus. If the import stops, the message says at which part of the file, at which record and why.
+On *Administration / Schema transfer* of the new installation, press **Choose the file**, pick the exported file and press **Import the schema**. When it is done, press **Reload the page** to see the new menus. If the import stops, the message says at which part of the file, at which record and why, and nothing in the database is changed. After a successful import the server deletes its copy of the file.
 
 ### After the import
 

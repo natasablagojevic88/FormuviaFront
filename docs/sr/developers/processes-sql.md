@@ -119,10 +119,10 @@ Dok proces teče, zapis ne može da se menja ručno. Ove procedure i polja koja 
 
 ## Uslov za ulazak
 
-**Uslov za ulazak (SQL)** je `SELECT` sa **jednom** kolonom tipa `boolean`. Pita se kad proces treba da uđe u korak. `true` ulazi u njega, a `false` ili nijedan red ga preskače. Preskočen korak dobija status `SKIPPED`, i ništa posle njega se ne izvršava.
+**Uslov za ulazak (SQL)** je `SELECT` sa **jednom** kolonom tipa `boolean`. Pita se kad proces treba da uđe u korak. `true` ulazi u njega, a `false`, `null` ili nijedan red ga preskače. Preskočen korak dobija status `SKIPPED`, i ništa posle njega se ne izvršava.
 
-::: warning `null` nije odgovor
-Uslov koji vrati `null` obara celu operaciju greškom: proces se ne pokreće, ili se odluka o zadatku ne čuva. Poređenje sa praznim poljem daje `null`, pa ga obavijte u `coalesce(..., false)`.
+::: tip Prazno polje preskače korak
+Poređenje sa praznim poljem daje `null`, a `null` važi kao `false`: korak se preskače. Ako prazno polje treba da znači nešto drugo, recite to preko `coalesce`.
 :::
 
 Polja zapisa se pišu kao `:kolona`, sa nazivima kolona tabele, plus `:id` (i `:parent` u podtabeli). Veza na šifarnik daje `id` zapisa.

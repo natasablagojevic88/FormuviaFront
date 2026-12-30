@@ -40,7 +40,7 @@ U njemu su lozinke vaših servera za poštu i RabbitMQ servera, i može da ih pr
 
 ## Uvoz
 
-Uvoz pravi sve iz fajla u drugoj instalaciji Formuvije. Namenjen je novoj, u kojoj još nije napravljen nijedan meni, tabela, izveštaj ni posao.
+Uvoz pravi sve iz fajla u drugoj instalaciji Formuvije. Namenjen je novoj, u kojoj još nije napravljen nijedan meni, tabela, izveštaj ni posao. Ako u bazi već postoji neki meni ili tabela, uvoz se odbija.
 
 ### Pre uvoza
 
@@ -51,7 +51,7 @@ Proverite:
 
 ### Sam uvoz
 
-U novoj instalaciji, na *Administracija / Prenos šeme*, pritisnite **Izaberi fajl**, izaberite izvezeni fajl i pritisnite **Uvezi šemu**. Kad se završi, pritisnite **Učitaj ponovo** da biste videli nove menije. Ako uvoz stane, poruka kaže kod kog dela fajla, kod kog zapisa i zašto.
+U novoj instalaciji, na *Administracija / Prenos šeme*, pritisnite **Izaberi fajl**, izaberite izvezeni fajl i pritisnite **Uvezi šemu**. Kad se završi, pritisnite **Učitaj ponovo** da biste videli nove menije. Ako uvoz stane, poruka kaže kod kog dela fajla, kod kog zapisa i zašto, a u bazi se ništa ne menja. Posle uspelog uvoza server briše svoju kopiju fajla.
 
 ### Posle uvoza
 
