@@ -191,10 +191,6 @@ Sve što treba programeru drugog sistema — svaki poziv sa primerom, kako se pi
 
 Tabela može da se veže za redove na [RabbitMQ serveru](/sr/administration#rabbitmq-serveri). ⋯ → **RabbitMQ redovi** na tabeli otvara njene veze, u prozoru preko drveta. Svaka veza daje tabeli njen red, u koji drugi sistem šalje svoje poruke.
 
-::: info Šta danas radi
-Formuvia još ne čita poruke iz ovih redova. Za sada veza samo pravi red, exchange i binding na RabbitMQ serveru, i ponovo ih briše; upis poruka u tabelu dolazi kasnije.
-:::
-
 ![RabbitMQ redovi tabele](/screenshots/sr/model-rabbit.png)
 
 *Dodaj* otvara formu veze:
@@ -218,6 +214,37 @@ Server, red, exchange i routing key **ne mogu da se menjaju** kad se veza sačuv
 ::: warning Brisanje i isključivanje veze brišu i na serveru
 Brisanje veze, ili njeno isključivanje, briše njen **red i njen exchange na RabbitMQ serveru**, zajedno sa porukama koje još čekaju u redu i svim ostalim što je vezano za taj exchange. Isto se dešava sa svim vezama tabele kad se tabela obriše. Naziv tuđeg exchange-a upišite samo ako sme da nestane sa vezom.
 :::
+
+### Poruka {#rabbitmq-message}
+
+Formuvia sama čita poruke, jednu po jednu, i svaku odmah upisuje u tabelu. Poruke koje stignu dok Formuvia ne radi čekaju u redu i pročitaju se kad se pokrene.
+
+| U poruci | Šta je |
+|---|---|
+| **type** | `INSERT`, `UPDATE` ili `DELETE`, velikim slovima. Veza mora da dozvoljava tu radnju. |
+| **body** | JSON sa kolonama zapisa, napisan isto kao u [REST API-ju](/sr/rest-api). Za `UPDATE` trebaju `id` i kolone koje se menjaju, za `DELETE` samo `id`. |
+| **message_id** ili **correlation_id** | Nije obavezno. Vaša oznaka poruke; vraća se u odgovoru, pa znate na šta se odgovor odnosi. |
+| **reply_to** | Nije obavezno. Red u koji ide odgovor. Taj red mora da postoji; Formuvia ga ne pravi. |
+
+Na primer, poruka tipa `INSERT`:
+
+```json
+{"number": "2026-001", "amount": "1250.00"}
+```
+
+Uz `reply_to`, u odgovoru je ceo zapis, sa svojim `id`:
+
+```json
+{
+  "success": true,
+  "errorMessage": null,
+  "body": {"id": "0195a3d0-1b2c-7d3e-8f40-5a6b7c8d9e0f", "number": "2026-001", "amount": 1250.00}
+}
+```
+
+Kad zapis ne može da se upiše, `success` je `false`, u `errorMessage` piše zašto, na primer *Obavezno polje: Broj*, a `body` je prazan. Takva poruka se **ne vraća u red**: ispravite je i pošaljite ponovo. I posle brisanja je `body` prazan.
+
+Svaka poruka ostaje u bazi, u tabeli `rabbit_log`, sa sadržajem, vremenom i greškom, i kad `reply_to` nije poslat.
 
 ## Izmena
 

@@ -4,9 +4,7 @@
 
 Tabela može imati više procesa. Do njih se stiže iz [Modela](/sr/model): ⋯ → **Procesi** na tabeli. I **podtabela** na isti način može imati svoje procese. Oni teku nad jednim redom podtabele, na primer nad jednom stavkom fakture, a ne nad celom fakturom.
 
-::: info Šta danas ima dejstvo
-Procesi mogu da se nacrtaju, provere i sačuvaju, a proces može da se [pokrene nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze i rešavaju pod [Moji zadaci](#zadaci), a put kojim je proces išao na zapisu vidi se iz njegovog reda ([Praćenje procesa](#pracenje-procesa)).
-:::
+Proces se nacrta, proveri i sačuva, a zatim se [pokreće nad zapisom](#pokretanje-procesa) svoje tabele. Njegovi koraci koji nisu zadaci izvršavaju se odmah; zadatak tu zaustavlja proces, a njegov korisnik — ili svako iz njegove grupe — dobija obaveštenje. Zadaci se nalaze i rešavaju pod [Moji zadaci](#zadaci), a put kojim je proces išao na zapisu vidi se iz njegovog reda ([Praćenje procesa](#pracenje-procesa)).
 
 ## Spisak procesa
 

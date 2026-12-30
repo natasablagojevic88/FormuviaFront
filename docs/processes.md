@@ -4,9 +4,7 @@ A **process** is the way a record of a table goes after it is entered: who has t
 
 A table can have several processes. You reach them from [Model](/model): ⋯ → **Processes** on a table. A **subtable** can have processes of its own in the same way. They run on one row of the subtable, for example one item of an invoice, not on the whole invoice.
 
-::: info What is in effect today
-Processes can be drawn, checked and saved, and a process can be [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found and decided under [My tasks](#tasks), and the way a process went on a record is shown from its row ([Following a process](#following-a-process)).
-:::
+A process is drawn, checked and saved, and then [started on a record](#starting-a-process) of its table. Its steps that are not tasks run at once; a task stops the process there, and its user — or everyone in its group — is told about it. Tasks are found and decided under [My tasks](#tasks), and the way a process went on a record is shown from its row ([Following a process](#following-a-process)).
 
 ## The list of processes
 

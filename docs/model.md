@@ -191,10 +191,6 @@ Everything the programmer of the other system needs — every call with an examp
 
 A table can be tied to queues on a [RabbitMQ server](/administration#rabbitmq-servers). ⋯ → **RabbitMQ queues** on a table opens its links, in a window over the tree. Each link gives the table a queue of its own, into which another system sends its messages.
 
-::: info What works today
-Formuvia does not read the messages of these queues yet. For now a link only makes the queue, the exchange and the binding on the RabbitMQ server, and deletes them again; writing the messages into the table comes later.
-:::
-
 ![The RabbitMQ queues of a table](/screenshots/en/model-rabbit.png)
 
 *Add* opens the form of a link:
@@ -218,6 +214,37 @@ The server, the queue, the exchange and the routing key **cannot be changed** on
 ::: warning Deleting a link, or switching it off, deletes on the server too
 Deleting a link, or switching it off, deletes its **queue and its exchange on the RabbitMQ server**, together with the messages still waiting in the queue and anything else bound to that exchange. The same happens to every link of a table when the table is deleted. Write the name of an exchange that belongs to someone else only if it may go away with the link.
 :::
+
+### The message {#rabbitmq-message}
+
+Formuvia reads the messages by itself, one after another, and writes each into the table right away. Messages that arrive while Formuvia is not running wait in the queue and are read when it starts.
+
+| In the message | What it is |
+|---|---|
+| **type** | `INSERT`, `UPDATE` or `DELETE`, in capital letters. The link has to allow that action. |
+| **body** | JSON with the columns of the record, written the same way as in the [REST API](/rest-api). `UPDATE` needs the `id` and the columns that change, `DELETE` only the `id`. |
+| **message_id** or **correlation_id** | Not required. Your mark of the message; it comes back in the answer, so you know what the answer belongs to. |
+| **reply_to** | Not required. The queue the answer goes to. That queue has to exist; Formuvia does not make it. |
+
+For example, a message of type `INSERT`:
+
+```json
+{"number": "2026-001", "amount": "1250.00"}
+```
+
+With `reply_to`, the answer has the whole record, with its `id`:
+
+```json
+{
+  "success": true,
+  "errorMessage": null,
+  "body": {"id": "0195a3d0-1b2c-7d3e-8f40-5a6b7c8d9e0f", "number": "2026-001", "amount": 1250.00}
+}
+```
+
+When the record cannot be written, `success` is `false`, `errorMessage` says why, for example *Required field: Number*, and `body` is empty. Such a message is **not returned to the queue**: correct it and send it again. After a delete, `body` is empty too.
+
+Every message is kept in the database, in the table `rabbit_log`, with its content, the time and the error, also when `reply_to` was not sent.
 
 ## Editing
 
