@@ -1,45 +1,31 @@
 # Tomcat
 
-Ovaj način je za vas ako Formuviju želite na svom Tomcat-u i PostgreSQL-u, bez kontejnera. Preuzimate jedan fajl, `Formuvia.war`, u kom su i server i web klijent. Ništa ne morate sami da pravite iz koda.
+Preuzmete `Formuvia.war`, raspakujete ga u Tomcat, upišete lozinku baze i pokrenete. U njemu su i server i web klijent.
 
-Komande su za Linux sa systemd-om. Za Windows pogledajte [razlike](#windows).
+Trebaju vam **Java 25**, **Tomcat 11** i **PostgreSQL 18** ili noviji.
 
-## Šta vam treba
-
-| | Verzija |
-|---|---|
-| **Java** | 25 |
-| **Tomcat** | 11 |
-| **PostgreSQL** | 18 ili noviji |
-
-Na ovoj strani je Java u `/opt/jdk-25`, a Tomcat u `/opt/tomcat`. Ako su kod vas na drugom mestu, promenite putanje.
-
-## 1. Napravite bazu
-
-Pokrenite kao administrator PostgreSQL-a (`sudo -u postgres psql`), sa svojom lozinkom:
+## 1. Napravite praznu bazu
 
 ```sql
 CREATE USER formuvia WITH PASSWORD 'lozinka-baze';
 CREATE DATABASE formuvia OWNER formuvia;
 ```
 
-Bazu ostavite praznu. Formuvia pri prvom startu sama pravi svoje tabele.
+Tabele Formuvia pravi sama, pri prvom startu.
 
-## 2. Pripremite korisnika i foldere
+## 2. Raspakujte WAR
 
-Tomcat ne treba da radi kao `root`. Napravite mu korisnika, i foldere za podešavanja, otpremljene fajlove i log:
+Preuzmite `Formuvia.war` iz [poslednje verzije na GitHub-u](https://github.com/natasablagojevic88/Formuvia/releases/latest) (pod *Assets*) i raspakujte ga u folder `webapps/Formuvia` u Tomcat-u:
 
 ```bash
-sudo useradd --system --home-dir /opt/tomcat --shell /usr/sbin/nologin tomcat
-sudo chown -R tomcat:tomcat /opt/tomcat
-
-sudo install -d -o root   -g tomcat -m 750 /etc/formuvia
-sudo install -d -o tomcat -g tomcat -m 750 /var/lib/formuvia /var/log/formuvia
+unzip Formuvia.war -d /opt/tomcat/webapps/Formuvia
 ```
 
-## 3. Upišite podešavanja
+WAR je običan zip, pa na Windows-u može da mu se promeni nastavak u `.zip` i da se raspakuje desnim klikom. Sam fajl `Formuvia.war` ne stavljajte u `webapps`.
 
-Podešavanja vaše instalacije idu u poseban fajl, van WAR-a, pa ih nova verzija nikad ne prepiše. Napravite `/etc/formuvia/formuvia.properties`:
+## 3. Izmenite podešavanja
+
+Otvorite `webapps/Formuvia/WEB-INF/classes/application.properties` i promenite ove redove:
 
 ```properties
 database.url=jdbc:postgresql://localhost:5432/formuvia
@@ -49,92 +35,43 @@ database.password=lozinka-baze
 # lozinka prvog naloga, admin
 admin.default.password=lozinka-admina
 
-# folder za fajlove koje korisnici otpreme
-files.path=/var/lib/formuvia
-
-# adresa iz pregledaca, bez /Formuvia i bez kose crte na kraju
+# adresa iz pregledaca, bez /Formuvia na kraju
 cors.url=http://localhost:8080
 
-# true kad se Formuvia otvara preko HTTPS-a
+# true samo ako se otvara preko https
 cookie.secure=false
-
-# ovde niko ne salje sertifikat za webhook u header-u
-webhook.cert.header=
 ```
 
-U fajlu su lozinke, pa sme da ga čita samo Tomcat:
+Ostalo može da ostane kako jeste.
+
+## 4. Pokrenite Tomcat
 
 ```bash
-sudo chown root:tomcat /etc/formuvia/formuvia.properties
-sudo chmod 640 /etc/formuvia/formuvia.properties
+/opt/tomcat/bin/startup.sh
 ```
 
-::: tip Obrnuta kosa crta u lozinki
-U ovom fajlu `\` ima posebno značenje. Ako je ima u lozinki, napišite je dvaput: `\\`.
-:::
+Na Windows-u je to `bin\startup.bat`. Otvorite `http://localhost:8080/Formuvia/` i prijavite se kao **`admin`**, sa lozinkom iz `admin.default.password`. To je sve.
 
-Upišite samo ono što se razlikuje od podrazumevanog. Sva podešavanja su u README-u servera, u odeljku [Configure](https://github.com/natasablagojevic88/Formuvia#2-configure) (na engleskom).
+## Podešavanja u posebnom fajlu
 
-## 4. Recite Tomcat-u gde su podešavanja
+Nova verzija donosi i svoj `application.properties`. Da ne biste svaki put upisivali sve iznova, redove iz koraka 3 možete da držite u svom fajlu van Tomcat-a, npr. `/etc/formuvia/formuvia.properties`. U `application.properties` tada menjate samo jedan red:
 
-Napravite `/opt/tomcat/bin/setenv.sh`. Tomcat ne dolazi sa ovim fajlom, ali ga čita pri svakom startu ako postoji:
-
-```sh
-export JAVA_HOME=/opt/jdk-25
-export CATALINA_OPTS="$CATALINA_OPTS -Dcustom.properties.path=/etc/formuvia/formuvia.properties -Dlog.path=/var/log/formuvia/formuvia.log"
+```properties
+custom.properties.path=/etc/formuvia/formuvia.properties
 ```
 
-Ovde idu i opcije za Javu, na primer `-Xmx1g` za više memorije.
+Vrednosti iz vašeg fajla imaju prednost. Na Windows-u putanju pišite sa `/`: `C:/formuvia/formuvia.properties`.
 
-## 5. Dodajte WAR
+## Nova verzija
 
-Preuzmite `Formuvia.war` iz [poslednje verzije na GitHub-u](https://github.com/natasablagojevic88/Formuvia/releases/latest), gde je pod *Assets*, i stavite ga u folder `webapps`:
+1. Sačuvajte kopiju baze i foldera sa otpremljenim fajlovima (`files.path`, podrazumevano `.formuvia-files` u home folderu korisnika koji pokreće Tomcat).
+2. Zaustavite Tomcat i obrišite folder `webapps/Formuvia`.
+3. Raspakujte novi WAR i ponovo upišite podešavanja, ili samo `custom.properties.path`.
+4. Pokrenite Tomcat. Nove tabele i kolone Formuvia dodaje sama.
 
-```bash
-sudo install -o tomcat -g tomcat -m 640 Formuvia.war /opt/tomcat/webapps/Formuvia.war
-```
+## Dodatno
 
-Naziv fajla određuje adresu:
-
-| Fajl u `webapps` | Adresa |
-|---|---|
-| `Formuvia.war` | `http://localhost:8080/Formuvia/` |
-| `ROOT.war` | `http://localhost:8080/` |
-
-Za drugi slučaj prvo obrišite folder `webapps/ROOT` koji dolazi sa Tomcat-om.
-
-## 6. Pokrenite
-
-Da bi Tomcat kretao zajedno sa mašinom, napravite `/etc/systemd/system/tomcat.service`:
-
-```ini
-[Unit]
-Description=Tomcat with Formuvia
-After=network.target postgresql.service
-
-[Service]
-User=tomcat
-Group=tomcat
-ExecStart=/opt/tomcat/bin/catalina.sh run
-SuccessExitStatus=143
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now tomcat
-sudo journalctl -u tomcat -f
-```
-
-Kad u logu piše `Server startup in ... milliseconds`, otvorite `http://localhost:8080/Formuvia/`. Prijavite se kao **`admin`**, sa lozinkom iz `admin.default.password`, i odmah je promenite, kako je opisano u [Promena sopstvene lozinke](/sr/getting-started#promena-sopstvene-lozinke).
-
-## HTTPS
-
-Za pravu upotrebu stavite Formuviju iza proxy-ja koji radi HTTPS. Primer za nginx:
-
+::: details HTTPS preko nginx-a
 ```nginx
 server {
     listen 443 ssl;
@@ -163,61 +100,27 @@ server {
 }
 ```
 
-Zatim promenite dva podešavanja u `/etc/formuvia/formuvia.properties` i ponovo pokrenite Tomcat (`sudo systemctl restart tomcat`):
+U podešavanjima stavite `cors.url=https://formuvia.example.com` i `cookie.secure=true`, pa ponovo pokrenite Tomcat. Port `8080` zatvorite spolja.
+:::
 
-```properties
-cors.url=https://formuvia.example.com
-cookie.secure=true
-```
+::: details Adresa bez /Formuvia
+Obrišite folder `webapps/ROOT` koji dolazi sa Tomcat-om i WAR raspakujte u `webapps/ROOT`. Formuvia je tada na `http://localhost:8080/`.
+:::
 
-Adresa je tada `https://formuvia.example.com/Formuvia/`. Port `8080` zatvorite spolja, da niko ne zaobiđe proxy.
+::: details Webhook-ovi sa sertifikatom
+Ako ih koristite, a ispred Tomcat-a nema proxy-ja, u podešavanjima ostavite `webhook.cert.header=` prazno. Inače bi neko mogao da pošalje tuđ sertifikat u header-u. Više u README-u servera, u odeljku [Webhook calls with a certificate](https://github.com/natasablagojevic88/Formuvia#webhook-calls-with-a-certificate) (na engleskom).
+:::
 
-## Rezervna kopija
-
-Kopirajte i bazu i fajlove, u isto vreme: zapis u bazi pokazuje na svoj fajl u folderu.
-
-```bash
-sudo -u postgres pg_dump -Fc formuvia > formuvia.dump
-sudo tar czf formuvia-files.tgz -C /var/lib/formuvia .
-```
-
-Na sigurnom mestu sačuvajte i kopiju `/etc/formuvia/formuvia.properties`.
-
-## Ažuriranje
-
-Napravite [rezervnu kopiju](#rezervna-kopija), preuzmite nov `Formuvia.war` i zamenite stari dok je Tomcat zaustavljen:
-
-```bash
-sudo systemctl stop tomcat
-sudo rm -rf /opt/tomcat/webapps/Formuvia /opt/tomcat/webapps/Formuvia.war
-sudo install -o tomcat -g tomcat -m 640 Formuvia.war /opt/tomcat/webapps/Formuvia.war
-sudo systemctl start tomcat
-```
-
-Podešavanja, baza i fajlovi ostaju. Nova verzija pri startu doda u bazu tabele i kolone koje joj trebaju.
-
-## Windows
-
-Koraci su isti, uz ove razlike:
-
-- Umesto `setenv.sh` napravite `bin\setenv.bat`:
-
-  ```bat
-  set "JAVA_HOME=C:\Java\jdk-25"
-  set "CATALINA_OPTS=%CATALINA_OPTS% -Dcustom.properties.path=C:/formuvia/formuvia.properties -Dlog.path=C:/formuvia/formuvia.log"
-  ```
-
-- U `formuvia.properties` putanje pišite sa `/`: `files.path=C:/formuvia/files`.
-- Kad Tomcat radi kao Windows servis, ne čita `setenv.bat`. Dve `-D` opcije dodajte u programu *Configure Tomcat*, na kartici *Java*, pod *Java Options*, svaku u svom redu.
+Sva podešavanja su u README-u servera, u odeljku [Configure](https://github.com/natasablagojevic88/Formuvia#2-configure) (na engleskom).
 
 ## Kad nešto ne radi
 
-| Šta se dešava | Zašto | Šta uraditi |
-|---|---|---|
-| Strana vraća `404`, a Tomcat radi | Formuvia se nije podigla. | Pročitajte prvu grešku u `/var/log/formuvia/formuvia.log` ili u `journalctl -u tomcat`. |
-| U logu je `password authentication failed`, a lozinka u fajlu je ispravna | Fajl se ne čita: putanja u `setenv.sh` je pogrešna ili Tomcat ne sme da ga čita. Fajl koji ne postoji preskače se bez greške. | Proverite sa `sudo -u tomcat cat /etc/formuvia/formuvia.properties`. |
-| U logu je `UnsupportedClassVersionError` | Tomcat radi na starijoj Javi. | U `setenv.sh` postavite `JAVA_HOME` na Javu 25. |
-| Prijava kao da prođe, ali odmah ste opet na strani za prijavu | `cookie.secure=true`, a Formuvia se otvara preko `http`-a. | Stavite `cookie.secure=false`, ili je otvarajte preko HTTPS-a. |
-| Obaveštenja se pojave tek kad se strana osveži | `cors.url` nije adresa iz pregledača, ili proxy ne propušta otvorenu vezu. | U `cors.url` stavite tačno tu adresu, bez `/Formuvia`. U nginx-u proverite redove `Upgrade` i `Connection`. |
-| Veći fajl ne može da se otpremi, proxy vraća `413` | Ograničenje proxy-ja. | Povećajte `client_max_body_size`. |
-| `admin.default.password` je promenjen, a stara lozinka i dalje radi | Koristi se samo dok `admin` ne postoji. | Promenite lozinku u aplikaciji. |
+Greška je u fajlu `.logs/formuvia.log`, u home folderu korisnika koji pokreće Tomcat.
+
+| Šta se dešava | Šta uraditi |
+|---|---|
+| Strana vraća `404` | Formuvia se nije podigla. Pogledajte prvu grešku u logu. |
+| `password authentication failed` | Proverite `database.password`. Ako lozinka ima `\`, napišite je dvaput: `\\`. Ako koristite svoj fajl, proverite i putanju do njega. |
+| `UnsupportedClassVersionError` | Tomcat radi na starijoj Javi. Postavite `JAVA_HOME` na Javu 25. |
+| Posle prijave ste opet na strani za prijavu | Otvarate je preko `http`-a, a `cookie.secure` je `true`. Stavite `false`. |
+| Obaveštenja se vide tek kad se strana osveži | `cors.url` nije ista adresa kao u pregledaču. |

@@ -1,45 +1,31 @@
 # Tomcat
 
-Use this way when you want Formuvia on your own Tomcat and PostgreSQL, without containers. You download one file, `Formuvia.war`, which holds both the server and the web client. There is nothing to build.
+Download `Formuvia.war`, unpack it into Tomcat, write in the database password and start. It holds both the server and the web client.
 
-The commands are for Linux with systemd. For Windows, see [the differences](#windows).
+You need **Java 25**, **Tomcat 11** and **PostgreSQL 18** or newer.
 
-## What you need
-
-| | Version |
-|---|---|
-| **Java** | 25 |
-| **Tomcat** | 11 |
-| **PostgreSQL** | 18 or newer |
-
-On this page Java is in `/opt/jdk-25` and Tomcat in `/opt/tomcat`. If yours are elsewhere, change the paths.
-
-## 1. Create the database
-
-Run as the PostgreSQL administrator (`sudo -u postgres psql`), with a password of your own:
+## 1. Create an empty database
 
 ```sql
 CREATE USER formuvia WITH PASSWORD 'your-database-password';
 CREATE DATABASE formuvia OWNER formuvia;
 ```
 
-Leave the database empty. Formuvia creates its tables on the first start.
+Formuvia creates its tables by itself, on the first start.
 
-## 2. Prepare the user and the folders
+## 2. Unpack the WAR
 
-Tomcat should not run as `root`. Make a user for it, and folders for the settings, the uploaded files and the log:
+Download `Formuvia.war` from the [latest release on GitHub](https://github.com/natasablagojevic88/Formuvia/releases/latest) (under *Assets*) and unpack it into the folder `webapps/Formuvia` of your Tomcat:
 
 ```bash
-sudo useradd --system --home-dir /opt/tomcat --shell /usr/sbin/nologin tomcat
-sudo chown -R tomcat:tomcat /opt/tomcat
-
-sudo install -d -o root   -g tomcat -m 750 /etc/formuvia
-sudo install -d -o tomcat -g tomcat -m 750 /var/lib/formuvia /var/log/formuvia
+unzip Formuvia.war -d /opt/tomcat/webapps/Formuvia
 ```
 
-## 3. Write the settings
+A WAR is an ordinary zip, so on Windows you can change its extension to `.zip` and unpack it with a right click. Do not put the file `Formuvia.war` itself into `webapps`.
 
-The settings of your installation go in a file of their own, outside the WAR, so a new version never overwrites them. Create `/etc/formuvia/formuvia.properties`:
+## 3. Change the settings
+
+Open `webapps/Formuvia/WEB-INF/classes/application.properties` and change these lines:
 
 ```properties
 database.url=jdbc:postgresql://localhost:5432/formuvia
@@ -49,92 +35,43 @@ database.password=your-database-password
 # password of the first account, admin
 admin.default.password=your-admin-password
 
-# folder for the files people upload
-files.path=/var/lib/formuvia
-
-# the address in the browser, without /Formuvia and without a slash at the end
+# the address in the browser, without /Formuvia at the end
 cors.url=http://localhost:8080
 
-# true once Formuvia is opened over HTTPS
+# true only if it is opened over https
 cookie.secure=false
-
-# nobody sends the certificate of a webhook call in a header here
-webhook.cert.header=
 ```
 
-The file holds passwords, so only Tomcat may read it:
+The rest can stay as it is.
+
+## 4. Start Tomcat
 
 ```bash
-sudo chown root:tomcat /etc/formuvia/formuvia.properties
-sudo chmod 640 /etc/formuvia/formuvia.properties
+/opt/tomcat/bin/startup.sh
 ```
 
-::: tip A backslash in a password
-In this file `\` has a special meaning. If a password contains it, write it twice: `\\`.
-:::
+On Windows it is `bin\startup.bat`. Open `http://localhost:8080/Formuvia/` and sign in as **`admin`**, with the password from `admin.default.password`. That is all.
 
-Write only what differs from the defaults. All settings are listed in the server README, under [Configure](https://github.com/natasablagojevic88/Formuvia#2-configure).
+## Settings in a file of your own
 
-## 4. Tell Tomcat where the settings are
+A new version brings its own `application.properties`. To avoid writing everything in again each time, you can keep the lines from step 3 in a file of your own outside Tomcat, e.g. `/etc/formuvia/formuvia.properties`. In `application.properties` you then change only one line:
 
-Create `/opt/tomcat/bin/setenv.sh`. Tomcat does not come with this file, but reads it on every start if it exists:
-
-```sh
-export JAVA_HOME=/opt/jdk-25
-export CATALINA_OPTS="$CATALINA_OPTS -Dcustom.properties.path=/etc/formuvia/formuvia.properties -Dlog.path=/var/log/formuvia/formuvia.log"
+```properties
+custom.properties.path=/etc/formuvia/formuvia.properties
 ```
 
-Options for Java go here too, for example `-Xmx1g` for more memory.
+The values in your file win. On Windows write the path with `/`: `C:/formuvia/formuvia.properties`.
 
-## 5. Add the WAR
+## A new version
 
-Download `Formuvia.war` from the [latest release](https://github.com/natasablagojevic88/Formuvia/releases/latest), where it is under *Assets*, and put it in the `webapps` folder:
+1. Save a copy of the database and of the folder with the uploaded files (`files.path`, by default `.formuvia-files` in the home folder of the user who runs Tomcat).
+2. Stop Tomcat and delete the folder `webapps/Formuvia`.
+3. Unpack the new WAR and write in the settings again, or only `custom.properties.path`.
+4. Start Tomcat. Formuvia adds new tables and columns by itself.
 
-```bash
-sudo install -o tomcat -g tomcat -m 640 Formuvia.war /opt/tomcat/webapps/Formuvia.war
-```
+## More
 
-The name of the file decides the address:
-
-| File in `webapps` | Address |
-|---|---|
-| `Formuvia.war` | `http://localhost:8080/Formuvia/` |
-| `ROOT.war` | `http://localhost:8080/` |
-
-For the second one, first delete the `webapps/ROOT` folder that comes with Tomcat.
-
-## 6. Start it
-
-To have Tomcat start together with the machine, create `/etc/systemd/system/tomcat.service`:
-
-```ini
-[Unit]
-Description=Tomcat with Formuvia
-After=network.target postgresql.service
-
-[Service]
-User=tomcat
-Group=tomcat
-ExecStart=/opt/tomcat/bin/catalina.sh run
-SuccessExitStatus=143
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now tomcat
-sudo journalctl -u tomcat -f
-```
-
-When the log says `Server startup in ... milliseconds`, open `http://localhost:8080/Formuvia/`. Sign in as **`admin`**, with the password from `admin.default.password`, and change it right away, as described in [Change your password](/getting-started#change-your-password).
-
-## HTTPS
-
-For real use, put Formuvia behind a proxy that does HTTPS. An example for nginx:
-
+::: details HTTPS with nginx
 ```nginx
 server {
     listen 443 ssl;
@@ -163,61 +100,27 @@ server {
 }
 ```
 
-Then change two settings in `/etc/formuvia/formuvia.properties` and restart Tomcat (`sudo systemctl restart tomcat`):
+In the settings write `cors.url=https://formuvia.example.com` and `cookie.secure=true`, then restart Tomcat. Close port `8080` to the outside.
+:::
 
-```properties
-cors.url=https://formuvia.example.com
-cookie.secure=true
-```
+::: details An address without /Formuvia
+Delete the folder `webapps/ROOT` that comes with Tomcat and unpack the WAR into `webapps/ROOT`. Formuvia is then at `http://localhost:8080/`.
+:::
 
-The address is then `https://formuvia.example.com/Formuvia/`. Close port `8080` to the outside, so that nobody goes around the proxy.
+::: details Webhooks with a certificate
+If you use them and there is no proxy in front of Tomcat, leave `webhook.cert.header=` empty in the settings. Otherwise someone could send another person's certificate in a header. More in the server README, under [Webhook calls with a certificate](https://github.com/natasablagojevic88/Formuvia#webhook-calls-with-a-certificate).
+:::
 
-## Backup
-
-Back up the database and the files, at the same time: a record in the database points to its file in the folder.
-
-```bash
-sudo -u postgres pg_dump -Fc formuvia > formuvia.dump
-sudo tar czf formuvia-files.tgz -C /var/lib/formuvia .
-```
-
-Keep a copy of `/etc/formuvia/formuvia.properties` too, in a safe place.
-
-## Updating
-
-Make a [backup](#backup), download the new `Formuvia.war`, and replace the old one while Tomcat is stopped:
-
-```bash
-sudo systemctl stop tomcat
-sudo rm -rf /opt/tomcat/webapps/Formuvia /opt/tomcat/webapps/Formuvia.war
-sudo install -o tomcat -g tomcat -m 640 Formuvia.war /opt/tomcat/webapps/Formuvia.war
-sudo systemctl start tomcat
-```
-
-The settings, the database and the files stay. On its start the new version adds to the database the tables and columns it needs.
-
-## Windows
-
-The steps are the same, with these differences:
-
-- Instead of `setenv.sh`, create `bin\setenv.bat`:
-
-  ```bat
-  set "JAVA_HOME=C:\Java\jdk-25"
-  set "CATALINA_OPTS=%CATALINA_OPTS% -Dcustom.properties.path=C:/formuvia/formuvia.properties -Dlog.path=C:/formuvia/formuvia.log"
-  ```
-
-- In `formuvia.properties` write paths with `/`: `files.path=C:/formuvia/files`.
-- When Tomcat runs as a Windows service, it does not read `setenv.bat`. Add the two `-D` options in the program *Configure Tomcat*, on the *Java* tab, under *Java Options*, each in its own line.
+All settings are listed in the server README, under [Configure](https://github.com/natasablagojevic88/Formuvia#2-configure).
 
 ## When something does not work
 
-| What happens | Why | What to do |
-|---|---|---|
-| The page answers `404`, although Tomcat runs | Formuvia did not start. | Read the first error in `/var/log/formuvia/formuvia.log` or in `journalctl -u tomcat`. |
-| `password authentication failed` in the log, although the password in the file is right | The file is not read: the path in `setenv.sh` is wrong, or Tomcat may not read the file. A file that does not exist is skipped without an error. | Check with `sudo -u tomcat cat /etc/formuvia/formuvia.properties`. |
-| `UnsupportedClassVersionError` in the log | Tomcat runs on an older Java. | Set `JAVA_HOME` in `setenv.sh` to Java 25. |
-| Signing in seems to work, but you are back on the sign-in page at once | `cookie.secure=true` while Formuvia is opened over `http`. | Set `cookie.secure=false`, or open it over HTTPS. |
-| Notifications appear only after the page is reloaded | `cors.url` is not the address in the browser, or the proxy does not pass on the open connection. | Set `cors.url` to exactly that address, without `/Formuvia`. In nginx check the `Upgrade` and `Connection` lines. |
-| A larger file cannot be uploaded, the proxy answers `413` | The limit of the proxy. | Raise `client_max_body_size`. |
-| `admin.default.password` was changed, but the old password still works | It is used only when there is no `admin` yet. | Change the password in the application. |
+The error is in the file `.logs/formuvia.log`, in the home folder of the user who runs Tomcat.
+
+| What happens | What to do |
+|---|---|
+| The page answers `404` | Formuvia did not start. Look at the first error in the log. |
+| `password authentication failed` | Check `database.password`. If the password contains `\`, write it twice: `\\`. If you use a file of your own, check the path to it too. |
+| `UnsupportedClassVersionError` | Tomcat runs on an older Java. Set `JAVA_HOME` to Java 25. |
+| After signing in you are back on the sign-in page | You open it over `http` while `cookie.secure` is `true`. Set it to `false`. |
+| Notifications appear only after the page is reloaded | `cors.url` is not the same address as in the browser. |
