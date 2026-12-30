@@ -16,7 +16,10 @@ This part is for whoever installs Formuvia and keeps it running. People who only
 | Way | When |
 |---|---|
 | [Docker](/install/docker) | The quickest. One command starts the database and the application on one machine, with Docker or Portainer. |
-| [By hand](https://github.com/natasablagojevic88/Formuvia#installation) | Your own PostgreSQL and Tomcat: you build the WAR from the source and deploy it. Described in the server README. |
+| [Tomcat](/install/tomcat) | Your own Tomcat and PostgreSQL, without containers. You download one file, `Formuvia.war`, and put it in Tomcat. |
+| [Kubernetes](/install/kubernetes) | You already have a cluster. The same image as for Docker, installed with one command, with the database, the address and the certificate. |
+
+To build the WAR from the source yourself, see the [server README](https://github.com/natasablagojevic88/Formuvia#installation).
 
 ## After installing
 

@@ -68,4 +68,4 @@ Formuvia is still being built, and this guide describes what actually works rath
 
 You need an address where Formuvia is running and an account. The very first account is `admin`, created when the system is first started — whoever installed Formuvia set its password.
 
-How to install Formuvia, with Docker or by hand, is described under [Installation](/install/).
+How to install Formuvia, with Docker, on your own Tomcat or on Kubernetes, is described under [Installation](/install/).

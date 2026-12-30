@@ -16,7 +16,10 @@ Ovaj deo je za onoga ko instalira Formuviju i održava je. Onima koji samo koris
 | Način | Kada |
 |---|---|
 | [Docker](/sr/install/docker) | Najbrže. Jedna komanda podigne bazu i aplikaciju na jednoj mašini, preko Docker-a ili Portainer-a. |
-| [Ručno](https://github.com/natasablagojevic88/Formuvia#installation) | Vaš PostgreSQL i Tomcat: WAR se pravi iz izvornog koda i deployuje. Opisano u README-u servera (na engleskom). |
+| [Tomcat](/sr/install/tomcat) | Vaš Tomcat i PostgreSQL, bez kontejnera. Preuzmete jedan fajl, `Formuvia.war`, i stavite ga u Tomcat. |
+| [Kubernetes](/sr/install/kubernetes) | Već imate klaster. Isti image kao za Docker, a jedna komanda postavi i bazu, adresu i sertifikat. |
+
+Ako WAR želite sami da napravite iz koda, pogledajte [README servera](https://github.com/natasablagojevic88/Formuvia#installation) (na engleskom).
 
 ## Posle instalacije
 

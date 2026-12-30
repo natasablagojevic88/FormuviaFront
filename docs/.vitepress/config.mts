@@ -61,6 +61,8 @@ export default defineConfig({
             items: [
               { text: "Ways to install", link: "/install/" },
               { text: "Docker", link: "/install/docker" },
+              { text: "Tomcat", link: "/install/tomcat" },
+              { text: "Kubernetes", link: "/install/kubernetes" },
             ],
           },
           {
@@ -125,6 +127,8 @@ export default defineConfig({
             items: [
               { text: "Načini instalacije", link: "/sr/install/" },
               { text: "Docker", link: "/sr/install/docker" },
+              { text: "Tomcat", link: "/sr/install/tomcat" },
+              { text: "Kubernetes", link: "/sr/install/kubernetes" },
             ],
           },
           {
