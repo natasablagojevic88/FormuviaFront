@@ -152,6 +152,31 @@ export function hasTooManyDecimals(value: any, column: PreviewColumn): boolean {
   return tooManyDecimals(value === null || value === undefined ? "" : String(value), column.length);
 }
 
+/**
+ * A value as the kind of its column. A default value query or a change function may answer with
+ * another kind - select now() on a date column gives a time as well - and a field nothing has touched
+ * is sent back as it arrived, so the value is put right the moment it comes in.
+ */
+export function asColumnType(value: any, column: PreviewColumn): any {
+  if (typeof value !== "string") {
+    return value;
+  }
+  const parts = /^(\d{4}-\d{2}-\d{2})(?:[T ](.+))?$/.exec(value);
+  if (!parts) {
+    return value;
+  }
+  switch (column.columnType) {
+    case "LOCALDATE":
+      return parts[1];
+    case "LOCALDATETIME":
+      return parts[2] ? value : `${parts[1]}T00:00:00`;
+    case "LOCALTIME":
+      return parts[2] ?? value;
+    default:
+      return value;
+  }
+}
+
 /** Value from the server -> value in the field (fields work with text, the switch with a boolean). */
 export function toFieldValue(value: any, column: PreviewColumn, language: string): any {
   if (column.columnType === "BOOLEAN") {

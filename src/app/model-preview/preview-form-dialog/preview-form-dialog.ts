@@ -15,6 +15,7 @@ import { HistoryPanel } from "../../shared/history-panel/history-panel";
 import { ProcessPanel } from "../../shared/process-panel/process-panel";
 import {
   DEFAULT_FORM_WIDTH,
+  asColumnType,
   savedFieldValue,
   hasOptions,
   hasPlace,
@@ -193,7 +194,8 @@ export class PreviewFormDialog implements OnInit {
     return parent ? ApiRoute.modelPreviewFormWithParent(modelId, parent) : ApiRoute.modelPreviewForm(modelId);
   }
 
-  private showForm(columns: PreviewColumn[], parentCodebook: Record<string, ComboOption[]>): void {
+  private showForm(arrivedColumns: PreviewColumn[], parentCodebook: Record<string, ComboOption[]>): void {
+    const columns = arrivedColumns.map((column) => ({ ...column, value: asColumnType(column.value, column) }));
     this.parentCodebook = parentCodebook;
     this.allFields = columns;
     // the form starts over, so what was asked of a function before says nothing about it any more,
@@ -457,14 +459,15 @@ export class PreviewFormDialog implements OnInit {
       if (column.code === PREVIEW_ID_FIELD || column.code === PREVIEW_PARENT_FIELD) {
         return;
       }
-      if (!this.worked(answer[column.code], sent[column.code])) {
+      const value = asColumnType(answer[column.code], column) ?? null;
+      if (!this.worked(value, sent[column.code])) {
         return;
       }
       if (column.code in this.values) {
-        this.values[column.code] = toFieldValue(answer[column.code], column, this.language.current());
-        this.arrived[column.code] = { shown: this.values[column.code], value: answer[column.code] ?? null };
+        this.values[column.code] = toFieldValue(value, column, this.language.current());
+        this.arrived[column.code] = { shown: this.values[column.code], value };
       } else {
-        this.hiddenValues[column.code] = answer[column.code] ?? null;
+        this.hiddenValues[column.code] = value;
       }
     });
     this.fieldChanged();

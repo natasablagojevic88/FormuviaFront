@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PreviewColumn, savedFieldValue, toFieldValue } from "./preview-form";
+import { asColumnType, PreviewColumn, savedFieldValue, toFieldValue } from "./preview-form";
 
 const field = (column: Partial<PreviewColumn>): PreviewColumn =>
   ({ code: "f", name: "F", columnType: "STRING", rowIndex: 1, columnIndex: 1, ...column }) as PreviewColumn;
@@ -39,5 +39,31 @@ describe("value of a form field for saving", () => {
   it("a file nothing has touched goes back whole", () => {
     const file = { id: "x", fileName: "offer.pdf" };
     expect(save(field({ columnType: "FILE", value: file }))).toBe(file);
+  });
+});
+
+describe("value of another kind than the column", () => {
+  const at = "2027-01-01T22:29:35.377913";
+
+  it("select now() on a date column is saved as a date", () => {
+    const date = field({ columnType: "LOCALDATE" });
+    expect(save({ ...date, value: asColumnType(at, date) }, { isNew: true })).toBe("2027-01-01");
+  });
+
+  it("a date and time keeps its seconds, and a bare date gets a time", () => {
+    const dateTime = field({ columnType: "LOCALDATETIME" });
+    expect(asColumnType(at, dateTime)).toBe(at);
+    expect(asColumnType("2027-01-01", dateTime)).toBe("2027-01-01T00:00:00");
+  });
+
+  it("a time column takes only the time", () => {
+    const time = field({ columnType: "LOCALTIME" });
+    expect(asColumnType(at, time)).toBe("22:29:35.377913");
+    expect(asColumnType("10:15:42", time)).toBe("10:15:42");
+  });
+
+  it("text that looks like a date, and an empty value, stay as they are", () => {
+    expect(asColumnType(at, field({}))).toBe(at);
+    expect(asColumnType(null, field({ columnType: "LOCALDATE" }))).toBeNull();
   });
 });
